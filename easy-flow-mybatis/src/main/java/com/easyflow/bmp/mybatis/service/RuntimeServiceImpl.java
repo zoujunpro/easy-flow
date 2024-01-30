@@ -10,6 +10,7 @@ import com.easyflow.engine.entity.FlowHisInstanceTb;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowProcessTb;
 import com.easyflow.engine.enums.InstanceState;
+import com.easyflow.engine.model.NodeModel;
 
 import java.util.Map;
 import java.util.function.Supplier;
@@ -30,7 +31,7 @@ public class RuntimeServiceImpl implements RuntimeService {
 
 
     @Override
-    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, String currentNode, Supplier<FlowInstanceTb> supplier) {
+    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel nodeModel, Supplier<FlowInstanceTb> supplier) {
         FlowInstanceTb flowInstance = null;
         if (null != supplier) {
             flowInstance = supplier.get();
@@ -39,8 +40,9 @@ public class RuntimeServiceImpl implements RuntimeService {
             flowInstance = new FlowInstanceTb();
         }
         flowInstance.setFlowCreator(flowActor);
-        flowInstance.setLastUpdateUserName(null);
-        flowInstance.setCurrentNode(currentNode);
+        flowInstance.setLastUpdateName(null);
+        flowInstance.setCurrentNodeName(nodeModel.getNodeName());
+        flowInstance.setCurrentNodeId(nodeModel.getNodeId());
         flowInstance.setLastUpdateTime(null);
         flowInstance.setProcessId(flowProcessTb.getId());
         flowInstance.setVariable(args);

@@ -3,6 +3,7 @@ package com.easyflow.engine;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowProcessTb;
+import com.easyflow.engine.model.NodeModel;
 
 import java.util.Map;
 import java.util.function.Supplier;
@@ -18,10 +19,10 @@ public interface RuntimeService {
      * @param flowActor
      * @param args
      * @param supplier
-     * @param currentNode
+     * @param nodeModel
      * @return
      */
-    FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, String currentNode,Supplier<FlowInstanceTb> supplier);
+    FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel nodeModel, Supplier<FlowInstanceTb> supplier);
 
 
     /***

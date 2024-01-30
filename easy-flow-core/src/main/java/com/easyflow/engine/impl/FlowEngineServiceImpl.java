@@ -116,7 +116,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
     private Optional<FlowInstanceTb> startProcessInstance(FlowProcessTb process, FlowActor flowActor, Map<String, Object> args, Supplier<FlowInstanceTb> supplier) {
         return process.executeStartModel(flowContext, args, flowActor, nodeModel -> {
-            return flowContext.getRuntimeService().createInstance(process, flowActor, args, nodeModel.getNodeName(), supplier);
+            return flowContext.getRuntimeService().createInstance(process, flowActor, args, nodeModel, supplier);
         });
     }
 }
