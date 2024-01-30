@@ -11,8 +11,11 @@ import com.easyflow.engine.impl.DefaultProcessModelParser;
 import com.easyflow.engine.util.Assert;
 import lombok.Data;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 
+@Data
+@Slf4j
 public class EasyFlowContext {
 
     /**
@@ -89,60 +92,26 @@ public class EasyFlowContext {
         return true;
     }
 
-    public ProcessService getProcessService() {
-        Assert.isTrue(ObjectUtil.isNotEmpty(this.processService), "processService not config");
-        return processService;
-    }
 
-    public void setProcessService(ProcessService processService) {
-        this.processService = processService;
-    }
 
-    public RuntimeService getRuntimeService() {
-        Assert.isTrue(ObjectUtil.isNotEmpty(this.runtimeService), "runtimeService not config");
-        return runtimeService;
-    }
 
-    public void setRuntimeService(RuntimeService runtimeService) {
-        this.runtimeService = runtimeService;
-    }
-
-    public TaskService getTaskService() {
-        Assert.isTrue(ObjectUtil.isNotEmpty(this.taskService), "taskService not config");
-        return taskService;
-    }
-
-    public void setTaskService(TaskService taskService) {
-        this.taskService = taskService;
-    }
-
-    public TaskActorProvider getTaskActorProvider() {
-        Assert.isTrue(ObjectUtil.isNotEmpty(this.taskActorProvider), "taskActorProvider not config");
-        return taskActorProvider;
-    }
-
-    public void setTaskActorProvider(TaskActorProvider taskActorProvider) {
-        this.taskActorProvider = taskActorProvider;
-    }
-
-    public static void setFlowJsonHandler(FlowJsonHandler flowJsonHandler) {
-        EasyFlowContext.flowJsonHandler = flowJsonHandler;
-    }
-
-    public QueryService getQueryService() {
-        Assert.isTrue(ObjectUtil.isNotEmpty(this.queryService), "queryService not config");
-        return queryService;
-    }
-
-    public void setQueryService(QueryService queryService) {
-        this.queryService = queryService;
-    }
-
-    public Expression getExpression() {
-        return expression;
-    }
-
-    public void setExpression(Expression expression) {
-        this.expression = expression;
+    /**
+     * 默认初始化流程引擎上下文
+     *
+     * @return { flowEngineService}
+     */
+    public EasyFlowContext build(FlowEngineService flowEngineService) {
+        if (log.isInfoEnabled()) {
+            log.info("EasyFlowContext start......");
+        }
+        /*
+         * 由服务上下文返回流程引擎
+         */
+        Assert.isNull(configEngine, "Unable to discover implementation class for LongEngine");
+        if (log.isInfoEnabled()) {
+            log.info("EasyFlowContext be found:" + flowEngineService.getClass());
+        }
+        flowEngineService.configure(this);
+        return this;
     }
 }

@@ -34,6 +34,7 @@
     <modules>
         <module>easy-flow-core</module>
         <module>easy-flow-mybatis</module>
+        <module>easy-flow-boot-starter</module>
     </modules>
 
 

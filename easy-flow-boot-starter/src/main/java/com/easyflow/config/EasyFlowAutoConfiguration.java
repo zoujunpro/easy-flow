@@ -1,0 +1,95 @@
+package com.easyflow.config;
+
+import com.easyflow.engine.*;
+import com.easyflow.engine.handler.TaskActorProvider;
+
+import com.easyflow.bmp.mybatis.mapper.*;
+import com.easyflow.bmp.mybatis.service.ProcessServiceImpl;
+import com.easyflow.bmp.mybatis.service.QueryServiceImpl;
+import com.easyflow.bmp.mybatis.service.RuntimeServiceImpl;
+import com.easyflow.bmp.mybatis.service.TaskServiceImpl;
+import com.easyflow.engine.core.EasyFlowContext;
+import com.easyflow.engine.impl.FlowEngineServiceImpl;
+import com.easyflow.engine.impl.SpelExpression;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@MapperScan("com.easyflow.bmp.mybatis.mapper")
+public class EasyFlowAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    public TaskService getTaskService(FlowHisTaskTbMapper flowHisTaskTbMapper,
+                                      FlowTaskTbMapper flowTaskTbMapper,
+                                      FlowHisTaskActorTbMapper flowHisTaskActorTbMapper,
+                                      FlowTaskActorTbMapper flowTaskActorTbMapper,
+                                      FlowHisCommitTbMapper flowHisCommitTbMapper,
+                                      FlowInstanceTbMapper flowInstanceTbMapper,
+                                      FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
+        return new TaskServiceImpl(flowHisTaskTbMapper, flowTaskTbMapper, flowHisTaskActorTbMapper, flowTaskActorTbMapper, flowHisCommitTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public RuntimeService getRuntimeService(ProcessService processService, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
+        return new RuntimeServiceImpl(processService, flowInstanceTbMapper, flowHisInstanceTbMapper);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public ProcessService getProcessService(FlowProcessTbMapper flowProcessTbMapper) {
+        return new ProcessServiceImpl(flowProcessTbMapper);
+    }
+
+
+    @Bean
+    @ConditionalOnMissingBean
+    public QueryService getQueryService(FlowTaskTbMapper flowTaskTbMapper,
+                                        FlowInstanceTbMapper flowInstanceTbMapper,
+                                        FlowHisTaskTbMapper flowHisTaskTbMapper,
+                                        FlowHisInstanceTbMapper flowHisInstanceTbMapper,
+                                        FlowTaskActorTbMapper flowTaskActorTbMapper,
+                                        FlowHisTaskActorTbMapper flowHisTaskActorTbMapper, FlowExtInstanceTbMapper flowExtInstanceTbMapper) {
+        return new QueryServiceImpl(flowTaskTbMapper,
+                flowInstanceTbMapper,
+                flowHisTaskTbMapper,
+                flowHisInstanceTbMapper,
+                flowTaskActorTbMapper,
+                flowHisTaskActorTbMapper,
+                flowExtInstanceTbMapper);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public Expression getExpression() {
+        return new SpelExpression();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public EasyFlowContext getEasyFlowContext(ProcessService processService,
+                                              RuntimeService runtimeService,
+                                              TaskService taskService,
+                                              TaskActorProvider taskActorProvider,
+                                              QueryService queryService,
+                                              Expression expression) {
+        EasyFlowContext easyFlowContext = new EasyFlowContext();
+        easyFlowContext.setProcessService(processService);
+        easyFlowContext.setRuntimeService(runtimeService);
+        easyFlowContext.setTaskService(taskService);
+        easyFlowContext.setTaskActorProvider(taskActorProvider);
+        easyFlowContext.setQueryService(queryService);
+        easyFlowContext.setExpression(expression);
+        return easyFlowContext;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public FlowEngineService getFlowEngineService() {
+        return new FlowEngineServiceImpl();
+    }
+
+}
