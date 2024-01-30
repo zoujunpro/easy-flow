@@ -12,7 +12,6 @@
             <result property="createId" column="create_id" jdbcType="VARCHAR"/>
             <result property="createName" column="create_name" jdbcType="VARCHAR"/>
             <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
-            <result property="variable" column="variable" jdbcType="VARCHAR"/>
             <result property="currentNodeId" column="current_node_id" jdbcType="BIGINT"/>
             <result property="currentNodeName" column="current_node_name" jdbcType="VARCHAR"/>
             <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
@@ -28,7 +27,7 @@
     <sql id="Base_Column_List">
         id,process_id,parent_instance_id,
         tenant_id,createId,createName,
-        create_time,variable,current_node_id,current_node_name,
+        create_time,current_node_id,current_node_name,
         expire_time,last_update_name,last_update_time,
         priority,instance_state,end_time,
         instance_no,business_key

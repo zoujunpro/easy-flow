@@ -5,6 +5,7 @@ import com.easyflow.bmp.mybatis.mapper.FlowHisInstanceTbMapper;
 import com.easyflow.bmp.mybatis.mapper.FlowInstanceTbMapper;
 import com.easyflow.engine.ProcessService;
 import com.easyflow.engine.RuntimeService;
+import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowHisInstanceTb;
 import com.easyflow.engine.entity.FlowInstanceTb;
@@ -45,7 +46,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowInstance.setCurrentNodeId(nodeModel.getNodeId());
         flowInstance.setLastUpdateTime(null);
         flowInstance.setProcessId(flowProcessTb.getId());
-        flowInstance.setVariable(args);
+        flowInstance.setVariable(EasyFlowContext.toJson(args));
         saveInstance(flowInstance);
         return flowInstance;
     }

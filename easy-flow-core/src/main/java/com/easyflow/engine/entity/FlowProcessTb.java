@@ -1,5 +1,6 @@
 package com.easyflow.engine.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
@@ -20,6 +21,7 @@ import java.util.function.Function;
  * @TableName flow_process_tb
  */
 @Data
+@TableName(value ="flow_process_tb")
 public class FlowProcessTb extends FlowEntity implements Serializable {
     /**
      * 主键ID

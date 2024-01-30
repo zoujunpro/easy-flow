@@ -1,6 +1,7 @@
 package com.easyflow.engine.entity;
 
 import cn.hutool.core.date.DateUtil;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.FlowActor;
 import lombok.Data;
 
@@ -14,6 +15,7 @@ import java.util.Map;
  * @TableName flow_task_tb
  */
 @Data
+@TableName(value ="flow_task_tb")
 public class FlowTaskTb extends FlowEntity implements Serializable {
     /**
      * 主键ID

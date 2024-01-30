@@ -2,6 +2,8 @@ package com.easyflow.engine.entity;
 
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.enums.InstanceState;
 import lombok.Data;
 
@@ -13,6 +15,7 @@ import java.util.Date;
  * @TableName flow_his_instance_tb
  */
 @Data
+@TableName(value ="flow_his_instance_tb")
 public class FlowHisInstanceTb extends FlowEntity implements Serializable {
     /**
      * 主键ID
@@ -88,6 +91,7 @@ public class FlowHisInstanceTb extends FlowEntity implements Serializable {
      */
     private Integer instanceState;
 
+    @TableField(exist = false)
     private static final long serialVersionUID = 1L;
 
 

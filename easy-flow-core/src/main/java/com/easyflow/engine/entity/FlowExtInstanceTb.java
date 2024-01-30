@@ -3,12 +3,14 @@ package com.easyflow.engine.entity;
 import lombok.Data;
 
 import java.io.Serializable;
+import com.baomidou.mybatisplus.annotation.TableName;
 
 /**
  * 
  * @TableName flow_ext_instance_tb
  */
 @Data
+@TableName(value ="flow_ext_instance_tb")
 public class FlowExtInstanceTb implements Serializable {
     /**
      * 主键ID

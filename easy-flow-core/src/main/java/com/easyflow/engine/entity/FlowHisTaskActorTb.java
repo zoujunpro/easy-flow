@@ -1,5 +1,6 @@
 package com.easyflow.engine.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.enums.ActorType;
 import lombok.Data;
@@ -12,6 +13,7 @@ import java.io.Serializable;
  * @TableName flow_his_task_actor_tb
  */
 @Data
+@TableName(value ="flow_his_task_actor_tb")
 public class FlowHisTaskActorTb implements Serializable {
     /**
      * 主键 ID

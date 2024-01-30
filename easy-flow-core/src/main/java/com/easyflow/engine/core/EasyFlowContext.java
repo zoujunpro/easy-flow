@@ -107,7 +107,7 @@ public class EasyFlowContext {
         /*
          * 由服务上下文返回流程引擎
          */
-        Assert.isNull(configEngine, "Unable to discover implementation class for LongEngine");
+        Assert.isNull(flowEngineService, "Unable to discover implementation class for LongEngine");
         if (log.isInfoEnabled()) {
             log.info("EasyFlowContext be found:" + flowEngineService.getClass());
         }

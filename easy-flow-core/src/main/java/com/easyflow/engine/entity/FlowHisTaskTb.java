@@ -2,6 +2,7 @@ package com.easyflow.engine.entity;
 
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.enums.TaskState;
 import lombok.Data;
@@ -15,6 +16,7 @@ import java.util.Date;
  * @TableName flow_his_task_tb
  */
 @Data
+@TableName(value ="flow_his_task_tb")
 public class FlowHisTaskTb extends FlowTaskTb implements Serializable {
 
 
@@ -44,6 +46,8 @@ public class FlowHisTaskTb extends FlowTaskTb implements Serializable {
      * 处理耗时
      */
     private Long duration;
+
+    private String assignorName;
 
 
     private static final long serialVersionUID = 1L;

@@ -1,5 +1,6 @@
 package com.easyflow.engine.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -10,6 +11,7 @@ import java.util.Date;
  * @TableName flow_his_commit_tb
  */
 @Data
+@TableName(value ="flow_his_commit_tb")
 public class FlowHisCommitTb extends FlowEntity implements Serializable {
     /**
      * 主键ID

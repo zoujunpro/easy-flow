@@ -35,6 +35,7 @@
         <module>easy-flow-core</module>
         <module>easy-flow-mybatis</module>
         <module>easy-flow-boot-starter</module>
+        <module>easy-flow-example</module>
     </modules>
 
 
@@ -42,6 +43,10 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
         </dependency>
     </dependencies>
 

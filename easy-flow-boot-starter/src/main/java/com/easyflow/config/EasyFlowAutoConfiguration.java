@@ -1,6 +1,7 @@
 package com.easyflow.config;
 
 import com.easyflow.engine.*;
+import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.handler.TaskActorProvider;
 
 import com.easyflow.bmp.mybatis.mapper.*;
@@ -11,13 +12,15 @@ import com.easyflow.bmp.mybatis.service.TaskServiceImpl;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.impl.FlowEngineServiceImpl;
 import com.easyflow.engine.impl.SpelExpression;
+import com.easyflow.engine.model.NodeModel;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.List;
+
 @Configuration
-@MapperScan("com.easyflow.bmp.mybatis.mapper")
 public class EasyFlowAutoConfiguration {
 
     @Bean
@@ -75,7 +78,8 @@ public class EasyFlowAutoConfiguration {
                                               TaskService taskService,
                                               TaskActorProvider taskActorProvider,
                                               QueryService queryService,
-                                              Expression expression) {
+                                              Expression expression,
+                                              FlowEngineService flowEngineService) {
         EasyFlowContext easyFlowContext = new EasyFlowContext();
         easyFlowContext.setProcessService(processService);
         easyFlowContext.setRuntimeService(runtimeService);
@@ -83,7 +87,7 @@ public class EasyFlowAutoConfiguration {
         easyFlowContext.setTaskActorProvider(taskActorProvider);
         easyFlowContext.setQueryService(queryService);
         easyFlowContext.setExpression(expression);
-        return easyFlowContext;
+        return easyFlowContext.build(flowEngineService);
     }
 
     @Bean
@@ -92,4 +96,20 @@ public class EasyFlowAutoConfiguration {
         return new FlowEngineServiceImpl();
     }
 
+
+    @Bean
+    @ConditionalOnMissingBean
+    public TaskActorProvider taskActorProvider(){
+        return new TaskActorProvider() {
+            @Override
+            public List<FlowActor> getNodeActorUserList(NodeModel nodeModel) {
+                return null;
+            }
+
+            @Override
+            public boolean isAllowed(NodeModel nodeModel, FlowActor flowActor) {
+                return true;
+            }
+        };
+    }
 }

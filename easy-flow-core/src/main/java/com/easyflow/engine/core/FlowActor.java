@@ -16,4 +16,12 @@ public class FlowActor {
      * 执行人名称
      */
     private String createName;
+
+    public static FlowActor of(String tenantId, String createId, String createName) {
+        FlowActor flowActor = new FlowActor();
+        flowActor.createId = createId;
+        flowActor.createName = createName;
+        flowActor.tenantId = tenantId;
+        return flowActor;
+    }
 }

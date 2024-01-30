@@ -1,5 +1,6 @@
 package com.easyflow.engine.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.enums.InstanceState;
 import lombok.Data;
@@ -14,6 +15,7 @@ import java.util.Map;
  * @TableName flow_instance_tb
  */
 @Data
+@TableName(value ="flow_instance_tb")
 public class FlowInstanceTb extends FlowEntity implements Serializable {
     /**
      * 主键ID
@@ -87,16 +89,9 @@ public class FlowInstanceTb extends FlowEntity implements Serializable {
      */
     private String businessKey;
 
+
     private static final long serialVersionUID = 1L;
 
 
-    public void setVariable(Map<String, Object> args) {
-        this.variable = EasyFlowContext.toJson(args);
-    }
-
-
-    public boolean endInstance() {
-        return true;
-    }
 
 }
