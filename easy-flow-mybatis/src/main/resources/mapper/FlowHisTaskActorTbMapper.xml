@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.easyflow.bmp.mybatis.mapper.FlowHisTaskActorTbMapper">
+
+    <resultMap id="BaseResultMap" type="com.easyflow.engine.entity.FlowHisTaskActorTb">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="tenantId" column="tenant_id" jdbcType="VARCHAR"/>
+            <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
+            <result property="taskId" column="task_id" jdbcType="BIGINT"/>
+            <result property="actorId" column="actor_id" jdbcType="VARCHAR"/>
+            <result property="actorName" column="actor_name" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,tenant_id,instance_id,
+        task_id,actor_id,actor_name,
+        actor_type,weight
+    </sql>
+</mapper>

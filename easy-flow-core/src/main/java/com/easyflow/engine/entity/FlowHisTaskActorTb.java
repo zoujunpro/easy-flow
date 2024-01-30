@@ -1,0 +1,79 @@
+package com.easyflow.engine.entity;
+
+import com.easyflow.engine.core.FlowActor;
+import com.easyflow.engine.enums.ActorType;
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * 历史任务参与者表
+ *
+ * @TableName flow_his_task_actor_tb
+ */
+@Data
+public class FlowHisTaskActorTb implements Serializable {
+    /**
+     * 主键 ID
+     */
+    private Long id;
+
+    /**
+     * 租户ID
+     */
+    private String tenantId;
+
+    /**
+     * 流程实例ID
+     */
+    private Long instanceId;
+
+    /**
+     * 任务ID
+     */
+    private Long taskId;
+
+    /**
+     * 参与者ID
+     */
+    private String actorId;
+
+    /**
+     * 参与者名称
+     */
+    private String actorName;
+
+    /**
+     * 参与者类型 0，用户 1，角色 2，部门
+     */
+    private Integer actorType;
+
+    /**
+     * 票签权重
+     */
+    private Integer weight;
+
+    private static final long serialVersionUID = 1L;
+
+    public static FlowHisTaskActorTb ofFlowHisTask(FlowHisTaskTb flowHisTaskTb) {
+        FlowHisTaskActorTb flowHisTaskActorTb = new FlowHisTaskActorTb();
+        flowHisTaskActorTb.setTenantId(flowHisTaskTb.getTenantId());
+        flowHisTaskActorTb.setInstanceId(flowHisTaskTb.getInstanceId());
+        flowHisTaskActorTb.setTaskId(flowHisTaskTb.getId());
+        flowHisTaskActorTb.setActorId(flowHisTaskTb.getCreateId());
+        flowHisTaskActorTb.setActorName(flowHisTaskTb.getCreateName());
+        flowHisTaskActorTb.setActorType(ActorType.use.value);
+        return flowHisTaskActorTb;
+    }
+
+    public static FlowHisTaskActorTb ofFlowHisTask(FlowActor flowActor,Long taskId,Long instanceId) {
+        FlowHisTaskActorTb flowHisTaskActorTb = new FlowHisTaskActorTb();
+        flowHisTaskActorTb.setTenantId(flowActor.getTenantId());
+        flowHisTaskActorTb.setInstanceId(instanceId);
+        flowHisTaskActorTb.setTaskId(taskId);
+        flowHisTaskActorTb.setActorId(flowActor.getCreateId());
+        flowHisTaskActorTb.setActorName(flowActor.getCreateName());
+        flowHisTaskActorTb.setActorType(ActorType.use.value);
+        return flowHisTaskActorTb;
+    }
+}

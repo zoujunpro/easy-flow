@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.easyflow.bmp.mybatis.mapper.FlowExtInstanceTbMapper">
+
+    <resultMap id="BaseResultMap" type="com.easyflow.engine.entity.FlowExtInstanceTb">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="tenantId" column="tenant_id" jdbcType="VARCHAR"/>
+            <result property="processId" column="process_id" jdbcType="BIGINT"/>
+            <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
+            <result property="modelContent" column="model_content" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,tenant_id,process_id,instance_id,
+        model_content
+    </sql>
+    <select id="selectOneByInstanceId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_ext_instance_tb
+        where
+        instance_id = #{instanceId,jdbcType=NUMERIC}
+    </select>
+</mapper>

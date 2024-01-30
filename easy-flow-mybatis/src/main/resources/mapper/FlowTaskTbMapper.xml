@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.easyflow.bmp.mybatis.mapper.FlowTaskTbMapper">
+    <resultMap id="BaseResultMap" type="com.easyflow.engine.entity.FlowTaskTb">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="tenantId" column="tenant_id" jdbcType="VARCHAR"/>
+            <result property="createId" column="create_id" jdbcType="VARCHAR"/>
+            <result property="createName" column="create_name" jdbcType="VARCHAR"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+            <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
+            <result property="parentTaskId" column="parent_task_id" jdbcType="BIGINT"/>
+            <result property="taskNodeId" column="task_node_id" jdbcType="BIGINT"/>
+            <result property="taskName" column="task_name" jdbcType="VARCHAR"/>
+            <result property="displayName" column="display_name" jdbcType="VARCHAR"/>
+            <result property="taskType" column="task_type" jdbcType="TINYINT"/>
+            <result property="performType" column="perform_type" jdbcType="TINYINT"/>
+            <result property="actionUrl" column="action_url" jdbcType="VARCHAR"/>
+            <result property="variable" column="variable" jdbcType="VARCHAR"/>
+            <result property="assignorId" column="assignor_id" jdbcType="VARCHAR"/>
+            <result property="assignor" column="assignor" jdbcType="VARCHAR"/>
+            <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
+            <result property="remindTime" column="remind_time" jdbcType="TIMESTAMP"/>
+            <result property="remindRepeat" column="remind_repeat" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,tenant_id,create_id,
+        create_name,create_time,instance_id,
+        parent_task_id,task_name,task_node_id,display_name,
+        task_type,perform_type,action_url,
+        variable,assignor_id,assignor,
+        expire_time,remind_time,remind_repeat
+    </sql>
+    <select id="selectAllByInstanceId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_task_tb
+        where
+        instance_id = #{instanceId,jdbcType=NUMERIC}
+    </select>
+    <select id="selectAllByInstanceIdAndTaskNodeId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_task_tb
+        where
+        instance_id = #{instanceId,jdbcType=NUMERIC}
+        AND task_node_id = #{taskNodeId,jdbcType=NUMERIC}
+    </select>
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.easyflow.bmp.mybatis.mapper.FlowProcessTbMapper">
+
+    <resultMap id="BaseResultMap" type="com.easyflow.engine.entity.FlowProcessTb">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="tenantId" column="tenant_id" jdbcType="VARCHAR"/>
+            <result property="createId" column="create_id" jdbcType="VARCHAR"/>
+            <result property="createName" column="create_name" jdbcType="VARCHAR"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+            <result property="processKey" column="process_key" jdbcType="VARCHAR"/>
+            <result property="processName" column="process_name" jdbcType="VARCHAR"/>
+            <result property="processIcon" column="process_icon" jdbcType="VARCHAR"/>
+            <result property="processType" column="process_type" jdbcType="VARCHAR"/>
+            <result property="processVersion" column="process_version" jdbcType="INTEGER"/>
+            <result property="instanceUrl" column="instance_url" jdbcType="VARCHAR"/>
+            <result property="remark" column="remark" jdbcType="VARCHAR"/>
+            <result property="useScope" column="use_scope" jdbcType="TINYINT"/>
+            <result property="processState" column="process_state" jdbcType="TINYINT"/>
+            <result property="modelContent" column="model_content" jdbcType="VARCHAR"/>
+            <result property="sort" column="sort" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,tenant_id,create_id,
+        create_name,create_time,process_key,
+        process_name,process_icon,process_type,
+        process_version,instance_url,remark,
+        use_scope,process_state,model_content,
+        sort
+    </sql>
+    <select id="selectAllByProcessKeyAndProcessVersionAndTenantIdOrderByProcessVersionDesc" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_process_tb
+        where
+        process_key = #{processKey,jdbcType=VARCHAR}
+        <if test="processVersion !=null ">
+            AND process_version = #{processVersion,jdbcType=NUMERIC}
+        </if>
+        <if test="tenantId !=null and tenantId !='' ">
+            AND tenant_id = #{tenantId,jdbcType=VARCHAR}
+        </if>
+        order by process_version desc
+    </select>
+</mapper>

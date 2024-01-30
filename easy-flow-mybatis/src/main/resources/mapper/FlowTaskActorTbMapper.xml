@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.easyflow.bmp.mybatis.mapper.FlowTaskActorTbMapper">
+
+    <resultMap id="BaseResultMap" type="com.easyflow.engine.entity.FlowTaskActorTb">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="tenantId" column="tenant_id" jdbcType="VARCHAR"/>
+            <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
+            <result property="taskId" column="task_id" jdbcType="BIGINT"/>
+            <result property="actorId" column="actor_id" jdbcType="VARCHAR"/>
+            <result property="actorName" column="actor_name" jdbcType="VARCHAR"/>
+            <result property="actorType" column="actor_type" jdbcType="INTEGER"/>
+            <result property="weight" column="weight" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,tenant_id,instance_id,
+        task_id,actor_id,actor_name,
+        actor_type,weight
+    </sql>
+    <select id="selectAllByInstanceId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_task_actor_tb
+        where
+        instance_id = #{instanceId,jdbcType=NUMERIC}
+    </select>
+    <select id="selectAllByInstanceIdAndTaskId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_task_actor_tb
+        where
+        instance_id = #{instanceId,jdbcType=NUMERIC}
+        AND task_id = #{taskId,jdbcType=NUMERIC}
+    </select>
+</mapper>

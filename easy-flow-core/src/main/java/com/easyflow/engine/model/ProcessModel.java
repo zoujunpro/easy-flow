@@ -1,0 +1,78 @@
+package com.easyflow.engine.model;
+
+import com.easyflow.engine.core.Execution;
+import lombok.Data;
+
+import java.util.List;
+import java.util.Optional;
+
+@Data
+public class ProcessModel {
+    /**
+     * 流程名称
+     */
+    private String processName;
+    /**
+     * 流程 key
+     */
+    private String processKey;
+
+    /**
+     * 实例地址
+     */
+    private String instanceUrl;
+
+    /**
+     * 节点信息
+     */
+    private NodeModel nodeConfig;
+
+
+    /**
+     * 构建父节点
+     *
+     * @param rootNode 根节点
+     */
+    public void buildParentNode(NodeModel rootNode) {
+        List<ConditionNode> conditionNodes = rootNode.getConditionNodes();
+        if (null != conditionNodes) {
+            for (ConditionNode conditionNode : conditionNodes) {
+                NodeModel conditionChildNode = conditionNode.getChildNode();
+                if (null != conditionChildNode) {
+                    conditionChildNode.setParentNode(rootNode);
+                    this.buildParentNode(conditionChildNode);
+                }
+            }
+        }
+        NodeModel childNode = rootNode.getChildNode();
+        if (null != childNode) {
+            childNode.setParentNode(rootNode);
+            this.buildParentNode(childNode);
+        }
+    }
+
+    /**
+     * 获取process定义的指定节点名称的节点模型
+     *
+     * @param nodeId 节点Id
+     * @return {@link NodeModel}
+     */
+    public NodeModel getNode(Long nodeId) {
+        return null == nodeConfig ? null : nodeConfig.getNode(nodeId);
+    }
+
+    public boolean executeModel(Long nodeId, Execution execution) {
+        NodeModel currentNodeModel = this.getNode(nodeId);
+        Optional<NodeModel> executeNodeOptional = currentNodeModel.nextNode();
+        if (executeNodeOptional.isPresent()) {
+            // 执行流程节点
+            NodeModel executeNode = executeNodeOptional.get();
+            return executeNode.execute(execution);
+        }
+        /*
+         * 无执行节点流程结束
+         */
+        return execution.endInstance();
+
+    }
+}
