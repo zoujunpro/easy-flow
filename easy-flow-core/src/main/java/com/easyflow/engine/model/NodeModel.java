@@ -64,14 +64,14 @@ public class NodeModel {
     private Integer approvalType;
 
     /**
-     * 设置审批人
-     * 发起人自己
-     * 发起热自选
-     * 角色
-     * 指定成员
-     * 上级
-     * 连续上级
-     * 部门负责人
+     * 1设置审批人
+     * 2发起人自己
+     * 3发起热自选
+     * 4角色
+     * 5指定成员
+     * 6上级
+     * 7连续上级
+     * 8部门负责人
      */
     private Integer setApprove;
 

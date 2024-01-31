@@ -12,4 +12,12 @@ public class NodeActor {
      * 名称
      */
     private String name;
+
+    public NodeActor(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public NodeActor() {
+    }
 }
