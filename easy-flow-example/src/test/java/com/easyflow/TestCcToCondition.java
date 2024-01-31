@@ -17,7 +17,7 @@ public class TestCcToCondition extends MysqlTest {
 
     @BeforeEach
     public void before() {
-        processId = this.deployByResource("test/ccToCondition.json", testCreator);
+        processId = this.deployByResource("test/test.json", testCreator);
     }
 
     @Test

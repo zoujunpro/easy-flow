@@ -40,7 +40,6 @@ public class TestProcessModel {
     }
 
     public static NodeModel getApproveNodeModel(String nodeName,String userName,String userId) {
-        sleep();
         NodeModel nodeModel = new NodeModel();
         nodeModel.setNodeId(System.currentTimeMillis());
         nodeModel.setNodeName(nodeName);
@@ -57,12 +56,10 @@ public class TestProcessModel {
         nodeModel.setConditionNodes(null);
         nodeModel.setNoticeType(null);
         nodeModel.setExtendConfig(null);
-        nodeModel.setChildNode(getConditionChildNode());
         return nodeModel;
     }
 
     public static NodeModel getCopyNodeModel(String nodeName,String userName,String userId) {
-        sleep();
         NodeModel nodeModel = new NodeModel();
         nodeModel.setNodeId(System.currentTimeMillis());
         nodeModel.setNodeName(nodeName);
@@ -79,19 +76,16 @@ public class TestProcessModel {
         nodeModel.setConditionNodes(null);
         nodeModel.setNoticeType(null);
         nodeModel.setExtendConfig(null);
-        nodeModel.setChildNode(getConditionChildNode());
         return nodeModel;
     }
 
     public static NodeModel getConditionChildNode() {
-        sleep();
         NodeModel nodeModel = new NodeModel();
         nodeModel.setNodeId(System.currentTimeMillis());
         nodeModel.setNodeName("路由节点");
         nodeModel.setNodeType(4);
         List<ConditionNode> list = new ArrayList<>();
         nodeModel.setConditionNodes(list);
-        sleep();
         ConditionNode conditionNode1 = new ConditionNode();
         conditionNode1.setNodeId(System.currentTimeMillis());
         conditionNode1.setNodeName("长期");
@@ -100,7 +94,6 @@ public class TestProcessModel {
         conditionNode1.setConditionList(getNodeExpression1());
         conditionNode1.setChildNode(getApproveNodeModel("总经理审批","张三","1"));
         list.add(conditionNode1);
-        sleep();
         ConditionNode conditionNode2 = new ConditionNode();
         conditionNode2.setNodeId(System.currentTimeMillis());
         conditionNode2.setNodeName("长期");
@@ -113,13 +106,6 @@ public class TestProcessModel {
         return nodeModel;
     }
 
-    private static void sleep() {
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     public static List<List<NodeExpression>>  getNodeExpression1(){
         List<List<NodeExpression>> result=new ArrayList<>();
