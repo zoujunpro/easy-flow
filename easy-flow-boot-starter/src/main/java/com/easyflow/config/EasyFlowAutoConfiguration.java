@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 @Configuration
+@MapperScan("com.easyflow.bmp.mybatis.mapper")
 public class EasyFlowAutoConfiguration {
 
     @Bean
