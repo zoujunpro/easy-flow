@@ -1,27 +1,31 @@
 {
-  "key": "ccToCondition",
-  "name": "抄送节点跟条件分支",
+  "processKey": "ccToCondition",
+  "processName": "抄送节点跟条件分支",
   "nodeConfig": {
+    "nodeId": 1000001,
     "nodeName": "发起人",
-    "type": 0,
-    "nodeRoleList": [],
+    "nodeType": 0,
+    "useScope": 0,
     "childNode": {
+      "nodeId": 1000002,
       "nodeName": "抄送人1",
-      "type": 2,
+      "nodeType": 2,
       "userSelectFlag": true,
-      "nodeUserList": [
+      "nodeActorList": [
         {
           "id": "test001",
           "name": "魏磊"
         }
       ],
       "childNode": {
+        "nodeId": 1000003,
         "nodeName": "条件路由",
-        "type": 4,
+        "nodeType": 4,
         "conditionNodes": [
           {
+            "nodeId": 1000004,
             "nodeName": "长期",
-            "type": 3,
+            "nodeType": 3,
             "priorityLevel": 1,
             "conditionMode": 1,
             "conditionList": [
@@ -35,10 +39,11 @@
               ]
             ],
             "childNode": {
+              "nodeId": 1000005,
               "nodeName": "领导审批",
-              "type": 1,
+              "nodeType": 1,
               "setType": 1,
-              "nodeUserList": [
+              "nodeActorList": [
                 {
                   "id": "test003",
                   "name": "何敏"
@@ -56,17 +61,18 @@
             }
           },
           {
+            "nodeId": 1000006,
             "nodeName": "短期",
-            "type": 3,
+            "nodeType": 3,
             "priorityLevel": 2,
             "conditionMode": 1,
             "conditionList": [],
             "childNode": {
+              "nodeId": 1000007,
               "nodeName": "直接主管审批",
-              "type": 1,
+              "nodeType": 1,
               "setType": 2,
-              "nodeUserList": [],
-              "nodeRoleList": [],
+              "nodeActorList": [],
               "examineLevel": 1,
               "directorLevel": 1,
               "selectMode": 1,
@@ -79,10 +85,11 @@
           }
         ],
         "childNode": {
+          "nodeId": 1000008,
           "nodeName": "抄送人",
-          "type": 2,
+          "nodeType": 2,
           "userSelectFlag": true,
-          "nodeUserList": [
+          "nodeActorList": [
             {
               "id": "test002",
               "name": "何秀英"

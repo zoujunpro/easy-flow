@@ -8,7 +8,6 @@ import com.easyflow.engine.core.FlowActor;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
-import test.TestFlowLong;
 
 /**
  * Mysql 测试基类

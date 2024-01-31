@@ -1,7 +1,7 @@
 /* 
  * Copyright 2023-2025 Licensed under the AGPL License
  */
-package test;
+package com.easyflow;
 
 import com.easyflow.engine.FlowEngineService;
 import com.easyflow.engine.core.FlowActor;
