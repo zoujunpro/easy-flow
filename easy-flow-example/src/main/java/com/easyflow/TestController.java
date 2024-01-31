@@ -19,6 +19,5 @@ public class TestController {
     public String deploy(String json) {
         flowEngineService.getProcessService().deployByResource("test.json", flowActor, false);
         return "成功";
-
     }
 }
