@@ -33,6 +33,8 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
      */
     private Long instanceId;
 
+
+
     private static final long serialVersionUID = 1L;
 
 

@@ -3,6 +3,9 @@
  */
 package com.easyflow.engine.util;
 
+import com.easyflow.engine.exception.EasyFlowException;
+import org.springframework.util.Assert;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,17 +30,17 @@ public class StreamUtils {
             stream = StreamUtils.class.getClassLoader().getResourceAsStream(name);
         }
         if (stream == null) {
-            throw Assert.throwable("resource " + name + " does not exist");
+            throw new EasyFlowException("resource " + name + " does not exist");
         }
         return stream;
     }
 
     public static <T> T readBytes(InputStream in, Function<String, T> function) {
-        Assert.isNull(in);
+        Assert.notNull(in);
         try {
             return function.apply(readBytes(in));
         } catch (Exception e) {
-            throw Assert.throwable(e.getMessage(), e);
+            throw new EasyFlowException(e.getMessage(), e);
         }
     }
 

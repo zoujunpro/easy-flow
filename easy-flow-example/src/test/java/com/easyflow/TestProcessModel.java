@@ -15,6 +15,7 @@ public class TestProcessModel {
         processModel.setInstanceUrl("");
         processModel.setNodeConfig(getRootNodeModel());
         System.out.println(JSONUtil.toJsonStr(processModel));
+        demo();
     }
 
     public static NodeModel getRootNodeModel() {
@@ -130,5 +131,31 @@ public class TestProcessModel {
         list.add(nodeExpression2);
         result.add(list);
         return result;
+    }
+
+    public static void demo(){
+        ProcessModel processModel=new ProcessModel();
+        processModel.setProcessName("流程名称");
+        processModel.setProcessKey("流程ID");
+
+        NodeModel nodeModel=new NodeModel();
+        nodeModel.setNodeId(1001L);
+        nodeModel.setNodeName("节点名称");
+        nodeModel.setNodeType(1);
+        nodeModel.setUseScope(1);
+        nodeModel.setNodeActorList(Arrays.asList(new NodeActor("1","用户/角色")));
+        nodeModel.setApprovalType(3);
+        nodeModel.setSetApprove(1);
+        nodeModel.setExamineLevel(1);
+        nodeModel.setDirectorLevel(1);
+        nodeModel.setTerm(1);
+        nodeModel.setTermMode(1);
+        nodeModel.setExamineMode(1);
+        nodeModel.setChildNode(getConditionChildNode());
+        nodeModel.setNoticeType(1);
+        nodeModel.setExtendConfig(null);
+        processModel.setNodeConfig(nodeModel);
+        System.out.println(JSONUtil.toJsonStr(processModel));
+
     }
 }

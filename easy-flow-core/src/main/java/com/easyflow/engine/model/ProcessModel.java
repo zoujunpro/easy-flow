@@ -2,11 +2,14 @@ package com.easyflow.engine.model;
 
 import com.easyflow.engine.core.Execution;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.Optional;
 
-@Data
+@Getter
+@Setter
 public class ProcessModel {
     /**
      * 流程名称
@@ -57,11 +60,11 @@ public class ProcessModel {
      * @param nodeId 节点Id
      * @return {@link NodeModel}
      */
-    public NodeModel getNode(Long nodeId) {
+    public NodeModel getNode(String nodeId) {
         return null == nodeConfig ? null : nodeConfig.getNode(nodeId);
     }
 
-    public boolean executeModel(Long nodeId, Execution execution) {
+    public boolean executeModel(String nodeId, Execution execution) {
         NodeModel currentNodeModel = this.getNode(nodeId);
         Optional<NodeModel> executeNodeOptional = currentNodeModel.nextNode();
         if (executeNodeOptional.isPresent()) {
@@ -75,4 +78,6 @@ public class ProcessModel {
         return execution.endInstance();
 
     }
+
+
 }

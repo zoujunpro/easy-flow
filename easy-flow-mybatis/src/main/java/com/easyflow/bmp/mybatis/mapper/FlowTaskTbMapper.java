@@ -15,7 +15,7 @@ public interface FlowTaskTbMapper extends BaseMapper<FlowTaskTb> {
 
     List<FlowTaskTb> selectAllByInstanceId(@Param("instanceId") Long instanceId);
 
-    List<FlowTaskTb> selectAllByInstanceIdAndTaskNodeId(@Param("instanceId") Long instanceId, @Param("taskNodeId") Long taskNodeId);
+    List<FlowTaskTb> selectAllByInstanceIdAndTaskNodeId(@Param("instanceId") Long instanceId, @Param("taskNodeId") String taskNodeId);
 
 }
 

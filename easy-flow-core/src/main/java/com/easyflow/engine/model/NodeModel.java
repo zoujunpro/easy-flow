@@ -9,17 +9,19 @@ import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
-import com.easyflow.engine.util.Assert;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.util.Assert;
 
 import java.util.*;
 
-@Data
+@Getter
+@Setter
 public class NodeModel {
     /**
      * 节点Id
      */
-    private Long nodeId;
+    private String nodeId;
     /**
      * 节点名称
      */
@@ -113,11 +115,11 @@ public class NodeModel {
 
     /**
      * 抄送节点的通知方式
-     * 邮件通知
-     * 站内通知
-     * 短信通知
+     * 1邮件通知
+     * 2站内通知
+     * 3短信通知
      */
-    private String noticeType;
+    private Integer noticeType;
 
     /**
      * 扩展配置，用于存储表单权限、操作权限 等控制参数配置
@@ -139,7 +141,7 @@ public class NodeModel {
      * @param nodeId 节点ID
      * @return {@link NodeModel}
      */
-    public NodeModel getNode(Long nodeId) {
+    public NodeModel getNode(String nodeId) {
         if (Objects.equals(this.nodeId, nodeId)) {
             return this;
         }
@@ -162,7 +164,7 @@ public class NodeModel {
      * @param nodeId 节点Id
      * @return {@link NodeModel}
      */
-    private NodeModel getFromConditionNodes(Long nodeId) {
+    private NodeModel getFromConditionNodes(String nodeId) {
         for (ConditionNode conditionNode : conditionNodes) {
             NodeModel conditionChildNode = conditionNode.getChildNode();
             if (null != conditionChildNode) {
@@ -234,13 +236,11 @@ public class NodeModel {
         if (nextNodeModelOptional.isPresent()) {
             // 执行流程节点
             if (CollectionUtil.isNotEmpty(this.getConditionNodes())) {
-                Assert.illegal(CollectionUtil.isEmpty(args), "Execution parameter cannot be empty");
+                Assert.notEmpty(args, "Execution parameter cannot be empty");
                 Expression expression = easyFlowContext.getExpression();
                 Optional<ConditionNode> conditionNodeOptional = this.getConditionNodes().stream().sorted(Comparator.comparing(ConditionNode::getPriorityLevel))
                         .filter(t -> expression.eval(t.getConditionList(), args)).findFirst();
-                if (!conditionNodeOptional.isPresent()) {
-                    Assert.isFalse(conditionNodeOptional.isPresent(), "Not found executable ConditionNode");
-                }
+                Assert.isTrue(conditionNodeOptional.isPresent(), "Not found executable ConditionNode");
                 /*
                  * 执行创建条件任务
                  */

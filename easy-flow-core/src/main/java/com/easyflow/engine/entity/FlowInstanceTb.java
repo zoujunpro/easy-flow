@@ -39,7 +39,7 @@ public class FlowInstanceTb extends FlowEntity implements Serializable {
     /**
      * 当前所在节点
      */
-    private Long currentNodeId;
+    private String currentNodeId;
     /**
      * 当前所在节点
      */

@@ -16,7 +16,7 @@
             <result property="instanceNo" column="instance_no" jdbcType="VARCHAR"/>
             <result property="businessKey" column="business_key" jdbcType="VARCHAR"/>
             <result property="variable" column="variable" jdbcType="VARCHAR"/>
-            <result property="currentNodeId" column="current_node_id" jdbcType="BIGINT"/>
+            <result property="currentNodeId" column="current_node_id" jdbcType="VARCHAR"/>
             <result property="currentNodeName" column="current_node_name" jdbcType="VARCHAR"/>
             <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
             <result property="lastUpdateName" column="last_update_name" jdbcType="VARCHAR"/>

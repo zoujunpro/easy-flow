@@ -8,10 +8,10 @@ import com.easyflow.engine.impl.DefaultFlowJsonHandler;
 import com.easyflow.engine.model.NodeModel;
 import com.easyflow.engine.model.ProcessModel;
 import com.easyflow.engine.impl.DefaultProcessModelParser;
-import com.easyflow.engine.util.Assert;
 import lombok.Data;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.Assert;
 
 
 @Data
@@ -43,7 +43,7 @@ public class EasyFlowContext {
 
 
     public EasyFlowContext(ProcessModelParser processModelParser) {
-        Assert.isNull(processModelParser, "Please implement the ProcessModelParser interface class");
+        Assert.notNull(processModelParser, "Please implement the ProcessModelParser interface class");
         PROCESS_MODEL_PARSER = processModelParser;
     }
 
@@ -107,7 +107,7 @@ public class EasyFlowContext {
         /*
          * 由服务上下文返回流程引擎
          */
-        Assert.isNull(flowEngineService, "Unable to discover implementation class for LongEngine");
+        Assert.notNull(flowEngineService, "Unable to discover implementation class for LongEngine");
         if (log.isInfoEnabled()) {
             log.info("EasyFlowContext be found:" + flowEngineService.getClass());
         }

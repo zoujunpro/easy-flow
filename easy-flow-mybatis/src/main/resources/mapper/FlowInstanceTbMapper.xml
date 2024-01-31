@@ -12,7 +12,7 @@
             <result property="createId" column="create_id" jdbcType="VARCHAR"/>
             <result property="createName" column="create_name" jdbcType="VARCHAR"/>
             <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
-            <result property="currentNodeId" column="current_node_id" jdbcType="BIGINT"/>
+            <result property="currentNodeId" column="current_node_id" jdbcType="VARCHAR"/>
             <result property="currentNodeName" column="current_node_name" jdbcType="VARCHAR"/>
             <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
             <result property="lastUpdateName" column="last_update_name" jdbcType="VARCHAR"/>

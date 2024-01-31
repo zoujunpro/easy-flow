@@ -8,8 +8,8 @@ import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowProcessTb;
 import com.easyflow.engine.enums.ProcessState;
 import com.easyflow.engine.model.ProcessModel;
-import com.easyflow.engine.util.Assert;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.Assert;
 
 import java.util.List;
 
@@ -31,7 +31,7 @@ public class ProcessServiceImpl implements ProcessService {
     @Override
     public FlowProcessTb getProcessById(Long id) {
         FlowProcessTb flowProcessTb = flowProcessTbMapper.selectById(id);
-        Assert.isEmpty(flowProcessTb, " process id [" + id + "] not exist");
+        Assert.notNull(flowProcessTb, " process id [" + id + "] not exist");
         return flowProcessTb;
     }
 
@@ -60,7 +60,7 @@ public class ProcessServiceImpl implements ProcessService {
      */
     @Override
     public Long deploy(String jsonString, FlowActor flowActor, boolean repeat) {
-        Assert.isNull(jsonString);
+        Assert.notNull(jsonString,"not process model data");
         ProcessModel processModel = EasyFlowContext.parseProcessModel(jsonString);
         List<FlowProcessTb> flowProcessTbList = flowProcessTbMapper.selectAllByProcessKeyAndProcessVersionAndTenantIdOrderByProcessVersionDesc(processModel.getProcessKey(), null, flowActor.getTenantId());
         if (CollectionUtil.isNotEmpty(flowProcessTbList)) {
@@ -71,7 +71,7 @@ public class ProcessServiceImpl implements ProcessService {
          * 新添加一个流程，初始版本为1
          */
         FlowProcessTb process = FlowProcessTb.of(flowActor, processModel, jsonString);
-        Assert.isZero(flowProcessTbMapper.insert(process), "Failed to save the deployment process");
+        Assert.isTrue(flowProcessTbMapper.insert(process)>0, "Failed to save the deployment process");
         return process.getId();
     }
 
@@ -86,7 +86,7 @@ public class ProcessServiceImpl implements ProcessService {
      */
     private Long redeploy(Long id, String jsonString, int processVersion, boolean repeat) {
         FlowProcessTb process = flowProcessTbMapper.selectById(id);
-        Assert.isNull(process);
+        Assert.notNull(process);
         ProcessModel processModel = EasyFlowContext.parseProcessModel(jsonString);
         process.setProcessKey(processModel.getProcessKey());
         process.setProcessName(processModel.getProcessName());

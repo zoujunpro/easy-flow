@@ -14,7 +14,7 @@
             <result property="parentTaskId" column="parent_task_id" jdbcType="BIGINT"/>
             <result property="callProcessId" column="call_process_id" jdbcType="BIGINT"/>
             <result property="callInstanceId" column="call_instance_id" jdbcType="BIGINT"/>
-            <result property="taskNodeId" column="task_node_id" jdbcType="BIGINT"/>
+            <result property="taskNodeId" column="task_node_id" jdbcType="VARCHAR"/>
              <result property="taskName" column="task_name" jdbcType="VARCHAR"/>
             <result property="displayName" column="display_name" jdbcType="VARCHAR"/>
             <result property="taskType" column="task_type" jdbcType="TINYINT"/>
@@ -55,6 +55,6 @@
         from flow_his_task_tb
         where
         instance_id = #{instanceId,jdbcType=NUMERIC}
-        AND task_node_id = #{taskNodeId,jdbcType=BIGINT}
+        AND task_node_id = #{taskNodeId,jdbcType=VARCHAR}
     </select>
 </mapper>

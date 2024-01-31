@@ -87,7 +87,7 @@ public class FlowTaskTb extends FlowEntity implements Serializable {
      */
     private Integer remindRepeat;
 
-    private Long taskNodeId;
+    private String taskNodeId;
 
     private static final long serialVersionUID = 1L;
 

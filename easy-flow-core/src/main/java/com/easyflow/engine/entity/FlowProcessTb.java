@@ -1,5 +1,4 @@
 package com.easyflow.engine.entity;
-import java.util.Date;
 
 import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -9,8 +8,8 @@ import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.enums.ProcessState;
 import com.easyflow.engine.model.NodeModel;
 import com.easyflow.engine.model.ProcessModel;
-import com.easyflow.engine.util.Assert;
 import lombok.Data;
+import org.springframework.util.Assert;
 
 import java.io.Serializable;
 import java.util.Map;
@@ -98,7 +97,7 @@ public class FlowProcessTb extends FlowEntity implements Serializable {
 
     public ProcessModel model() {
         String modelContent = this.getModelContent();
-        Assert.isEmpty(modelContent, "The process modelContent is Empty.");
+        Assert.notNull(modelContent, "The process modelContent is Empty.");
         return EasyFlowContext.parseProcessModel(modelContent);
     }
 
@@ -124,7 +123,7 @@ public class FlowProcessTb extends FlowEntity implements Serializable {
         if (null != this.modelContent) {
             ProcessModel processModel = this.model();
             NodeModel nodeModel = processModel.getNodeConfig();
-            Assert.isNull(nodeModel, "流程定义[processName=" + this.processName + ", processVersion=" + this.processVersion + "]没有开始节点");
+            Assert.notNull(nodeModel, "流程定义[processName=" + this.processName + ", processVersion=" + this.processVersion + "]没有开始节点");
             //进行权限判断
             Assert.isTrue(easyFlowContext.getTaskActorProvider().isAllowed(nodeModel, flowActor), "no permission to execute task【" + nodeModel.getNodeName() + "】");
             //创建模型实例

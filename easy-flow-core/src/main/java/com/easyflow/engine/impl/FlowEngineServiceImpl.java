@@ -11,8 +11,8 @@ import com.easyflow.engine.entity.FlowProcessTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.PerformType;
 import com.easyflow.engine.model.ProcessModel;
-import com.easyflow.engine.util.Assert;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.Assert;
 
 import java.util.HashMap;
 import java.util.List;
@@ -56,7 +56,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     public boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
         FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
         Assert.notNull(flowExtInstanceTb, " FlowExtInstanceTb not have instanceId【" + instanceId + "】");
-        Assert.notEmpty(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
+        Assert.notNull(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
         ProcessModel processModel = EasyFlowContext.fromJson(flowExtInstanceTb.getModelContent(), ProcessModel.class);
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
@@ -68,7 +68,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         return false;
     }
 
-    private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, Long nodeId, FlowActor flowActor, Map<String, Object> args) {
+    private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args) {
         return execute(flowTaskTb, flowActor, args, execution -> {
             return processModel.executeModel(nodeId, execution);
         });

@@ -14,7 +14,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 public interface FlowHisTaskTbMapper extends BaseMapper<FlowHisTaskTb> {
     List<FlowHisTaskTb> selectAllByInstanceId(@Param("instanceId") Long instanceId);
 
-    List<FlowHisTaskTb> selectAllByInstanceIdAndTaskNodeId(@Param("instanceId") Long instanceId, @Param("taskNodeId") Long taskNodeId);
+    List<FlowHisTaskTb> selectAllByInstanceIdAndTaskNodeId(@Param("instanceId") Long instanceId, @Param("taskNodeId") String taskNodeId);
 }
 
 
