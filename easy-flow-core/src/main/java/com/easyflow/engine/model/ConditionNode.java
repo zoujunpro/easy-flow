@@ -22,7 +22,7 @@ public class ConditionNode implements Serializable {
     /**
      * 节点名称
      */
-    private Long String;
+    private String nodeId;
     /**
      * 节点名称
      */

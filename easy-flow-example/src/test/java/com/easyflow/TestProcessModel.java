@@ -15,12 +15,11 @@ public class TestProcessModel {
         processModel.setInstanceUrl("");
         processModel.setNodeConfig(getRootNodeModel());
         System.out.println(JSONUtil.toJsonStr(processModel));
-        demo();
     }
 
     public static NodeModel getRootNodeModel() {
         NodeModel nodeModel = new NodeModel();
-        nodeModel.setNodeId(System.currentTimeMillis());
+        nodeModel.setNodeId(System.currentTimeMillis()+"");
         nodeModel.setNodeName("发起人");
         nodeModel.setNodeType(0);
         nodeModel.setUseScope(0);
@@ -42,7 +41,7 @@ public class TestProcessModel {
 
     public static NodeModel getApproveNodeModel(String nodeName,String userName,String userId) {
         NodeModel nodeModel = new NodeModel();
-        nodeModel.setNodeId(System.currentTimeMillis());
+        nodeModel.setNodeId(System.currentTimeMillis()+"");
         nodeModel.setNodeName(nodeName);
         nodeModel.setNodeType(1);
         nodeModel.setUseScope(1);
@@ -62,7 +61,7 @@ public class TestProcessModel {
 
     public static NodeModel getCopyNodeModel(String nodeName,String userName,String userId) {
         NodeModel nodeModel = new NodeModel();
-        nodeModel.setNodeId(System.currentTimeMillis());
+        nodeModel.setNodeId(System.currentTimeMillis()+"");
         nodeModel.setNodeName(nodeName);
         nodeModel.setNodeType(2);
         nodeModel.setUseScope(1);
@@ -82,13 +81,13 @@ public class TestProcessModel {
 
     public static NodeModel getConditionChildNode() {
         NodeModel nodeModel = new NodeModel();
-        nodeModel.setNodeId(System.currentTimeMillis());
+        nodeModel.setNodeId(System.currentTimeMillis()+"");
         nodeModel.setNodeName("路由节点");
         nodeModel.setNodeType(4);
         List<ConditionNode> list = new ArrayList<>();
         nodeModel.setConditionNodes(list);
         ConditionNode conditionNode1 = new ConditionNode();
-        conditionNode1.setNodeId(System.currentTimeMillis());
+        conditionNode1.setNodeId(System.currentTimeMillis()+"");
         conditionNode1.setNodeName("长期");
         conditionNode1.setType(3);
         conditionNode1.setPriorityLevel(1);
@@ -96,7 +95,7 @@ public class TestProcessModel {
         conditionNode1.setChildNode(getApproveNodeModel("总经理审批","张三","1"));
         list.add(conditionNode1);
         ConditionNode conditionNode2 = new ConditionNode();
-        conditionNode2.setNodeId(System.currentTimeMillis());
+        conditionNode2.setNodeId(System.currentTimeMillis()+"");
         conditionNode2.setNodeName("长期");
         conditionNode2.setType(3);
         conditionNode2.setPriorityLevel(1);
@@ -139,7 +138,7 @@ public class TestProcessModel {
         processModel.setProcessKey("流程ID");
 
         NodeModel nodeModel=new NodeModel();
-        nodeModel.setNodeId(1001L);
+        nodeModel.setNodeId("1001");
         nodeModel.setNodeName("节点名称");
         nodeModel.setNodeType(1);
         nodeModel.setUseScope(1);

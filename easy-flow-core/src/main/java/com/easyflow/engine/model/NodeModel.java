@@ -35,7 +35,7 @@ public class NodeModel {
      * 2，抄送人
      * 3，条件审批
      * 4，条件分支
-     * 5，办理子流程
+     * 5，办理流程
      * </p>
      */
     private Integer nodeType;
