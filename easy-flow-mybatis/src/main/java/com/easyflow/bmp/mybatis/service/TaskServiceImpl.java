@@ -79,11 +79,11 @@ public class TaskServiceImpl implements TaskService {
              */
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
-
         } else if (NodeType.copy.getValue() == nodeType) {
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
         } else if (NodeType.deal.getValue() == nodeType) {
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.deal, execution));
+            PerformType performType = PerformType.get(nodeModel.getExamineMode());
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
         } else if (NodeType.condition.getValue() == nodeType) {
             /*
              * 3，条件审批
@@ -188,16 +188,6 @@ public class TaskServiceImpl implements TaskService {
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
             });
             flowTaskTbs.add(flowTaskTb);
-        } else if (PerformType.deal == performType) {
-            // 处理任务 生成多个任务，等同会签
-            flowActorList.forEach(flowActor -> {
-                FlowTaskTb cloneTask = flowTaskTb.cloneTask(flowActor);
-                flowTaskTbMapper.insert(cloneTask);
-                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowTaskTb);
-                flowTaskActorTbMapper.insert(flowTaskActorTb);
-                flowTaskTbs.add(cloneTask);
-            });
-
         } else if (PerformType.copy == performType) {
             FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, TaskState.complete);
             flowHisTaskTbMapper.insert(flowHisTaskTb);
@@ -208,7 +198,7 @@ public class TaskServiceImpl implements TaskService {
             flowTaskTbs.add(flowHisTaskTb);
 
         } else if (PerformType.unknown == performType) {
-            // 未知任务
+            // 未知参与类型
             flowTaskTb.setVariable(EasyFlowContext.toJson(execution.getArgs()));
             flowTaskTbMapper.insert(flowTaskTb);
             if (ObjectUtils.isNotEmpty(flowActorList)) {

@@ -3,17 +3,17 @@
   "processKey": "process",
   "instanceUrl": "",
   "nodeConfig": {
-    "nodeId": 1706675301039,
+    "nodeId": "1706675301039",
     "nodeName": "发起人",
     "nodeType": 0,
     "useScope": 0,
     "childNode": {
-      "nodeId": 1706675301039,
+      "nodeId": "1706675301039",
       "nodeName": "路由节点",
       "nodeType": 4,
       "conditionNodes": [
         {
-          "nodeId": 1706675301039,
+          "nodeId": "1706675301039",
           "nodeName": "长期",
           "type": 3,
           "priorityLevel": 1,
@@ -28,7 +28,7 @@
             ]
           ],
           "childNode": {
-            "nodeId": 1706675301040,
+            "nodeId": "1706675301040",
             "nodeName": "总经理审批",
             "nodeType": 1,
             "useScope": 1,
@@ -45,7 +45,7 @@
           }
         },
         {
-          "nodeId": 1706675301040,
+          "nodeId": "1706675301040",
           "nodeName": "长期",
           "type": 3,
           "priorityLevel": 1,
@@ -60,7 +60,7 @@
             ]
           ],
           "childNode": {
-            "nodeId": 1706675301040,
+            "nodeId": "1706675301040",
             "nodeName": "部门负责人",
             "nodeType": 1,
             "useScope": 1,
@@ -78,7 +78,7 @@
         }
       ],
       "childNode": {
-        "nodeId": 1706675301040,
+        "nodeId": "1706675301040",
         "nodeName": "抄送人",
         "nodeType": 2,
         "useScope": 1,

@@ -24,10 +24,6 @@ public enum PerformType {
      */
     orSign(3),
     /**
-     * 办理
-     */
-    deal(4),
-    /**
      * 抄送
      */
     copy(9);
