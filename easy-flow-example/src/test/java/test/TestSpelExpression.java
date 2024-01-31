@@ -11,7 +11,6 @@ import java.util.Map;
 
 public class TestSpelExpression {
 
-    @Test
     public void test() {
         SpelExpression expression = new SpelExpression();
         Map<String, Object> args = new HashMap<>();

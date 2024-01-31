@@ -1,12 +1,11 @@
 /*
  * Copyright 2023-2025 Licensed under the AGPL License
  */
-package test.mysql;
+package com.easyflow;
 
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import java.util.HashMap;
 import java.util.Map;
 

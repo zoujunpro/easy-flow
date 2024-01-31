@@ -1,5 +1,7 @@
 package com.easyflow.engine.entity;
+import java.util.Date;
 
+import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
@@ -102,6 +104,10 @@ public class FlowProcessTb extends FlowEntity implements Serializable {
 
     public static FlowProcessTb of(FlowActor flowActor, ProcessModel processModel, String jsonString) {
         FlowProcessTb process = new FlowProcessTb();
+        process.setProcessIcon("");
+        process.setProcessType("");
+        process.setRemark("");
+        process.setSort(0);
         process.setProcessVersion(1);
         process.setProcessState(ProcessState.active.getValue());
         process.setProcessKey(processModel.getProcessKey());
@@ -109,6 +115,7 @@ public class FlowProcessTb extends FlowEntity implements Serializable {
         process.setInstanceUrl(processModel.getInstanceUrl());
         process.setUseScope(processModel.getNodeConfig().getUseScope());
         process.setFlowCreator(flowActor);
+        process.setCreateTime(DateUtil.date());
         return process.formatModelContent(jsonString);
     }
 
