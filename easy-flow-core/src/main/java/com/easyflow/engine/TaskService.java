@@ -35,22 +35,12 @@ public interface TaskService {
      * 根据任务ID驳回任务(带参数)
      *
      * @param taskId
-     * @param flowActor
-     * @param args
+     * @param execution
      * @return
      */
-    FlowTaskTb rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args);
+    boolean rejectTask(Long taskId, Execution execution);
 
-    /**
-     * 根据任务ID驳回任务(不带参数)
-     *
-     * @param taskId
-     * @param flowActor
-     * @return
-     */
-    default FlowTaskTb rejectTask(Long taskId, FlowActor flowActor) {
-        return rejectTask(taskId, flowActor);
-    }
+
 
     List<FlowTaskTb> createTask(NodeModel nodeModel,Execution execution);
 

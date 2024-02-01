@@ -22,7 +22,7 @@ import java.util.function.Function;
  * @TableName flow_process_tb
  */
 @Data
-@TableName(value ="flow_process_tb")
+@TableName(value = "flow_process_tb")
 public class FlowProcessTb extends FlowEntity implements Serializable {
     /**
      * 主键ID
@@ -130,7 +130,7 @@ public class FlowProcessTb extends FlowEntity implements Serializable {
             //创建模型实例
             flowInstanceTb = function.apply(nodeModel);
             //创建首个审批任务并执行
-            easyFlowContext.createTask(nodeModel, new Execution(easyFlowContext, null, flowActor, flowInstanceTb, args));
+            easyFlowContext.createTask(nodeModel, new Execution(args, flowActor, flowInstanceTb, easyFlowContext));
         }
         //返回数据
         return Optional.ofNullable(flowInstanceTb);

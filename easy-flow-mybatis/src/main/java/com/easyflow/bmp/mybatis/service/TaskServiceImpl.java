@@ -80,8 +80,14 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public FlowTaskTb rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args) {
-        return null;
+    public boolean rejectTask(Long taskId, Execution execution) {
+        FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
+        //迁移到历史表
+        moveTaskToHis(flowTaskTb, execution.getFlowActor(), TaskState.reject);
+        //结束任务
+        execution.endInstance();
+        //通知发起者
+        return true;
     }
 
     @Override
@@ -98,15 +104,15 @@ public class TaskServiceImpl implements TaskService {
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType
-                ||NodeType.deal.getValue() == nodeType) {
+                || NodeType.deal.getValue() == nodeType) {
             /*
              * 审批人
              */
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
-            Integer approveType=nodeModel.getApprovalType();
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution,approveType));
-            if(ApprovalType.auto.getValue().equals(approveType)
-                    ||ApprovalType.refuse.getValue().equals(approveType)){
+            Integer approveType = nodeModel.getApprovalType();
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution, approveType));
+            if (ApprovalType.auto.getValue().equals(approveType)
+                    || ApprovalType.refuse.getValue().equals(approveType)) {
                 //执行下一个节点
                 nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
             }
@@ -123,7 +129,7 @@ public class TaskServiceImpl implements TaskService {
             list.addAll(this.saveTask(cloneTask, flowActorList, performType, execution));
         }
         // 更新当前执行节点信息，抄送节点除外
-        if (NodeType.copy.getValue() != nodeType&&NodeType.start.getValue() != nodeType) {
+        if (NodeType.copy.getValue() != nodeType && NodeType.start.getValue() != nodeType) {
             this.updateCurrentNode(flowTaskTb);
         }
 

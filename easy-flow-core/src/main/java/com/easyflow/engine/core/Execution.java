@@ -31,16 +31,12 @@ public class Execution {
         this.flowInstanceTb = flowInstanceTb;
         this.easyFlowContext=easyFlowContext;
     }
-
-    public Execution( EasyFlowContext easyFlowContext, FlowTaskTb flowTaskTb, FlowActor flowActor, FlowInstanceTb flowInstanceTb, Map<String, Object> args) {
+    public Execution(Map<String, Object> args, FlowActor flowActor, FlowInstanceTb flowInstanceTb, EasyFlowContext easyFlowContext) {
         this.args = args;
         this.flowActor = flowActor;
         this.flowInstanceTb = flowInstanceTb;
         this.easyFlowContext=easyFlowContext;
-        this.flowTaskTb=flowTaskTb;
     }
-
-
 
 
     public Execution() {

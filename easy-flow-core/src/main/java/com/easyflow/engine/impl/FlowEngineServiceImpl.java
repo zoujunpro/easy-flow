@@ -55,12 +55,12 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         ProcessModel processModel = EasyFlowContext.fromJson(flowExtInstanceTb.getModelContent(), ProcessModel.class);
         return execute(instanceId, processModel, flowActor, args, (flowTaskTbList -> {
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
-            return obtainTask(flowActor, flowTaskTbList, performType);
+            return findTask(flowActor, flowTaskTbList, performType);
         }
         ));
     }
 
-    private FlowTaskTb obtainTask(FlowActor flowActor, List<FlowTaskTb> flowTaskTbList, PerformType performType) {
+    private FlowTaskTb findTask(FlowActor flowActor, List<FlowTaskTb> flowTaskTbList, PerformType performType) {
         flowTaskTbList = flowTaskTbList.stream().sorted(Comparator.comparing(FlowTaskTb::getSort)).collect(Collectors.toList());
         if (performType == PerformType.sort) {
             FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByTaskId(flowTaskTbList.get(0).getId(), flowActor.getCreateId());
@@ -79,7 +79,6 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                     return flowTaskTbList.get(0);
                 }
             }
-
         }
         return null;
     }
@@ -88,7 +87,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     public boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
         return rejectTask(instanceId, flowActor, args, flowTaskTbList -> {
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
-            return obtainTask(flowActor, flowTaskTbList, performType);
+            return findTask(flowActor, flowTaskTbList, performType);
         });
     }
 
@@ -97,7 +96,8 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
         Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
-        getTaskService().rejectTask(flowTaskTb.getParentTaskId(), flowActor, args);
+        FlowInstanceTb flowInstanceTb = getQueryService().getInstance(instanceId);
+        getTaskService().rejectTask(flowTaskTb.getId(), new Execution(flowTaskTb, args, flowActor, flowInstanceTb, flowContext));
         return true;
     }
 
@@ -144,7 +144,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             }
         }
         //执行下一步
-        return executeNextStep.apply(new Execution(this.flowContext, flowTaskTb, flowActor, getQueryService().getInstance(flowTaskTb.getInstanceId()), args));
+        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor, getQueryService().getInstance(flowTaskTb.getInstanceId()), this.flowContext));
     }
 
 
