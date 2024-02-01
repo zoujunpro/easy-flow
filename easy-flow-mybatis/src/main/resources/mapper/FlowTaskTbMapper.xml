@@ -20,7 +20,6 @@
             <result property="variable" column="variable" jdbcType="VARCHAR"/>
             <result property="assignorId" column="assignor_id" jdbcType="VARCHAR"/>
             <result property="assignor" column="assignor" jdbcType="VARCHAR"/>
-            <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
             <result property="remindTime" column="remind_time" jdbcType="TIMESTAMP"/>
             <result property="remindRepeat" column="remind_repeat" jdbcType="TINYINT"/>
             <result property="sort" column="sort" jdbcType="INTEGER"/>
@@ -35,7 +34,7 @@
         parent_task_id,task_name,task_node_id,display_name,
         task_type,perform_type,action_url,
         variable,assignor_id,assignor,
-        expire_time,remind_time,remind_repeat,sort,approvalType,term,termMode
+        remind_time,remind_repeat,sort,approvalType,term,termMode
     </sql>
     <select id="selectAllByInstanceId" resultMap="BaseResultMap">
         select

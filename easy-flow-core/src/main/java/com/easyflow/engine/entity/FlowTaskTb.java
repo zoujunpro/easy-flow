@@ -73,11 +73,6 @@ public class FlowTaskTb extends FlowEntity implements Serializable {
     private String assignor;
 
     /**
-     * 任务期望完成时间
-     */
-    private Date expireTime;
-
-    /**
      * 提醒时间
      */
     private Date remindTime;
@@ -111,7 +106,6 @@ public class FlowTaskTb extends FlowEntity implements Serializable {
         flowTaskTb.setVariable(this.variable);
         flowTaskTb.setAssignorId(this.assignorId);
         flowTaskTb.setAssignor(this.assignor);
-        flowTaskTb.setExpireTime(this.expireTime);
         flowTaskTb.setRemindTime(this.remindTime);
         flowTaskTb.setRemindRepeat(this.remindRepeat);
         flowTaskTb.setTaskNodeId(this.taskNodeId);

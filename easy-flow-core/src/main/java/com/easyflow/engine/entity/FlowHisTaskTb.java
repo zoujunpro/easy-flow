@@ -66,7 +66,6 @@ public class FlowHisTaskTb extends FlowTaskTb implements Serializable {
         flowHisTaskTb.setActionUrl(flowTaskTb.getActionUrl());
         flowHisTaskTb.setVariable(flowTaskTb.getVariable());
         flowHisTaskTb.setAssignorId(flowTaskTb.getAssignorId());
-        flowHisTaskTb.setExpireTime(flowTaskTb.getExpireTime());
         flowHisTaskTb.setRemindTime(flowTaskTb.getRemindTime());
         flowHisTaskTb.setRemindRepeat(flowTaskTb.getRemindRepeat());
         flowHisTaskTb.setViewed(null);

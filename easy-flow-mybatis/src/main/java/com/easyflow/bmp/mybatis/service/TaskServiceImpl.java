@@ -160,7 +160,6 @@ public class TaskServiceImpl implements TaskService {
         flowTaskTb.setVariable(null);
         flowTaskTb.setAssignorId(null);
         flowTaskTb.setAssignor(null);
-        flowTaskTb.setExpireTime(null);
         flowTaskTb.setRemindTime(null);
         flowTaskTb.setRemindRepeat(null);
         flowTaskTb.setSort(0);

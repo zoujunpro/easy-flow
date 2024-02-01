@@ -23,7 +23,6 @@
             <result property="variable" column="variable" jdbcType="VARCHAR"/>
             <result property="assignorId" column="assignor_id" jdbcType="VARCHAR"/>
             <result property="assignorName" column="assignor_name" jdbcType="VARCHAR"/>
-            <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
             <result property="remindTime" column="remind_time" jdbcType="TIMESTAMP"/>
             <result property="remindRepeat" column="remind_repeat" jdbcType="TINYINT"/>
             <result property="viewed" column="viewed" jdbcType="TINYINT"/>
@@ -42,7 +41,7 @@
         parent_task_id,call_process_id,call_instance_id,task_node_id,
         task_name,display_name,task_type,
         perform_type,action_url,variable,
-        assignor_id,assignor_name,expire_time,
+        assignor_id,assignor_name,
         remind_time,remind_repeat,viewed,
         finish_time,task_state,duration,sort,approvalType,term,termMode
     </sql>
