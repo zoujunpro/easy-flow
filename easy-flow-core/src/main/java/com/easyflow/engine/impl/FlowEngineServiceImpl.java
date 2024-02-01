@@ -55,26 +55,11 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         Assert.notNull(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
         ProcessModel processModel = EasyFlowContext.fromJson(flowExtInstanceTb.getModelContent(), ProcessModel.class);
         return execute(instanceId, processModel, flowActor, args, (flowTaskTbList -> {
-            FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByInstanceId(instanceId, flowActor.getCreateId());
-            Assert.notNull(flowTaskActorTb);
-
-            if (flowTaskTbList.size() == 1) {
-                FlowTaskTb flowTaskTb = flowTaskTbList.get(0);
-                if(ApprovalType.auto.getValue().equals(flowTaskTb.getApprovalType())){
-                    return flowTaskTb;
-                }else if(ApprovalType.refuse.getValue().equals(flowTaskTb.getApprovalType())){
-
-                }
-                List<FlowTaskActorTb> flowTaskActorTbList = getQueryService().getActiveTaskActorByTaskId(flowTaskTb.getId());
-                if (flowTaskActorTbList.stream().map(FlowTaskActorTb::getActorId).collect(Collectors.toList()).contains(flowActor.getCreateId())) {
+            for (FlowTaskTb flowTaskTb:flowTaskTbList){
+                if(flowContext.getTaskActorProvider().isAllowed(processModel.getNode(flowTaskTb.getTaskNodeId()),flowActor)){
                     return flowTaskTb;
                 }
-            } else {
-                flowTaskTbList = flowTaskTbList.stream().sorted(Comparator.comparing(FlowTaskTb::getSort)).collect(Collectors.toList());
-
             }
-
-
             return null;
         }
         ));
@@ -84,10 +69,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
-        if (flowTaskTb != null) {
-            return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args);
-        }
-        return false;
+        return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args);
     }
 
 
