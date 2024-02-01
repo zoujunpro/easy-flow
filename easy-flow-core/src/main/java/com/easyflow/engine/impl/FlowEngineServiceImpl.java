@@ -6,7 +6,6 @@ import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
-import com.easyflow.engine.enums.ApprovalType;
 import com.easyflow.engine.enums.PerformType;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.extern.slf4j.Slf4j;
@@ -55,20 +54,58 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         Assert.notNull(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
         ProcessModel processModel = EasyFlowContext.fromJson(flowExtInstanceTb.getModelContent(), ProcessModel.class);
         return execute(instanceId, processModel, flowActor, args, (flowTaskTbList -> {
-            for (FlowTaskTb flowTaskTb:flowTaskTbList){
-                if(flowContext.getTaskActorProvider().isAllowed(processModel.getNode(flowTaskTb.getTaskNodeId()),flowActor)){
-                    return flowTaskTb;
-                }
-            }
-            return null;
+            PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
+            return obtainTask(flowActor, flowTaskTbList, performType);
         }
         ));
+    }
+
+    private FlowTaskTb obtainTask(FlowActor flowActor, List<FlowTaskTb> flowTaskTbList, PerformType performType) {
+        flowTaskTbList = flowTaskTbList.stream().sorted(Comparator.comparing(FlowTaskTb::getSort)).collect(Collectors.toList());
+        if (performType == PerformType.sort) {
+            FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByTaskId(flowTaskTbList.get(0).getId(), flowActor.getCreateId());
+            if (flowTaskActorTb != null) {
+                return flowTaskTbList.get(0);
+            }
+        } else if (performType == PerformType.orSign) {
+            FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByTaskId(flowTaskTbList.get(0).getId(), flowActor.getCreateId());
+            if (flowTaskActorTb != null) {
+                return flowTaskTbList.get(0);
+            }
+        } else if (performType == PerformType.countersign) {
+            for (FlowTaskTb flowTaskTb : flowTaskTbList) {
+                FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByTaskId(flowTaskTb.getId(), flowActor.getCreateId());
+                if (flowTaskActorTb != null) {
+                    return flowTaskTbList.get(0);
+                }
+            }
+
+        }
+        return null;
+    }
+
+    @Override
+    public boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
+        return rejectTask(instanceId, flowActor, args, flowTaskTbList -> {
+            PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
+            return obtainTask(flowActor, flowTaskTbList, performType);
+        });
+    }
+
+    private boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, Function<List<FlowTaskTb>, FlowTaskTb> function) {
+        List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
+        Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
+        FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
+        Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
+        getTaskService().rejectTask(flowTaskTb.getParentTaskId(), flowActor, args);
+        return true;
     }
 
     private boolean execute(Long instanceId, ProcessModel processModel, FlowActor flowActor, Map<String, Object> args, Function<List<FlowTaskTb>, FlowTaskTb> function) {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
+        Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
         return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args);
     }
 

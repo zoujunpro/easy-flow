@@ -38,7 +38,9 @@ public interface FlowEngineService {
     }
 
 
-    default TaskActorProvider getTaskActorProvider(){return getContext().getTaskActorProvider();}
+    default TaskActorProvider getTaskActorProvider() {
+        return getContext().getTaskActorProvider();
+    }
 
     Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<FlowInstanceTb> supplier);
 
@@ -58,4 +60,9 @@ public interface FlowEngineService {
         return executeTask(instanceId, flowActor, null);
     }
 
+    boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
+
+    default boolean rejectTask(Long instanceId, FlowActor flowActor) {
+        return rejectTask(instanceId, flowActor);
+    }
 }

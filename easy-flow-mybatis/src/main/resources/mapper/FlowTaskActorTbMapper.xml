@@ -36,4 +36,13 @@
         AND actor_type = #{actorType,jdbcType=NUMERIC}
         AND actor_id = #{actorId,jdbcType=VARCHAR}
     </select>
+    <select id="selectOneByTaskIdAndActorIdAndActorType" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_task_actor_tb
+        where
+        task_id = #{taskId,jdbcType=NUMERIC}
+        AND actor_id = #{actorId,jdbcType=VARCHAR}
+        AND actor_type = #{actorType,jdbcType=NUMERIC}
+    </select>
 </mapper>

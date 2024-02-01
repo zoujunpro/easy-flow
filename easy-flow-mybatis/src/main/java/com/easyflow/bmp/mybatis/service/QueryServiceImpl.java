@@ -76,6 +76,11 @@ public class QueryServiceImpl implements QueryService {
     }
 
     @Override
+    public FlowTaskActorTb getActiveTaskActorByTaskId(Long taskId, String userId) {
+        return flowTaskActorTbMapper.selectOneByTaskIdAndActorIdAndActorType(taskId, userId, ActorType.use.value);
+    }
+
+    @Override
     public List<FlowTaskActorTb> getActiveTaskActorByTaskId(Long taskId) {
         return flowTaskActorTbMapper.selectAllByTaskId(taskId);
     }
