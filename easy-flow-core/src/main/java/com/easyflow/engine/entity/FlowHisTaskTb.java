@@ -59,6 +59,10 @@ public class FlowHisTaskTb extends FlowTaskTb implements Serializable {
         flowHisTaskTb.setParentTaskId(flowTaskTb.getParentTaskId());
         flowHisTaskTb.setCallProcessId(null);
         flowHisTaskTb.setCallInstanceId(flowTaskTb.getInstanceId());
+        flowHisTaskTb.setTenantId(flowTaskTb.getTenantId());
+        flowHisTaskTb.setCreateId(flowTaskTb.getCreateId());
+        flowHisTaskTb.setCreateName(flowTaskTb.getCreateName());
+        flowHisTaskTb.setCreateTime(flowTaskTb.getCreateTime());
         flowHisTaskTb.setTaskName(flowTaskTb.getTaskName());
         flowHisTaskTb.setDisplayName(flowTaskTb.getDisplayName());
         flowHisTaskTb.setTaskType(flowTaskTb.getTaskType());

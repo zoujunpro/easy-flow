@@ -169,11 +169,12 @@ public class TaskServiceImpl implements TaskService {
     private static FlowTaskTb createTaskBase(NodeModel nodeModel, Execution execution) {
         FlowTaskTb flowTaskTb = new FlowTaskTb();
         flowTaskTb.setFlowCreator(execution.getFlowActor());
-        flowTaskTb.setInstanceId(execution.getFlowTaskTb().getInstanceId());
+        flowTaskTb.setInstanceId(execution.getFlowInstanceTb().getId());
         flowTaskTb.setTaskNodeId(nodeModel.getNodeId());
         flowTaskTb.setParentTaskId(execution.getFlowTaskTb() == null ? 0L : execution.getFlowTaskTb().getId());
         flowTaskTb.setTaskName(nodeModel.getNodeName());
         flowTaskTb.setDisplayName(nodeModel.getNodeName());
+        flowTaskTb.setCreateTime(DateUtil.date());
         flowTaskTb.setTaskType(nodeModel.getNodeType());
         flowTaskTb.setPerformType(null);
         flowTaskTb.setActionUrl(null);

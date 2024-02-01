@@ -47,6 +47,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowInstance.setCurrentNodeId(nodeModel.getNodeId());
         flowInstance.setLastUpdateTime(null);
         flowInstance.setProcessId(flowProcessTb.getId());
+        flowInstance.setCreateTime(DateUtil.date());
         flowInstance.setVariable(EasyFlowContext.toJson(args));
         saveInstance(flowInstance);
         return flowInstance;
