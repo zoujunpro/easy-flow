@@ -10,10 +10,7 @@ import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
-import com.easyflow.engine.enums.ApprovalType;
-import com.easyflow.engine.enums.NodeType;
-import com.easyflow.engine.enums.PerformType;
-import com.easyflow.engine.enums.TaskState;
+import com.easyflow.engine.enums.*;
 import com.easyflow.engine.model.NodeModel;
 import lombok.extern.slf4j.Slf4j;
 
@@ -85,7 +82,7 @@ public class TaskServiceImpl implements TaskService {
         //迁移到历史表
         moveTaskToHis(flowTaskTb, execution.getFlowActor(), TaskState.reject);
         //结束任务
-        execution.endInstance();
+        execution.endInstance(InstanceState.reject);
         //通知发起者
         //todo
         return true;

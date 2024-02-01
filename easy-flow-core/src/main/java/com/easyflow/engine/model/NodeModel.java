@@ -8,6 +8,7 @@ import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.ApprovalType;
+import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
 import lombok.Getter;
@@ -256,7 +257,7 @@ public class NodeModel {
                         childNode.execute(execution);
                     } else {
                         // 不存在任何子节点结束流程
-                        return execution.endInstance();
+                        return execution.endInstance(InstanceState.completed);
                     }
                 }
             }
@@ -275,11 +276,11 @@ public class NodeModel {
              */
             if (null == this.getChildNode() && null == this.getConditionNodes()) {
                 if (!this.nextNode().isPresent() && this.getNodeType() != 1) {
-                    return execution.endInstance();
+                    return execution.endInstance(InstanceState.completed);
                 }
             }
             return true;
         }
-        return execution.endInstance();
+        return execution.endInstance(InstanceState.completed);
     }
 }

@@ -3,10 +3,12 @@ package com.easyflow.engine.core;
 
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
+import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.Data;
 
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -46,7 +48,14 @@ public class Execution {
         return easyFlowContext.getTaskActorProvider();
     }
 
-    public boolean endInstance(){
-        return false;
+    public boolean endInstance(InstanceState instanceState){
+        List<FlowTaskTb> flowTaskTbList = easyFlowContext.getQueryService().getTasksByInstanceId(flowInstanceTb.getId());
+        for (FlowTaskTb taskTb : flowTaskTbList) {
+            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor);
+        }
+        /*
+         * 结束当前流程实例
+         */
+        return easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(),instanceState);
     }
 }

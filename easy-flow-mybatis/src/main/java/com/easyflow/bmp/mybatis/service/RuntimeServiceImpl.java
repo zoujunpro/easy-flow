@@ -12,6 +12,7 @@ import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowProcessTb;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.model.NodeModel;
+import org.springframework.util.Assert;
 
 import java.util.Map;
 import java.util.function.Supplier;
@@ -52,7 +53,6 @@ public class RuntimeServiceImpl implements RuntimeService {
     }
 
 
-
     public void saveInstance(FlowInstanceTb flowInstanceTb) {
         // 保存流程实例
         flowInstanceTbMapper.insert(flowInstanceTb);
@@ -60,14 +60,24 @@ public class RuntimeServiceImpl implements RuntimeService {
         // 保存历史实例设置为活的状态
         FlowHisInstanceTb flowHisInstanceTb = FlowHisInstanceTb.of(flowInstanceTb, InstanceState.active);
         flowHisInstanceTbMapper.insert(flowHisInstanceTb);
-
         // 流程实例监听器通知
         // todo
 
     }
 
     @Override
-    public FlowInstanceTb complete(Long instanceId, FlowActor flowActor) {
-        return null;
+    public boolean complete(Long instanceId,InstanceState instanceState) {
+        FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(instanceId);
+        Assert.notNull(flowInstanceTb,"instance not exist");
+        flowInstanceTbMapper.deleteById(flowInstanceTb);
+        FlowHisInstanceTb flowHisInstanceTb=new FlowHisInstanceTb();
+        flowHisInstanceTb.setId(flowInstanceTb.getId());
+        flowHisInstanceTb.setInstanceState(instanceState.getValue());
+        flowHisInstanceTb.calculateDuration();
+        flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
+
+
+
+        return false;
     }
 }

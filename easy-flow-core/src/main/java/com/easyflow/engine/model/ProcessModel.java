@@ -1,6 +1,7 @@
 package com.easyflow.engine.model;
 
 import com.easyflow.engine.core.Execution;
+import com.easyflow.engine.enums.InstanceState;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -75,7 +76,7 @@ public class ProcessModel {
         /*
          * 无执行节点流程结束
          */
-        return execution.endInstance();
+        return execution.endInstance(InstanceState.completed);
 
     }
 

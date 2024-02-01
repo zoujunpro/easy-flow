@@ -3,6 +3,7 @@ package com.easyflow.engine;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowProcessTb;
+import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.model.NodeModel;
 
 import java.util.Map;
@@ -27,8 +28,7 @@ public interface RuntimeService {
     /***
      * 流程实例审批完成
      * @param instanceId
-     * @param flowActor
      * @return
      */
-    FlowInstanceTb complete(Long instanceId, FlowActor flowActor);
+    boolean complete(Long instanceId, InstanceState instanceState);
 }
