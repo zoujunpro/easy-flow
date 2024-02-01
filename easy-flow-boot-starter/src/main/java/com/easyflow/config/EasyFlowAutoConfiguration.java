@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
@@ -104,7 +105,12 @@ public class EasyFlowAutoConfiguration {
         return new TaskActorProvider() {
             @Override
             public List<FlowActor> getNodeActorUserList(NodeModel nodeModel) {
-                return null;
+                List<FlowActor> flowActorList=new ArrayList<>();
+                FlowActor flowActor=new FlowActor();
+                flowActor.setTenantId("1");
+                flowActor.setCreateId("2");
+                flowActor.setCreateName("李四");
+                return flowActorList;
             }
 
             @Override
