@@ -1,17 +1,20 @@
 package com.easyflow.engine.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.easyflow.engine.core.EasyFlowContext;
+import com.easyflow.engine.core.FlowActor;
+import com.easyflow.engine.enums.NodeType;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Map;
 
 /**
- * 
  * @TableName flow_his_commit_tb
  */
 @Data
-@TableName(value ="flow_his_commit_tb")
+@TableName(value = "flow_his_commit_tb")
 public class FlowHisCommitTb extends FlowEntity implements Serializable {
     /**
      * 主键ID
@@ -20,7 +23,7 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
     /**
      * 类型
      */
-    private String type;
+    private Integer type;
 
     /**
      * 提交信息
@@ -38,8 +41,16 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
     private String taskName;
 
 
-
     private static final long serialVersionUID = 1L;
 
-
+    public static FlowHisCommitTb of(FlowActor flowActor, FlowTaskTb flowTaskTb, Map<String, Object> args) {
+        FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
+        flowHisCommitTb.setType(flowTaskTb.getTaskType());
+        flowHisCommitTb.setMessage(EasyFlowContext.toJson(args));
+        flowHisCommitTb.setInstanceId(flowTaskTb.getInstanceId());
+        flowHisCommitTb.setTaskId(flowTaskTb.getId());
+        flowHisCommitTb.setTaskName(flowTaskTb.getTaskName());
+        flowHisCommitTb.setFlowCreator(flowActor);
+        return flowHisCommitTb;
+    }
 }

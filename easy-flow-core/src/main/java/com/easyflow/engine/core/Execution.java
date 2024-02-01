@@ -1,6 +1,8 @@
 package com.easyflow.engine.core;
 
 
+import cn.hutool.core.map.MapUtil;
+import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.InstanceState;
@@ -31,13 +33,14 @@ public class Execution {
         this.flowTaskTb = flowTaskTb;
         this.flowActor = flowActor;
         this.flowInstanceTb = flowInstanceTb;
-        this.easyFlowContext=easyFlowContext;
+        this.easyFlowContext = easyFlowContext;
     }
+
     public Execution(Map<String, Object> args, FlowActor flowActor, FlowInstanceTb flowInstanceTb, EasyFlowContext easyFlowContext) {
         this.args = args;
         this.flowActor = flowActor;
         this.flowInstanceTb = flowInstanceTb;
-        this.easyFlowContext=easyFlowContext;
+        this.easyFlowContext = easyFlowContext;
     }
 
 
@@ -48,7 +51,7 @@ public class Execution {
         return easyFlowContext.getTaskActorProvider();
     }
 
-    public boolean endInstance(InstanceState instanceState){
+    public boolean endInstance(InstanceState instanceState) {
         List<FlowTaskTb> flowTaskTbList = easyFlowContext.getQueryService().getTasksByInstanceId(flowInstanceTb.getId());
         for (FlowTaskTb taskTb : flowTaskTbList) {
             easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor);
@@ -56,6 +59,12 @@ public class Execution {
         /*
          * 结束当前流程实例
          */
-        return easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(),instanceState);
+        easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(), instanceState);
+        return this.recordCommitLog(null);
+    }
+
+    public boolean recordCommitLog(Map<String, Object> message) {
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, message);
+        return true;
     }
 }

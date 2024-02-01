@@ -2,6 +2,7 @@ package com.easyflow.bmp.mybatis.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.map.MapUtil;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.easyflow.bmp.mybatis.mapper.*;
@@ -72,8 +73,10 @@ public class TaskServiceImpl implements TaskService {
                 Assert.isTrue(flowHisTaskActorTbMapper.insert(flowHisTaskActorTb) == 1, "copy taskActor to history taskActor fail");
                 Assert.isTrue(flowTaskActorTbMapper.deleteById(flowTaskActorTb.getId()) == 1, "delete taskActor fail");
             });
+            flowTaskActorTbMapper.deleteById(flowTaskTb.getId());
         }
-        return flowTaskActorTbMapper.deleteById(flowTaskTb.getId()) > 0;
+        flowTaskTbMapper.deleteById(flowTaskTb.getId());
+        return true;
     }
 
     @Override
@@ -81,6 +84,7 @@ public class TaskServiceImpl implements TaskService {
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
         //迁移到历史表
         moveTaskToHis(flowTaskTb, execution.getFlowActor(), TaskState.reject);
+        execution.recordCommitLog(null);
         //结束任务
         execution.endInstance(InstanceState.reject);
         //通知发起者
@@ -99,6 +103,8 @@ public class TaskServiceImpl implements TaskService {
         if (NodeType.start.getValue() == nodeType) {
             //直接完成当前节点，并执行下一节点节点
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution));
+            //记录日志
+            execution.recordCommitLog(null);
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType
@@ -108,14 +114,17 @@ public class TaskServiceImpl implements TaskService {
              */
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             Integer approveType = nodeModel.getApprovalType();
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution, approveType));
-            if (ApprovalType.auto.getValue().equals(approveType)
-                    || ApprovalType.refuse.getValue().equals(approveType)) {
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
+            if (ApprovalType.auto.getValue().equals(approveType)) {
                 //执行下一个节点
                 nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
+            } else if (ApprovalType.refuse.getValue().equals(approveType)) {
+                rejectTask(flowTaskTb.getId(), execution);
             }
         } else if (NodeType.copy.getValue() == nodeType) {
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
+            //记录通知人
+            execution.recordCommitLog(null);
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.condition.getValue() == nodeType) {
@@ -186,17 +195,6 @@ public class TaskServiceImpl implements TaskService {
         return false;
     }
 
-    private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution, Integer approveType) {
-        List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
-        if (ApprovalType.auto.getValue().equals(approveType)) {
-            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution));
-        } else if (ApprovalType.refuse.getValue().equals(approveType)) {
-            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.reject, execution));
-        } else {
-            flowTaskTbs.addAll(saveTask(flowTaskTb, flowActorList, performType, execution));
-        }
-        return flowTaskTbs;
-    }
 
     private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
