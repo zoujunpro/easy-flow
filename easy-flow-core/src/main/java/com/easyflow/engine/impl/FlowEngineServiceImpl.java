@@ -91,6 +91,17 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         });
     }
 
+    @Override
+    public boolean revokeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
+        //已经审批通过的不能撤销
+        //还未审批的可以直接撤销
+        //已经审批的撤销需要之前审批人同意
+         return true;
+    }
+
+
+
+
     private boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, Function<List<FlowTaskTb>, FlowTaskTb> function) {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");

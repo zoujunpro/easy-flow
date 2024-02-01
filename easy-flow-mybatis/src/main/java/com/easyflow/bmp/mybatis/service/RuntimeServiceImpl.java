@@ -51,6 +51,8 @@ public class RuntimeServiceImpl implements RuntimeService {
         return flowInstance;
     }
 
+
+
     public void saveInstance(FlowInstanceTb flowInstanceTb) {
         // 保存流程实例
         flowInstanceTbMapper.insert(flowInstanceTb);
@@ -62,21 +64,6 @@ public class RuntimeServiceImpl implements RuntimeService {
         // 流程实例监听器通知
         // todo
 
-    }
-
-    @Override
-    public FlowInstanceTb timeout(Long instanceId, FlowActor flowActor) {
-        return null;
-    }
-
-    @Override
-    public FlowInstanceTb revoke(Long instanceId, FlowActor flowActor) {
-        return null;
-    }
-
-    @Override
-    public FlowInstanceTb reject(Long instanceId, FlowActor flowActor) {
-        return null;
     }
 
     @Override
