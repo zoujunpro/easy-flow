@@ -12,11 +12,10 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @Entity com.easyflow.bmp.mybatis.domain.FlowTaskActorTb
 */
 public interface FlowTaskActorTbMapper extends BaseMapper<FlowTaskActorTb> {
-    List<FlowTaskActorTb> selectAllByInstanceId(@Param("instanceId") Long instanceId);
 
-    List<FlowTaskActorTb> selectAllByInstanceIdAndTaskId(@Param("instanceId") Long instanceId, @Param("taskId") Long taskId);
+    List<FlowTaskActorTb> selectAllByTaskId(@Param("taskId") Long taskId);
 
-
+    FlowTaskActorTb selectOneByInstanceIdAndActorTypeAndActorId(@Param("instanceId") Long instanceId, @Param("actorType") Integer actorType, @Param("actorId") String actorId);
 }
 
 

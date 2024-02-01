@@ -23,6 +23,10 @@
             <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
             <result property="remindTime" column="remind_time" jdbcType="TIMESTAMP"/>
             <result property="remindRepeat" column="remind_repeat" jdbcType="TINYINT"/>
+            <result property="sort" column="sort" jdbcType="INTEGER"/>
+            <result property="approvalType" column="approval_type" jdbcType="TINYINT"/>
+            <result property="term" column="term" jdbcType="TINYINT"/>
+            <result property="termMode" column="term_mode" jdbcType="TINYINT"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -31,7 +35,7 @@
         parent_task_id,task_name,task_node_id,display_name,
         task_type,perform_type,action_url,
         variable,assignor_id,assignor,
-        expire_time,remind_time,remind_repeat
+        expire_time,remind_time,remind_repeat,sort,approvalType,term,termMode
     </sql>
     <select id="selectAllByInstanceId" resultMap="BaseResultMap">
         select

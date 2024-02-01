@@ -1,6 +1,8 @@
 package com.easyflow.bmp.mybatis.service;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.easyflow.bmp.mybatis.mapper.*;
 import com.easyflow.engine.TaskService;
@@ -51,8 +53,28 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public FlowTaskTb complete(Long taskId, FlowActor flowActor, Map<String, Object> args) {
+        FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
+        Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
+
+        moveTaskToHis(flowTaskTb, flowActor, TaskState.complete);
+        //todo 通知
         return null;
+    }
+
+    private boolean moveTaskToHis(FlowTaskTb flowTaskTb, FlowActor flowActor, TaskState taskState) {
+        FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
+        flowHisTaskTb.setFlowCreator(flowActor);
+        Assert.isTrue(flowHisTaskTbMapper.insert(flowHisTaskTb) == 1, "copy task（taskName=" + flowTaskTb.getTaskName() + "） to history task fail");
+        List<FlowTaskActorTb> flowTaskActorTbList = flowTaskActorTbMapper.selectAllByTaskId(flowTaskTb.getId());
+        if (CollectionUtil.isNotEmpty(flowTaskActorTbList)) {
+            flowTaskActorTbList.forEach(flowTaskActorTb -> {
+                FlowHisTaskActorTb flowHisTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowTaskActorTb);
+                Assert.isTrue(flowHisTaskActorTbMapper.insert(flowHisTaskActorTb) == 1, "copy taskActor to history taskActor fail");
+                Assert.isTrue(flowTaskActorTbMapper.deleteById(flowTaskActorTb.getId()) == 1, "delete taskActor fail");
+            });
+        }
+        return flowTaskActorTbMapper.deleteById(flowTaskTb.getId()) > 0;
     }
 
     @Override
@@ -71,6 +93,7 @@ public class TaskServiceImpl implements TaskService {
         if (NodeType.start.getValue() == nodeType) {
             //直接完成当前节点，并执行下一节点节点
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.sort, execution));
+            // todo 提交记录
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType) {
@@ -123,7 +146,6 @@ public class TaskServiceImpl implements TaskService {
     }
 
 
-
     private static FlowTaskTb createTaskBase(NodeModel nodeModel, Execution execution) {
         FlowTaskTb flowTaskTb = new FlowTaskTb();
         flowTaskTb.setFlowCreator(execution.getFlowActor());
@@ -141,11 +163,16 @@ public class TaskServiceImpl implements TaskService {
         flowTaskTb.setExpireTime(null);
         flowTaskTb.setRemindTime(null);
         flowTaskTb.setRemindRepeat(null);
+        flowTaskTb.setSort(0);
+        flowTaskTb.setApprovalType(nodeModel.getApprovalType());
+        flowTaskTb.setTerm(nodeModel.getTerm());
+        flowTaskTb.setTermMode(nodeModel.getTermMode());
         return flowTaskTb;
     }
 
     @Override
     public boolean completeActiveTasksByInstanceId(Long instanceId, FlowActor flowActor) {
+
         return false;
     }
 
@@ -165,6 +192,7 @@ public class TaskServiceImpl implements TaskService {
             //按顺序依次审批，一个任务按顺序多个参与者依次添加
             flowActorList.forEach(flowActor -> {
                 FlowTaskTb cloneTask = flowTaskTb.cloneTask(flowActor);
+                cloneTask.setSort(cloneTask.getSort() + 1);
                 flowTaskTbMapper.insert(cloneTask);
                 FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(cloneTask);
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
@@ -196,6 +224,7 @@ public class TaskServiceImpl implements TaskService {
                 flowHisTaskActorTbMapper.insert(flowTaskActorTb);
             });
             flowTaskTbs.add(flowHisTaskTb);
+            // todo 执行通知人
 
         } else if (PerformType.unknown == performType) {
             // 未知参与类型

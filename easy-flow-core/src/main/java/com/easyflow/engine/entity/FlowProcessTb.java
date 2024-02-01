@@ -104,6 +104,7 @@ public class FlowProcessTb extends FlowEntity implements Serializable {
     public static FlowProcessTb of(FlowActor flowActor, ProcessModel processModel, String jsonString) {
         FlowProcessTb process = new FlowProcessTb();
         process.setProcessIcon("");
+
         process.setProcessType("");
         process.setRemark("");
         process.setSort(0);

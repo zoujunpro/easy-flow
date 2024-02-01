@@ -89,6 +89,14 @@ public class FlowTaskTb extends FlowEntity implements Serializable {
 
     private String taskNodeId;
 
+    private Integer sort;
+
+    private Integer approvalType;
+
+    private Integer term;
+
+    private Integer termMode;
+
     private static final long serialVersionUID = 1L;
 
     public FlowTaskTb cloneTask(FlowActor flowActor) {
@@ -107,6 +115,10 @@ public class FlowTaskTb extends FlowEntity implements Serializable {
         flowTaskTb.setRemindTime(this.remindTime);
         flowTaskTb.setRemindRepeat(this.remindRepeat);
         flowTaskTb.setTaskNodeId(this.taskNodeId);
+        flowTaskTb.setSort(this.sort);
+        flowTaskTb.setApprovalType(this.approvalType);
+        flowTaskTb.setTerm(this.term);
+        flowTaskTb.setTermMode(this.termMode);
         flowTaskTb.setTenantId(flowActor.getTenantId());
         flowTaskTb.setCreateId(flowActor.getCreateId());
         flowTaskTb.setCreateName(flowActor.getCreateName());

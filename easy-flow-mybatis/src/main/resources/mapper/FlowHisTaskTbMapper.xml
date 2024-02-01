@@ -30,6 +30,10 @@
             <result property="finishTime" column="finish_time" jdbcType="TIMESTAMP"/>
             <result property="taskState" column="task_state" jdbcType="TINYINT"/>
             <result property="duration" column="duration" jdbcType="BIGINT"/>
+            <result property="sort" column="sort" jdbcType="INTEGER"/>
+            <result property="approvalType" column="approval_type" jdbcType="TINYINT"/>
+            <result property="term" column="term" jdbcType="TINYINT"/>
+            <result property="termMode" column="term_mode" jdbcType="TINYINT"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -40,7 +44,7 @@
         perform_type,action_url,variable,
         assignor_id,assignor_name,expire_time,
         remind_time,remind_repeat,viewed,
-        finish_time,task_state,duration
+        finish_time,task_state,duration,sort,approvalType,term,termMode
     </sql>
     <select id="selectAllByInstanceId" resultMap="BaseResultMap">
         select

@@ -20,19 +20,20 @@
         task_id,actor_id,actor_name,
         actor_type,weight
     </sql>
-    <select id="selectAllByInstanceId" resultMap="BaseResultMap">
+    <select id="selectAllByTaskId" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
         from flow_task_actor_tb
         where
-        instance_id = #{instanceId,jdbcType=NUMERIC}
+        task_id = #{taskId,jdbcType=NUMERIC}
     </select>
-    <select id="selectAllByInstanceIdAndTaskId" resultMap="BaseResultMap">
+    <select id="selectOneByInstanceIdAndActorTypeAndActorId" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
         from flow_task_actor_tb
         where
         instance_id = #{instanceId,jdbcType=NUMERIC}
-        AND task_id = #{taskId,jdbcType=NUMERIC}
+        AND actor_type = #{actorType,jdbcType=NUMERIC}
+        AND actor_id = #{actorId,jdbcType=VARCHAR}
     </select>
 </mapper>

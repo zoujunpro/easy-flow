@@ -46,20 +46,12 @@ public interface QueryService {
     List<FlowTaskTb> getTasksByInstanceId(Long instanceId);
 
 
-    /**
-     * 根据历史流程ID查询历史任务列表
-     *
-     * @param hisInstanceId
-     * @return
-     */
-    List<FlowHisTaskTb> getHisTasksByHisInstanceId(Long hisInstanceId);
 
     List<FlowTaskTb> getTasksByInstanceIdAndTaskNodeId(Long instanceId, String taskNodeId);
 
-    List<FlowHisTaskTb> getTasksByHisInstanceIdAndTaskNodeId(Long hisInstanceId, String taskNodeId);
+    FlowTaskActorTb getActiveTaskActorByInstanceId(Long instanceId,String userId);
 
-    List<FlowTaskActorTb> getFlowTaskActorsByInstanceIdAndTaskId(Long instanceId,Long taskId);
-
+    List<FlowTaskActorTb> getActiveTaskActorByTaskId(Long taskId);
     FlowExtInstanceTb getFlowExtInstanceByInstanceId(Long instanceId);
 
 }

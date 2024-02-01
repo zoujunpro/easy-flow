@@ -5,21 +5,17 @@ import com.easyflow.engine.FlowEngineService;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
-import com.easyflow.engine.entity.FlowExtInstanceTb;
-import com.easyflow.engine.entity.FlowInstanceTb;
-import com.easyflow.engine.entity.FlowProcessTb;
-import com.easyflow.engine.entity.FlowTaskTb;
+import com.easyflow.engine.entity.*;
+import com.easyflow.engine.enums.ApprovalType;
 import com.easyflow.engine.enums.PerformType;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.Assert;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class FlowEngineServiceImpl implements FlowEngineService {
@@ -58,15 +54,42 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         Assert.notNull(flowExtInstanceTb, " FlowExtInstanceTb not have instanceId【" + instanceId + "】");
         Assert.notNull(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
         ProcessModel processModel = EasyFlowContext.fromJson(flowExtInstanceTb.getModelContent(), ProcessModel.class);
+        return execute(instanceId, processModel, flowActor, args, (flowTaskTbList -> {
+            FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByInstanceId(instanceId, flowActor.getCreateId());
+            Assert.notNull(flowTaskActorTb);
+
+            if (flowTaskTbList.size() == 1) {
+                FlowTaskTb flowTaskTb = flowTaskTbList.get(0);
+                if(ApprovalType.auto.getValue().equals(flowTaskTb.getApprovalType())){
+                    return flowTaskTb;
+                }else if(ApprovalType.refuse.getValue().equals(flowTaskTb.getApprovalType())){
+
+                }
+                List<FlowTaskActorTb> flowTaskActorTbList = getQueryService().getActiveTaskActorByTaskId(flowTaskTb.getId());
+                if (flowTaskActorTbList.stream().map(FlowTaskActorTb::getActorId).collect(Collectors.toList()).contains(flowActor.getCreateId())) {
+                    return flowTaskTb;
+                }
+            } else {
+                flowTaskTbList = flowTaskTbList.stream().sorted(Comparator.comparing(FlowTaskTb::getSort)).collect(Collectors.toList());
+
+            }
+
+
+            return null;
+        }
+        ));
+    }
+
+    private boolean execute(Long instanceId, ProcessModel processModel, FlowActor flowActor, Map<String, Object> args, Function<List<FlowTaskTb>, FlowTaskTb> function) {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
-        for (FlowTaskTb flowTaskTb : flowTaskTbList) {
-            if (getTaskActorProvider().isAllowed(processModel.getNode(flowTaskTb.getTaskNodeId()), flowActor)) {
-                return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args);
-            }
+        FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
+        if (flowTaskTb != null) {
+            return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args);
         }
         return false;
     }
+
 
     private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args) {
         return execute(flowTaskTb, flowActor, args, execution -> {
@@ -96,14 +119,6 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         }
         // 顺序签
         if (performType.equals(PerformType.sort)) {
-            List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceIdAndTaskNodeId(flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
-            if (CollectionUtil.isNotEmpty(flowTaskTbList)) {
-                return true;
-            }
-        }
-        //办理流程
-        if (performType.equals(PerformType.deal)) {
-            //办理流程，和会签流程相同，必须全部人员办理，但无顺序要求
             List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceIdAndTaskNodeId(flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
             if (CollectionUtil.isNotEmpty(flowTaskTbList)) {
                 return true;

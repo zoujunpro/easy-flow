@@ -3,6 +3,7 @@ package com.easyflow.bmp.mybatis.service;
 import com.easyflow.bmp.mybatis.mapper.*;
 import com.easyflow.engine.QueryService;
 import com.easyflow.engine.entity.*;
+import com.easyflow.engine.enums.ActorType;
 
 import java.util.List;
 
@@ -63,10 +64,6 @@ public class QueryServiceImpl implements QueryService {
         return flowTaskTbMapper.selectAllByInstanceId(instanceId);
     }
 
-    @Override
-    public List<FlowHisTaskTb> getHisTasksByHisInstanceId(Long hisInstanceId) {
-        return flowHisTaskTbMapper.selectAllByInstanceId(hisInstanceId);
-    }
 
     @Override
     public List<FlowTaskTb> getTasksByInstanceIdAndTaskNodeId(Long instanceId, String taskNodeId) {
@@ -74,14 +71,15 @@ public class QueryServiceImpl implements QueryService {
     }
 
     @Override
-    public List<FlowHisTaskTb> getTasksByHisInstanceIdAndTaskNodeId(Long hisInstanceId, String taskNodeId) {
-        return flowHisTaskTbMapper.selectAllByInstanceIdAndTaskNodeId(hisInstanceId, taskNodeId);
+    public FlowTaskActorTb getActiveTaskActorByInstanceId(Long instanceId, String userId) {
+        return flowTaskActorTbMapper.selectOneByInstanceIdAndActorTypeAndActorId(instanceId, ActorType.use.value, userId);
     }
 
     @Override
-    public List<FlowTaskActorTb> getFlowTaskActorsByInstanceIdAndTaskId(Long instanceId, Long taskId) {
-        return flowTaskActorTbMapper.selectAllByInstanceIdAndTaskId(instanceId, taskId);
+    public List<FlowTaskActorTb> getActiveTaskActorByTaskId(Long taskId) {
+        return flowTaskActorTbMapper.selectAllByTaskId(taskId);
     }
+
 
     @Override
     public FlowExtInstanceTb getFlowExtInstanceByInstanceId(Long instanceId) {
