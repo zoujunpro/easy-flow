@@ -43,7 +43,7 @@
         perform_type,action_url,variable,
         assignor_id,assignor_name,
         remind_time,remind_repeat,viewed,
-        finish_time,task_state,duration,sort,approvalType,term,termMode
+        finish_time,task_state,duration,sort,approval_type,term,term_mode
     </sql>
     <select id="selectAllByInstanceId" resultMap="BaseResultMap">
         select

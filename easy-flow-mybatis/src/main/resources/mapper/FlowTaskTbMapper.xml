@@ -34,7 +34,7 @@
         parent_task_id,task_name,task_node_id,display_name,
         task_type,perform_type,action_url,
         variable,assignor_id,assignor,
-        remind_time,remind_repeat,sort,approvalType,term,termMode
+        remind_time,remind_repeat,sort,approval_type,term,term_mode
     </sql>
     <select id="selectAllByInstanceId" resultMap="BaseResultMap">
         select

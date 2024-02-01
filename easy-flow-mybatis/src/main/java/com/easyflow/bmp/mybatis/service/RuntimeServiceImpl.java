@@ -76,7 +76,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(instanceId);
         Assert.notNull(flowInstanceTb, "instance not exist");
         flowInstanceTbMapper.deleteById(flowInstanceTb);
-        FlowHisInstanceTb flowHisInstanceTb = new FlowHisInstanceTb();
+        FlowHisInstanceTb flowHisInstanceTb = flowHisInstanceTbMapper.selectById(instanceId);
         flowHisInstanceTb.setId(flowInstanceTb.getId());
         flowHisInstanceTb.setInstanceState(instanceState.getValue());
         flowHisInstanceTb.calculateDuration();

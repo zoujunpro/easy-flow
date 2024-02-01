@@ -15,7 +15,7 @@ import java.util.Map;
 public class TestController {
     @Resource
     private FlowEngineService flowEngineService;
-    protected static FlowActor flowActor = FlowActor.of(null, "test001", "测试001");
+    protected static FlowActor flowActor = FlowActor.of(null, "2", "李四");
 
     @Transactional
     @PostMapping("/deploy")
@@ -40,7 +40,7 @@ public class TestController {
         Map<String, Object> args = new HashMap<>();
         args.put("day", 8);
         args.put("assignee", "test001");
-        flowEngineService.executeTask(1752582406982823937L, flowActor, args);
+        flowEngineService.executeTask(1752979163227066369L, flowActor, args);
         return "成功";
     }
 }

@@ -70,6 +70,7 @@ public class TaskServiceImpl implements TaskService {
         if (CollectionUtil.isNotEmpty(flowTaskActorTbList)) {
             flowTaskActorTbList.forEach(flowTaskActorTb -> {
                 FlowHisTaskActorTb flowHisTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowTaskActorTb);
+                flowHisTaskActorTb.setTaskId(flowHisTaskTb.getId());
                 Assert.isTrue(flowHisTaskActorTbMapper.insert(flowHisTaskActorTb) == 1, "copy taskActor to history taskActor fail");
                 Assert.isTrue(flowTaskActorTbMapper.deleteById(flowTaskActorTb.getId()) == 1, "delete taskActor fail");
             });
