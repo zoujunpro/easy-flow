@@ -19,7 +19,7 @@ public class TestController {
 
     @Transactional
     @PostMapping("/deploy")
-    public String deploy(String json) {
+    public String deploy() {
         flowEngineService.getProcessService().deployByResource("test.json", flowActor, false);
         return "成功";
     }
@@ -31,6 +31,16 @@ public class TestController {
         args.put("day", 8);
         args.put("assignee", "test001");
         flowEngineService.startInstanceByProcessId(1752582406982823937L, flowActor, args);
+        return "成功";
+    }
+
+    @Transactional
+    @GetMapping("/executeTask")
+    public String executeTask() {
+        Map<String, Object> args = new HashMap<>();
+        args.put("day", 8);
+        args.put("assignee", "test001");
+        flowEngineService.executeTask(1752582406982823937L, flowActor, args);
         return "成功";
     }
 }

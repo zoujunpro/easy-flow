@@ -39,8 +39,8 @@ public class EasyFlowAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public RuntimeService getRuntimeService(ProcessService processService, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
-        return new RuntimeServiceImpl(processService, flowInstanceTbMapper, flowHisInstanceTbMapper);
+    public RuntimeService getRuntimeService(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
+        return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper);
     }
 
     @Bean

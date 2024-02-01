@@ -3,14 +3,14 @@ package com.easyflow.engine.entity;
 import lombok.Data;
 
 import java.io.Serializable;
+
 import com.baomidou.mybatisplus.annotation.TableName;
 
 /**
- * 
  * @TableName flow_ext_instance_tb
  */
 @Data
-@TableName(value ="flow_ext_instance_tb")
+@TableName(value = "flow_ext_instance_tb")
 public class FlowExtInstanceTb implements Serializable {
     /**
      * 主键ID
@@ -37,6 +37,16 @@ public class FlowExtInstanceTb implements Serializable {
     private String modelContent;
 
     private static final long serialVersionUID = 1L;
+
+
+    public static FlowExtInstanceTb of(FlowHisInstanceTb flowHisInstanceTb,String modelContent) {
+        FlowExtInstanceTb flowExtInstanceTb = new FlowExtInstanceTb();
+        flowExtInstanceTb.setTenantId(flowHisInstanceTb.getTenantId());
+        flowExtInstanceTb.setProcessId(flowHisInstanceTb.getProcessId());
+        flowExtInstanceTb.setInstanceId(flowHisInstanceTb.getId());
+        flowExtInstanceTb.setModelContent(modelContent);
+         return flowExtInstanceTb;
+    }
 
 
 }

@@ -1,12 +1,14 @@
 package com.easyflow.bmp.mybatis.service;
 
 import cn.hutool.core.date.DateUtil;
+import com.easyflow.bmp.mybatis.mapper.FlowExtInstanceTbMapper;
 import com.easyflow.bmp.mybatis.mapper.FlowHisInstanceTbMapper;
 import com.easyflow.bmp.mybatis.mapper.FlowInstanceTbMapper;
 import com.easyflow.engine.ProcessService;
 import com.easyflow.engine.RuntimeService;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
+import com.easyflow.engine.entity.FlowExtInstanceTb;
 import com.easyflow.engine.entity.FlowHisInstanceTb;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowProcessTb;
@@ -19,14 +21,14 @@ import java.util.function.Supplier;
 
 public class RuntimeServiceImpl implements RuntimeService {
 
-    private final ProcessService processService;
+    private final FlowExtInstanceTbMapper flowExtInstanceTbMapper;
 
     private final FlowInstanceTbMapper flowInstanceTbMapper;
 
     private final FlowHisInstanceTbMapper flowHisInstanceTbMapper;
 
-    public RuntimeServiceImpl(ProcessService processService, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
-        this.processService = processService;
+    public RuntimeServiceImpl(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
+        this.flowExtInstanceTbMapper = flowExtInstanceTbMapper;
         this.flowInstanceTbMapper = flowInstanceTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
     }
@@ -49,34 +51,36 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowInstance.setProcessId(flowProcessTb.getId());
         flowInstance.setCreateTime(DateUtil.date());
         flowInstance.setVariable(EasyFlowContext.toJson(args));
-        saveInstance(flowInstance);
+        saveInstance(flowInstance, flowProcessTb.getModelContent());
         return flowInstance;
     }
 
 
-    public void saveInstance(FlowInstanceTb flowInstanceTb) {
+    public void saveInstance(FlowInstanceTb flowInstanceTb, String modelContent) {
         // 保存流程实例
         flowInstanceTbMapper.insert(flowInstanceTb);
 
         // 保存历史实例设置为活的状态
         FlowHisInstanceTb flowHisInstanceTb = FlowHisInstanceTb.of(flowInstanceTb, InstanceState.active);
         flowHisInstanceTbMapper.insert(flowHisInstanceTb);
+
+        FlowExtInstanceTb flowExtInstanceTb = FlowExtInstanceTb.of(flowHisInstanceTb, modelContent);
+        flowExtInstanceTbMapper.insert(flowExtInstanceTb);
         // 流程实例监听器通知
         // todo
 
     }
 
     @Override
-    public boolean complete(Long instanceId,InstanceState instanceState) {
+    public boolean complete(Long instanceId, InstanceState instanceState) {
         FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(instanceId);
-        Assert.notNull(flowInstanceTb,"instance not exist");
+        Assert.notNull(flowInstanceTb, "instance not exist");
         flowInstanceTbMapper.deleteById(flowInstanceTb);
-        FlowHisInstanceTb flowHisInstanceTb=new FlowHisInstanceTb();
+        FlowHisInstanceTb flowHisInstanceTb = new FlowHisInstanceTb();
         flowHisInstanceTb.setId(flowInstanceTb.getId());
         flowHisInstanceTb.setInstanceState(instanceState.getValue());
         flowHisInstanceTb.calculateDuration();
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
-
 
 
         return false;
