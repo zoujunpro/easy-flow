@@ -10,6 +10,7 @@ import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
+import com.easyflow.engine.enums.ApprovalType;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
 import com.easyflow.engine.enums.TaskState;
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 @Slf4j
 public class TaskServiceImpl implements TaskService {
@@ -92,21 +94,26 @@ public class TaskServiceImpl implements TaskService {
         //启动节点
         if (NodeType.start.getValue() == nodeType) {
             //直接完成当前节点，并执行下一节点节点
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.sort, execution));
-            // todo 提交记录
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution));
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
-        } else if (NodeType.approve.getValue() == nodeType) {
+        } else if (NodeType.approve.getValue() == nodeType
+                ||NodeType.deal.getValue() == nodeType) {
             /*
              * 审批人
              */
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
+            Integer approveType=nodeModel.getApprovalType();
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution,approveType));
+            if(ApprovalType.auto.getValue().equals(approveType)
+                    ||ApprovalType.refuse.getValue().equals(approveType)){
+                //执行下一个节点
+                nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
+            }
         } else if (NodeType.copy.getValue() == nodeType) {
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
-        } else if (NodeType.deal.getValue() == nodeType) {
-            PerformType performType = PerformType.get(nodeModel.getExamineMode());
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
+            //执行下一个节点
+            nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.condition.getValue() == nodeType) {
             /*
              * 3，条件审批
@@ -116,7 +123,7 @@ public class TaskServiceImpl implements TaskService {
             list.addAll(this.saveTask(cloneTask, flowActorList, performType, execution));
         }
         // 更新当前执行节点信息，抄送节点除外
-        if (NodeType.copy.getValue() != nodeType) {
+        if (NodeType.copy.getValue() != nodeType&&NodeType.start.getValue() != nodeType) {
             this.updateCurrentNode(flowTaskTb);
         }
 
@@ -175,18 +182,36 @@ public class TaskServiceImpl implements TaskService {
         return false;
     }
 
+    private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution, Integer approveType) {
+        List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
+        if (ApprovalType.auto.getValue().equals(approveType)) {
+            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution));
+        } else if (ApprovalType.refuse.getValue().equals(approveType)) {
+            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.reject, execution));
+        } else {
+            flowTaskTbs.addAll(saveTask(flowTaskTb, flowActorList, performType, execution));
+        }
+        return flowTaskTbs;
+    }
+
+    private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, Execution execution) {
+        List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
+        FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
+        if (flowHisTaskTbMapper.insert(flowHisTaskTb) == 1) {
+            FlowHisTaskActorTb flowHisTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowHisTaskTb);
+            execution.setFlowTaskTb(flowHisTaskTb);
+            flowHisTaskActorTbMapper.insert(flowHisTaskActorTb);
+            flowTaskTbs.add(flowHisTaskTb);
+        }
+        return flowTaskTbs;
+    }
+
     private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
         if (PerformType.start == performType) {
             //发起任务并直接完成
-            FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, TaskState.complete);
-            if (flowHisTaskTbMapper.insert(flowHisTaskTb) == 1) {
-                FlowHisTaskActorTb flowHisTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowHisTaskTb);
-                execution.setFlowTaskTb(flowHisTaskTb);
-                flowHisTaskActorTbMapper.insert(flowHisTaskActorTb);
-                flowTaskTbs.add(flowHisTaskTb);
-            }
+            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution));
         } else if (PerformType.sort == performType) {
             //按顺序依次审批，一个任务按顺序多个参与者依次添加
             flowActorList.forEach(flowActor -> {
@@ -206,7 +231,6 @@ public class TaskServiceImpl implements TaskService {
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
                 flowTaskTbs.add(cloneTask);
             });
-
         } else if (PerformType.orSign == performType) {
             //生成一个任务，多个参与者
             flowTaskTbMapper.insert(flowTaskTb);

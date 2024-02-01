@@ -7,6 +7,7 @@ import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
+import com.easyflow.engine.enums.ApprovalType;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
 import lombok.Getter;

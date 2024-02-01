@@ -23,4 +23,6 @@ public enum ApprovalType {
     ApprovalType(Integer value) {
         this.value = value;
     }
+
+
 }
