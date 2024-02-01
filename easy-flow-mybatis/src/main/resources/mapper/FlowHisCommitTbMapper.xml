@@ -13,11 +13,13 @@
             <result property="message" column="message" jdbcType="VARCHAR"/>
             <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
             <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
+            <result property="taskId" column="task_id" jdbcType="BIGINT"/>
+            <result property="taskName" column="task_name" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
         id,tenant_id,create_id,create_name,
         type,message,create_time,
-        instance_id
+        instance_id,task_id,task_name
     </sql>
 </mapper>
