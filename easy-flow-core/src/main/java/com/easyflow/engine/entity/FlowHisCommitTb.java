@@ -1,5 +1,6 @@
 package com.easyflow.engine.entity;
 
+import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
@@ -49,6 +50,7 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
         flowHisCommitTb.setMessage(EasyFlowContext.toJson(args));
         flowHisCommitTb.setInstanceId(flowTaskTb.getInstanceId());
         flowHisCommitTb.setTaskId(flowTaskTb.getId());
+        flowHisCommitTb.setCreateTime(DateUtil.date());
         flowHisCommitTb.setTaskName(flowTaskTb.getTaskName());
         flowHisCommitTb.setFlowCreator(flowActor);
         return flowHisCommitTb;

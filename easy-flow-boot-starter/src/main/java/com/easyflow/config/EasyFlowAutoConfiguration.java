@@ -110,6 +110,7 @@ public class EasyFlowAutoConfiguration {
                 flowActor.setTenantId("1");
                 flowActor.setCreateId("2");
                 flowActor.setCreateName("李四");
+                flowActorList.add(flowActor);
                 return flowActorList;
             }
 

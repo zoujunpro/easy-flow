@@ -65,6 +65,6 @@ public class Execution {
 
     public boolean recordCommitLog(Map<String, Object> message) {
         FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, message);
-        return true;
+        return easyFlowContext.getTaskService().recordFlowCommit(flowHisCommitTb);
     }
 }

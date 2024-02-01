@@ -2,6 +2,7 @@ package com.easyflow.engine.core;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.easyflow.engine.*;
+import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.handler.FlowJsonHandler;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.DefaultFlowJsonHandler;
@@ -40,7 +41,6 @@ public class EasyFlowContext {
     private QueryService queryService;
 
     private Expression expression;
-
 
     public EasyFlowContext(ProcessModelParser processModelParser) {
         Assert.notNull(processModelParser, "Please implement the ProcessModelParser interface class");

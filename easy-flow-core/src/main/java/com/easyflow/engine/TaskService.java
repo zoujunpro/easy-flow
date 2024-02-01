@@ -2,6 +2,7 @@ package com.easyflow.engine;
 
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
+import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.model.NodeModel;
 
@@ -45,6 +46,9 @@ public interface TaskService {
     List<FlowTaskTb> createTask(NodeModel nodeModel,Execution execution);
 
     boolean completeActiveTasksByInstanceId(Long instanceId,FlowActor flowActor);
+
+
+    boolean recordFlowCommit(FlowHisCommitTb flowHisCommitTb);
 
 
 }

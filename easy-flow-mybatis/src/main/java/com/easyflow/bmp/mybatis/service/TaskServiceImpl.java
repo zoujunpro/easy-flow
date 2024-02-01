@@ -196,6 +196,11 @@ public class TaskServiceImpl implements TaskService {
         return false;
     }
 
+    @Override
+    public boolean recordFlowCommit(FlowHisCommitTb flowHisCommitTb) {
+        return flowHisCommitTbMapper.insert(flowHisCommitTb) > 0;
+    }
+
 
     private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
