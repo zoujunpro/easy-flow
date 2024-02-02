@@ -5,6 +5,7 @@ import com.easyflow.engine.core.FlowActor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -26,21 +27,21 @@ public class TestController {
 
     @Transactional
     @GetMapping("/startInstanceByProcessId")
-    public String startInstanceByProcessId() {
+    public String startInstanceByProcessId(@RequestParam Long processId) {
         Map<String, Object> args = new HashMap<>();
         args.put("day", 8);
         args.put("assignee", "test001");
-        flowEngineService.startInstanceByProcessId(1752582406982823937L, flowActor, args);
+        flowEngineService.startInstanceByProcessId(processId, flowActor, args);
         return "成功";
     }
 
     @Transactional
     @GetMapping("/executeTask")
-    public String executeTask() {
+    public String executeTask(@RequestParam Long instanceId) {
         Map<String, Object> args = new HashMap<>();
         args.put("day", 8);
         args.put("assignee", "test001");
-        flowEngineService.executeTask(1752979163227066369L, flowActor, args);
+        flowEngineService.executeTask(instanceId, flowActor, args);
         return "成功";
     }
 }
