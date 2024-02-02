@@ -71,7 +71,7 @@ public class Execution {
     }
 
     public boolean recordEndInstanceCommitLog() {
-        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, NodeType.over.name(), null, this.flowInstanceTb.getId());
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor,"流程结束" , NodeType.over.getValue(), this.flowInstanceTb.getId());
         return easyFlowContext.getTaskService().recordFlowCommit(flowHisCommitTb);
     }
 
