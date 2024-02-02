@@ -213,6 +213,8 @@ public class TaskServiceImpl implements TaskService {
             execution.setFlowTaskTb(flowHisTaskTb);
             flowHisTaskActorTbMapper.insert(flowHisTaskActorTb);
             flowTaskTbs.add(flowHisTaskTb);
+
+            execution.setFlowTaskTb(flowHisTaskTb);
             //记录系统自动提交
             execution.buildFlowActor(FlowActor.of(flowTaskTb.getTenantId())).recordCommitLog(null);
         }
@@ -222,7 +224,6 @@ public class TaskServiceImpl implements TaskService {
     private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
-        Integer approveType = flowTaskTb.getApprovalType();
         Integer taskType = flowTaskTb.getTaskType();
         //如果是审批且是自动完成，则直接完成节点信息
         if (NodeType.approve.getValue().equals(taskType) && ApprovalType.auto.getValue() == flowTaskTb.getApprovalType()) {
@@ -266,6 +267,7 @@ public class TaskServiceImpl implements TaskService {
                 FlowHisTaskActorTb flowTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowActor, flowHisTaskTb.getId(), flowHisTaskTb.getInstanceId());
                 flowHisTaskActorTbMapper.insert(flowTaskActorTb);
             });
+            execution.setFlowTaskTb(flowHisTaskTb);
             //记录提交记录
             execution.recordCommitLog(MapUtil.of("copyUser",flowActorList));
             flowTaskTbs.add(flowHisTaskTb);

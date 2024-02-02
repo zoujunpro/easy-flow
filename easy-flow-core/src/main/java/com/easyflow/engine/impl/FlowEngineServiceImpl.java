@@ -52,7 +52,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
         Assert.notNull(flowExtInstanceTb, " FlowExtInstanceTb not have instanceId【" + instanceId + "】");
         Assert.notNull(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
-        ProcessModel processModel = EasyFlowContext.fromJson(flowExtInstanceTb.getModelContent(), ProcessModel.class);
+        ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
         return execute(instanceId, processModel, flowActor, args, (flowTaskTbList -> {
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
             return findTask(flowActor, flowTaskTbList, performType);

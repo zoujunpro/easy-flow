@@ -69,7 +69,7 @@ public class NodeModel {
 
     /**
      * 设置审批人
-     *
+     * <p>
      * 1发起人自己
      * 2发起热自选
      * 3角色
@@ -235,52 +235,48 @@ public class NodeModel {
         Assert.notNull(flowTaskTb, "FlowTaskTb parameter cannot be empty");
         Assert.notNull(flowActor, "FlowActor parameter cannot be empty");
         Assert.notNull(flowInstanceTb, "FlowInstanceTb parameter cannot be empty");
-        Optional<NodeModel> nextNodeModelOptional = this.nextNode();
-        if (nextNodeModelOptional.isPresent()) {
-            // 执行流程节点
-            if (CollectionUtil.isNotEmpty(this.getConditionNodes())) {
-                Assert.notEmpty(args, "Execution parameter cannot be empty");
-                Expression expression = easyFlowContext.getExpression();
-                Optional<ConditionNode> conditionNodeOptional = this.getConditionNodes().stream().sorted(Comparator.comparing(ConditionNode::getPriorityLevel))
-                        .filter(t -> expression.eval(t.getConditionList(), args)).findFirst();
-                Assert.isTrue(conditionNodeOptional.isPresent(), "Not found executable ConditionNode");
-                /*
-                 * 执行创建条件任务
-                 */
-                if (conditionNodeOptional.isPresent()) {
-                    NodeModel childNode = conditionNodeOptional.get().getChildNode();
-                    if (null == childNode) {
-                        // 当前条件节点无执行节点，进入当前执行条件节点的下一个节点
-                        childNode = this.getChildNode();
-                    }
-                    if (null != childNode) {
-                        childNode.execute(execution);
-                    } else {
-                        // 不存在任何子节点结束流程
-                        return execution.endInstance(InstanceState.completed);
-                    }
+        // 执行流程节点
+        if (CollectionUtil.isNotEmpty(this.getConditionNodes())) {
+            Assert.notEmpty(args, "Execution parameter cannot be empty");
+            Expression expression = easyFlowContext.getExpression();
+            Optional<ConditionNode> conditionNodeOptional = this.getConditionNodes().stream().sorted(Comparator.comparing(ConditionNode::getPriorityLevel))
+                    .filter(t -> expression.eval(t.getConditionList(), args)).findFirst();
+            Assert.isTrue(conditionNodeOptional.isPresent(), "Not found executable ConditionNode");
+            /*
+             * 执行创建条件任务
+             */
+            if (conditionNodeOptional.isPresent()) {
+                NodeModel childNode = conditionNodeOptional.get().getChildNode();
+                if (null == childNode) {
+                    // 当前条件节点无执行节点，进入当前执行条件节点的下一个节点
+                    childNode = this.getChildNode();
                 }
-            }
-            /*
-             * 执行 2、审批任务 3、创建抄送 5、办理任务
-             */
-            if (Objects.equals(this.getNodeType(), NodeType.approve.getValue())
-                    || Objects.equals(this.getNodeType(), NodeType.copy.getValue())
-                    || Objects.equals(this.getNodeType(), NodeType.deal.getValue())) {
-                return easyFlowContext.createTask(this, new Execution(flowTaskTb, args, flowActor, flowInstanceTb, easyFlowContext));
-            }
-
-            /*
-             * 不存在子节点，不存在其它分支节点，当前执行节点为最后节点 并且当前节点不是审批节点
-             * 执行结束流程处理器
-             */
-            if (null == this.getChildNode() && null == this.getConditionNodes()) {
-                if (!this.nextNode().isPresent() && this.getNodeType() != 1) {
+                if (null != childNode) {
+                    childNode.execute(execution);
+                } else {
+                    // 不存在任何子节点结束流程
                     return execution.endInstance(InstanceState.completed);
                 }
             }
-            return true;
         }
-        return execution.endInstance(InstanceState.completed);
+        /*
+         * 执行 2、审批任务 3、创建抄送 5、办理任务
+         */
+        if (Objects.equals(this.getNodeType(), NodeType.approve.getValue())
+                || Objects.equals(this.getNodeType(), NodeType.copy.getValue())
+                || Objects.equals(this.getNodeType(), NodeType.deal.getValue())) {
+            return easyFlowContext.createTask(this, new Execution(flowTaskTb, args, flowActor, flowInstanceTb, easyFlowContext));
+        }
+
+        /*
+         * 不存在子节点，不存在其它分支节点，当前执行节点为最后节点 并且当前节点不是审批节点
+         * 执行结束流程处理器
+         */
+        if (null == this.getChildNode() && null == this.getConditionNodes()) {
+            if (!this.nextNode().isPresent() && this.getNodeType() != 1) {
+                return execution.endInstance(InstanceState.completed);
+            }
+        }
+        return true;
     }
 }
