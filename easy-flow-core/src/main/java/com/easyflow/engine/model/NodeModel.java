@@ -263,9 +263,8 @@ public class NodeModel {
          */
         if (Objects.equals(this.getNodeType(), NodeType.approve.getValue())
                 || Objects.equals(this.getNodeType(), NodeType.copy.getValue())
-                || Objects.equals(this.getNodeType(), NodeType.deal.getValue())) {
-            easyFlowContext.createTask(this, new Execution(flowTaskTb, args, flowActor, flowInstanceTb, easyFlowContext));
-        }
+                || Objects.equals(this.getNodeType(), NodeType.deal.getValue()))
+
 
         /*
          * 不存在子节点，不存在其它分支节点，当前执行节点为最后节点 并且当前节点不是审批节点
