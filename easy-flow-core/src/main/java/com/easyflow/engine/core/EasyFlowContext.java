@@ -2,7 +2,6 @@ package com.easyflow.engine.core;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.easyflow.engine.*;
-import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.handler.FlowJsonHandler;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.DefaultFlowJsonHandler;
@@ -87,13 +86,11 @@ public class EasyFlowContext {
      * @param nodeModel 节点模型
      * @return true 执行成功  false 执行失败
      */
-    public boolean createTask(NodeModel nodeModel,Execution execution) {
+    public boolean createTask(NodeModel nodeModel, Execution execution) {
         this.getTaskService().createTask(nodeModel, execution);
 
         return true;
     }
-
-
 
 
     /**
