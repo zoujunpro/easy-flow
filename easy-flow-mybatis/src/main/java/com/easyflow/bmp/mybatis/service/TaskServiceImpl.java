@@ -2,6 +2,8 @@ package com.easyflow.bmp.mybatis.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.extra.mail.MailUtil;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.easyflow.bmp.mybatis.mapper.*;
@@ -264,6 +266,8 @@ public class TaskServiceImpl implements TaskService {
                 FlowHisTaskActorTb flowTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowActor, flowHisTaskTb.getId(), flowHisTaskTb.getInstanceId());
                 flowHisTaskActorTbMapper.insert(flowTaskActorTb);
             });
+            //记录提交记录
+            execution.recordCommitLog(MapUtil.of("copyUser",flowActorList));
             flowTaskTbs.add(flowHisTaskTb);
             // todo 执行通知人
 
