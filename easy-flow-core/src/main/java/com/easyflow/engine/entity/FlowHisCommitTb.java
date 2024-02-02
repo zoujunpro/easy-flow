@@ -55,4 +55,16 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
         flowHisCommitTb.setFlowCreator(flowActor);
         return flowHisCommitTb;
     }
+
+    public static FlowHisCommitTb of(FlowActor flowActor, String taskName,Integer taskType,Long instanceId) {
+        FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
+        flowHisCommitTb.setType(taskType);
+        flowHisCommitTb.setMessage(null);
+        flowHisCommitTb.setInstanceId(instanceId);
+        flowHisCommitTb.setTaskId(null);
+        flowHisCommitTb.setCreateTime(DateUtil.date());
+        flowHisCommitTb.setTaskName(taskName);
+        flowHisCommitTb.setFlowCreator(flowActor);
+        return flowHisCommitTb;
+    }
 }

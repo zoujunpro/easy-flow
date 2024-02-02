@@ -6,6 +6,7 @@ import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.InstanceState;
+import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.Data;
@@ -43,7 +44,6 @@ public class Execution {
         this.easyFlowContext = easyFlowContext;
     }
 
-
     public Execution() {
     }
 
@@ -54,17 +54,24 @@ public class Execution {
     public boolean endInstance(InstanceState instanceState) {
         List<FlowTaskTb> flowTaskTbList = easyFlowContext.getQueryService().getTasksByInstanceId(flowInstanceTb.getId());
         for (FlowTaskTb taskTb : flowTaskTbList) {
-            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor,easyFlowContext);
+            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor, easyFlowContext);
         }
         /*
          * 结束当前流程实例
          */
         easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(), instanceState);
-        return this.recordCommitLog(null);
+
+        return this.recordEndInstanceCommitLog();
+
     }
 
     public boolean recordCommitLog(Map<String, Object> message) {
         FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, message);
+        return easyFlowContext.getTaskService().recordFlowCommit(flowHisCommitTb);
+    }
+
+    public boolean recordEndInstanceCommitLog() {
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, NodeType.over.name(), null, this.flowInstanceTb.getId());
         return easyFlowContext.getTaskService().recordFlowCommit(flowHisCommitTb);
     }
 

@@ -82,6 +82,6 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
 
 
-        return false;
+        return true;
     }
 }

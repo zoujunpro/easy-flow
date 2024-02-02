@@ -27,6 +27,8 @@ public enum NodeType {
     conditionApprove(4),
 
     deal(5),
+
+    over(99)
     ;
     private Integer value;
 
