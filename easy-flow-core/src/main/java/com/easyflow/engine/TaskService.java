@@ -1,5 +1,6 @@
 package com.easyflow.engine;
 
+import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowHisCommitTb;
@@ -19,7 +20,7 @@ public interface TaskService {
      * @param args
      * @return
      */
-    FlowTaskTb complete(Long taskId, FlowActor flowActor, Map<String, Object> args);
+    FlowTaskTb complete(Long taskId, FlowActor flowActor, Map<String, Object> args, EasyFlowContext easyFlowContext);
 
     /**
      * 完成任务(无参数)
@@ -28,8 +29,8 @@ public interface TaskService {
      * @param flowActor
      * @return
      */
-    default FlowTaskTb complete(Long taskId, FlowActor flowActor) {
-        return complete(taskId, flowActor, null);
+    default FlowTaskTb complete(Long taskId, FlowActor flowActor,EasyFlowContext easyFlowContext) {
+        return complete(taskId, flowActor, null,easyFlowContext);
     }
 
     /**

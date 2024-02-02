@@ -132,7 +132,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         if (args == null) {
             args = new HashMap<>();
         }
-        getTaskService().complete(flowTaskTb.getId(), flowActor, args);
+        getTaskService().complete(flowTaskTb.getId(), flowActor, args,flowContext);
         PerformType performType = PerformType.get(flowTaskTb.getPerformType());
         //会签
         if (performType.equals(PerformType.countersign)) {

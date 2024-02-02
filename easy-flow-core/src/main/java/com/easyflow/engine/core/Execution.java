@@ -54,7 +54,7 @@ public class Execution {
     public boolean endInstance(InstanceState instanceState) {
         List<FlowTaskTb> flowTaskTbList = easyFlowContext.getQueryService().getTasksByInstanceId(flowInstanceTb.getId());
         for (FlowTaskTb taskTb : flowTaskTbList) {
-            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor);
+            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor,easyFlowContext);
         }
         /*
          * 结束当前流程实例
@@ -66,5 +66,10 @@ public class Execution {
     public boolean recordCommitLog(Map<String, Object> message) {
         FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, message);
         return easyFlowContext.getTaskService().recordFlowCommit(flowHisCommitTb);
+    }
+
+    public Execution buildFlowActor(FlowActor flowActor) {
+        this.flowActor = flowActor;
+        return this;
     }
 }

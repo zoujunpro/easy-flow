@@ -14,11 +14,13 @@ import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowProcessTb;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.model.NodeModel;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.Assert;
 
 import java.util.Map;
 import java.util.function.Supplier;
 
+@Slf4j
 public class RuntimeServiceImpl implements RuntimeService {
 
     private final FlowExtInstanceTbMapper flowExtInstanceTbMapper;
@@ -66,9 +68,6 @@ public class RuntimeServiceImpl implements RuntimeService {
 
         FlowExtInstanceTb flowExtInstanceTb = FlowExtInstanceTb.of(flowHisInstanceTb, modelContent);
         flowExtInstanceTbMapper.insert(flowExtInstanceTb);
-        // 流程实例监听器通知
-        // todo
-
     }
 
     @Override

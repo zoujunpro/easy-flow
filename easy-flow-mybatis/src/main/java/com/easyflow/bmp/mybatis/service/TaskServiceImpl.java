@@ -2,7 +2,6 @@ package com.easyflow.bmp.mybatis.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.map.MapUtil;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.easyflow.bmp.mybatis.mapper.*;
@@ -18,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 @Slf4j
 public class TaskServiceImpl implements TaskService {
@@ -52,13 +50,15 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public FlowTaskTb complete(Long taskId, FlowActor flowActor, Map<String, Object> args) {
+    public FlowTaskTb complete(Long taskId, FlowActor flowActor, Map<String, Object> args, EasyFlowContext easyFlowContext) {
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
-
         moveTaskToHis(flowTaskTb, flowActor, TaskState.complete);
-        //todo 通知
+
+        //记录提交记录
+        Execution execution = new Execution(flowTaskTb, args, flowActor, null, easyFlowContext);
+        execution.recordCommitLog(null);
         return null;
     }
 
@@ -85,6 +85,7 @@ public class TaskServiceImpl implements TaskService {
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
         //迁移到历史表
         moveTaskToHis(flowTaskTb, execution.getFlowActor(), TaskState.reject);
+        //记录任务拒绝提交
         execution.recordCommitLog(null);
         //结束任务
         execution.endInstance(InstanceState.reject);
@@ -104,8 +105,6 @@ public class TaskServiceImpl implements TaskService {
         if (NodeType.start.getValue() == nodeType) {
             //直接完成当前节点，并执行下一节点节点
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution));
-            //记录日志
-            execution.recordCommitLog(null);
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType
@@ -115,12 +114,13 @@ public class TaskServiceImpl implements TaskService {
              */
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             Integer approveType = nodeModel.getApprovalType();
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
-            if (ApprovalType.auto.getValue().equals(approveType)) {
-                //执行下一个节点
-                nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
-            } else if (ApprovalType.refuse.getValue().equals(approveType)) {
+            if (ApprovalType.refuse.getValue().equals(approveType)) {
                 rejectTask(flowTaskTb.getId(), execution);
+            } else {
+                list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
+                if (ApprovalType.auto.getValue().equals(approveType)) {
+                    nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
+                }
             }
         } else if (NodeType.copy.getValue() == nodeType) {
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
@@ -211,6 +211,8 @@ public class TaskServiceImpl implements TaskService {
             execution.setFlowTaskTb(flowHisTaskTb);
             flowHisTaskActorTbMapper.insert(flowHisTaskActorTb);
             flowTaskTbs.add(flowHisTaskTb);
+            //记录系统自动提交
+            execution.buildFlowActor(FlowActor.of(flowTaskTb.getTenantId())).recordCommitLog(null);
         }
         return flowTaskTbs;
     }
@@ -218,6 +220,13 @@ public class TaskServiceImpl implements TaskService {
     private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
+        Integer approveType = flowTaskTb.getApprovalType();
+        Integer taskType = flowTaskTb.getTaskType();
+        //如果是审批且是自动完成，则直接完成节点信息
+        if (NodeType.approve.getValue().equals(taskType) && ApprovalType.auto.getValue() == flowTaskTb.getApprovalType()) {
+            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution));
+            return flowTaskTbs;
+        }
         if (PerformType.start == performType) {
             //发起任务并直接完成
             flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution));

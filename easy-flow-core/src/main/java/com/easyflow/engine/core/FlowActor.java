@@ -4,6 +4,8 @@ import lombok.Data;
 
 @Data
 public class FlowActor {
+
+
     /**
      * 租户ID
      */
@@ -24,4 +26,14 @@ public class FlowActor {
         flowActor.tenantId = tenantId;
         return flowActor;
     }
+
+    public static FlowActor of(String tenantId) {
+        FlowActor flowActor = new FlowActor();
+        flowActor.createId = "system";
+        flowActor.createName = "系统";
+        flowActor.tenantId = tenantId;
+        return flowActor;
+    }
+
+
 }
