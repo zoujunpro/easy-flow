@@ -1,9 +1,11 @@
 package com.easyflow.engine.core;
+
 import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.enums.NodeType;
+import com.easyflow.engine.enums.TaskState;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.Data;
@@ -62,13 +64,13 @@ public class Execution {
 
     }
 
-    public boolean recordCommitLog(Map<String, Object> message) {
-        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, message);
+    public boolean recordCommitLog(Map<String, Object> message, TaskState status) {
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, message, status);
         return easyFlowContext.getTaskService().recordFlowCommit(flowHisCommitTb);
     }
 
     public boolean recordEndInstanceCommitLog() {
-        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor,"流程结束" , NodeType.over.getValue(), this.flowInstanceTb.getId());
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(this.flowInstanceTb.getTenantId()), "流程结束", NodeType.over.getValue(), this.flowInstanceTb.getId(), TaskState.complete);
         return easyFlowContext.getTaskService().recordFlowCommit(flowHisCommitTb);
     }
 

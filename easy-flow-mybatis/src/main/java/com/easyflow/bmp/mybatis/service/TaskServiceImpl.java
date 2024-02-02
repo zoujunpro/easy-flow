@@ -60,7 +60,7 @@ public class TaskServiceImpl implements TaskService {
 
         //记录提交记录
         Execution execution = new Execution(flowTaskTb, args, flowActor, null, easyFlowContext);
-        execution.recordCommitLog(null);
+        execution.recordCommitLog(null, TaskState.complete);
         return null;
     }
 
@@ -88,7 +88,7 @@ public class TaskServiceImpl implements TaskService {
         //迁移到历史表
         moveTaskToHis(flowTaskTb, execution.getFlowActor(), TaskState.reject);
         //记录任务拒绝提交
-        execution.recordCommitLog(null);
+        execution.recordCommitLog(execution.getArgs(), TaskState.reject);
         //结束任务
         execution.endInstance(InstanceState.reject);
         //通知发起者
@@ -214,7 +214,7 @@ public class TaskServiceImpl implements TaskService {
 
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录系统自动提交
-            execution.buildFlowActor(FlowActor.of(flowTaskTb.getTenantId())).recordCommitLog(null);
+            execution.buildFlowActor(FlowActor.of(flowTaskTb.getTenantId())).recordCommitLog(null, taskState);
         }
         return flowTaskTbs;
     }
@@ -267,7 +267,7 @@ public class TaskServiceImpl implements TaskService {
             });
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录提交记录
-            execution.recordCommitLog(MapUtil.of("copyUser",flowActorList));
+            execution.recordCommitLog(MapUtil.of("copyUser", flowActorList),TaskState.complete);
             flowTaskTbs.add(flowHisTaskTb);
             // todo 执行通知人
 

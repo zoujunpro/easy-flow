@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.enums.NodeType;
+import com.easyflow.engine.enums.TaskState;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -17,6 +18,7 @@ import java.util.Map;
 @Data
 @TableName(value = "flow_his_commit_tb")
 public class FlowHisCommitTb extends FlowEntity implements Serializable {
+
     /**
      * 主键ID
      */
@@ -41,10 +43,12 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
 
     private String taskName;
 
+    private Integer status;
+
 
     private static final long serialVersionUID = 1L;
 
-    public static FlowHisCommitTb of(FlowActor flowActor, FlowTaskTb flowTaskTb, Map<String, Object> args) {
+    public static FlowHisCommitTb of(FlowActor flowActor, FlowTaskTb flowTaskTb, Map<String, Object> args, TaskState taskState) {
         FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
         flowHisCommitTb.setType(flowTaskTb.getTaskType());
         flowHisCommitTb.setMessage(EasyFlowContext.toJson(args));
@@ -53,10 +57,11 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
         flowHisCommitTb.setCreateTime(DateUtil.date());
         flowHisCommitTb.setTaskName(flowTaskTb.getTaskName());
         flowHisCommitTb.setFlowCreator(flowActor);
+        flowHisCommitTb.setStatus(taskState.getValue());
         return flowHisCommitTb;
     }
 
-    public static FlowHisCommitTb of(FlowActor flowActor, String taskName,Integer taskType,Long instanceId) {
+    public static FlowHisCommitTb of(FlowActor flowActor, String taskName,Integer taskType,Long instanceId,TaskState taskState) {
         FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
         flowHisCommitTb.setType(taskType);
         flowHisCommitTb.setMessage(null);
@@ -65,6 +70,7 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
         flowHisCommitTb.setCreateTime(DateUtil.date());
         flowHisCommitTb.setTaskName(taskName);
         flowHisCommitTb.setFlowCreator(flowActor);
+        flowHisCommitTb.setStatus(taskState.getValue());
         return flowHisCommitTb;
     }
 }

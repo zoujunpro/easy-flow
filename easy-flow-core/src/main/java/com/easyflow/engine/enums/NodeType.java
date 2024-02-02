@@ -28,6 +28,9 @@ public enum NodeType {
 
     deal(5),
 
+    /**
+     * 结束节点
+     */
     over(99)
     ;
     private Integer value;

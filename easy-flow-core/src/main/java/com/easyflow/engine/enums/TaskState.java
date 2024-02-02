@@ -14,7 +14,9 @@ import java.util.Arrays;
  * @since 1.0
  */
 @Getter
-public enum TaskState {
+public enum
+
+TaskState {
     /**
      * 活动
      */

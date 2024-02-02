@@ -44,4 +44,14 @@ public class TestController {
         flowEngineService.executeTask(instanceId, flowActor, args);
         return "成功";
     }
+
+    @Transactional
+    @GetMapping("/rejectTask")
+    public String rejectTask(@RequestParam Long instanceId) {
+        Map<String, Object> args = new HashMap<>();
+        args.put("day", 8);
+        args.put("assignee", "test001");
+        flowEngineService.rejectTask(instanceId, flowActor, args);
+        return "成功";
+    }
 }
