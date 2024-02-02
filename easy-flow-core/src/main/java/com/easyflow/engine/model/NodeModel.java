@@ -7,7 +7,6 @@ import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
-import com.easyflow.engine.enums.ApprovalType;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
@@ -265,7 +264,7 @@ public class NodeModel {
         if (Objects.equals(this.getNodeType(), NodeType.approve.getValue())
                 || Objects.equals(this.getNodeType(), NodeType.copy.getValue())
                 || Objects.equals(this.getNodeType(), NodeType.deal.getValue())) {
-            return easyFlowContext.createTask(this, new Execution(flowTaskTb, args, flowActor, flowInstanceTb, easyFlowContext));
+            easyFlowContext.createTask(this, new Execution(flowTaskTb, args, flowActor, flowInstanceTb, easyFlowContext));
         }
 
         /*
@@ -273,7 +272,7 @@ public class NodeModel {
          * 执行结束流程处理器
          */
         if (null == this.getChildNode() && null == this.getConditionNodes()) {
-            if (!this.nextNode().isPresent() && this.getNodeType() != 1) {
+            if (!this.nextNode().isPresent() && this.getNodeType() != NodeType.deal.getValue()&& this.getNodeType() != NodeType.approve.getValue()) {
                 return execution.endInstance(InstanceState.completed);
             }
         }
