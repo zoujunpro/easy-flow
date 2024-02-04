@@ -10,7 +10,7 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>easy-flow-mybatis</artifactId>
+    <artifactId>easy-flow-mybatisPlus</artifactId>
     <packaging>jar</packaging>
 
     <dependencies>
