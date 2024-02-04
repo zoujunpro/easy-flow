@@ -1,22 +1,23 @@
 package com.easyflow.config;
 
-import com.easyflow.mybatis.mapper.*;
-import com.easyflow.mybatis.service.ProcessServiceImpl;
-import com.easyflow.mybatis.service.QueryServiceImpl;
-import com.easyflow.mybatis.service.RuntimeServiceImpl;
-import com.easyflow.mybatis.service.TaskServiceImpl;
+
 import com.easyflow.engine.*;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.FlowEngineServiceImpl;
 import com.easyflow.engine.impl.SpelExpression;
+import com.easyflow.mybatis.mapper.*;
+import com.easyflow.mybatis.service.ProcessServiceImpl;
+import com.easyflow.mybatis.service.QueryServiceImpl;
+import com.easyflow.mybatis.service.RuntimeServiceImpl;
+import com.easyflow.mybatis.service.TaskServiceImpl;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@MapperScan("com.easyflow.bmp.mybatis.mapper")
+@MapperScan("com.easyflow.mybatis.mapper")
 public class EasyFlowAutoConfiguration {
 
     @Bean

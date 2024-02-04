@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @SpringBootApplication
-@Import(EasyFlowAutoConfiguration.class)
 public class SpringTestMain {
     public static void main(String[] args) {
         SpringApplication.run(SpringTestMain.class, args);
