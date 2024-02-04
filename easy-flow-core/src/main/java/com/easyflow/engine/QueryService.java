@@ -36,6 +36,13 @@ public interface QueryService {
      * @return
      */
     FlowHisTaskTb getHisTask(Long hisTaskId);
+    /**
+     * 根据流程实例获取历史任务
+     *
+     * @param instanceId
+     * @return
+     */
+    List<FlowHisTaskTb> getHisTaskByInstanceId(Long instanceId);
 
     /**
      * 根据流程ID查询任务列表

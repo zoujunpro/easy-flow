@@ -41,15 +41,29 @@ TaskState {
      * 超时
      */
     timeout(5),
-    /**
-     * 终止
-     */
-    terminate(6);
+    ;
 
     private final int value;
 
     TaskState(int value) {
         this.value = value;
+    }
+
+
+    public static TaskState of(InstanceState instanceState) {
+        if (instanceState == InstanceState.reject) {
+            return reject;
+        }
+        if (instanceState == InstanceState.revoke) {
+            return revoke;
+        }
+        if (instanceState == InstanceState.timeout) {
+            return timeout;
+        }
+        if (instanceState == InstanceState.active) {
+            return active;
+        }
+        return complete;
     }
 
 }

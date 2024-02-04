@@ -5,12 +5,22 @@ import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.entity.FlowTaskTb;
+import com.easyflow.engine.enums.TaskState;
 import com.easyflow.engine.model.NodeModel;
 
 import java.util.List;
 import java.util.Map;
 
 public interface TaskService {
+    /**
+     * 完成任务
+     *
+     * @param taskId
+     * @param flowActor
+     * @param args
+     * @return
+     */
+    boolean complete(Long taskId,  FlowActor flowActor, Map<String, Object> args);
 
     /**
      * 完成任务(带参数)
@@ -20,36 +30,23 @@ public interface TaskService {
      * @param args
      * @return
      */
-    FlowTaskTb complete(Long taskId, FlowActor flowActor, Map<String, Object> args, EasyFlowContext easyFlowContext);
+    boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState);
+
 
     /**
-     * 完成任务(无参数)
-     *
+     * 根据任务ID驳回任务
      * @param taskId
      * @param flowActor
+     * @param args
      * @return
      */
-    default FlowTaskTb complete(Long taskId, FlowActor flowActor,EasyFlowContext easyFlowContext) {
-        return complete(taskId, flowActor, null,easyFlowContext);
-    }
+    boolean rejectTask(Long taskId,  FlowActor flowActor, Map<String, Object> args);
 
-    /**
-     * 根据任务ID驳回任务(带参数)
-     *
-     * @param taskId
-     * @param execution
-     * @return
-     */
-    boolean rejectTask(Long taskId, Execution execution);
 
 
 
     List<FlowTaskTb> createTask(NodeModel nodeModel,Execution execution);
 
     boolean completeActiveTasksByInstanceId(Long instanceId,FlowActor flowActor);
-
-
-    boolean recordFlowCommit(FlowHisCommitTb flowHisCommitTb);
-
 
 }

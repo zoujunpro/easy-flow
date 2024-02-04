@@ -1,22 +1,25 @@
 package com.easyflow.bmp.mybatis.service;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import com.easyflow.bmp.mybatis.mapper.FlowExtInstanceTbMapper;
+import com.easyflow.bmp.mybatis.mapper.FlowHisCommitTbMapper;
 import com.easyflow.bmp.mybatis.mapper.FlowHisInstanceTbMapper;
 import com.easyflow.bmp.mybatis.mapper.FlowInstanceTbMapper;
-import com.easyflow.engine.ProcessService;
+import com.easyflow.engine.QueryService;
 import com.easyflow.engine.RuntimeService;
+import com.easyflow.engine.TaskService;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
-import com.easyflow.engine.entity.FlowExtInstanceTb;
-import com.easyflow.engine.entity.FlowHisInstanceTb;
-import com.easyflow.engine.entity.FlowInstanceTb;
-import com.easyflow.engine.entity.FlowProcessTb;
+import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.InstanceState;
+import com.easyflow.engine.enums.NodeType;
+import com.easyflow.engine.enums.TaskState;
 import com.easyflow.engine.model.NodeModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.Assert;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -29,10 +32,19 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     private final FlowHisInstanceTbMapper flowHisInstanceTbMapper;
 
-    public RuntimeServiceImpl(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
+    private final QueryService queryService;
+
+    private final TaskService taskService;
+
+    private final FlowHisCommitTbMapper flowHisCommitTbMapper;
+
+    public RuntimeServiceImpl(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper, QueryService queryService, TaskService taskService, FlowHisCommitTbMapper flowHisCommitTbMapper) {
         this.flowExtInstanceTbMapper = flowExtInstanceTbMapper;
         this.flowInstanceTbMapper = flowInstanceTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
+        this.queryService = queryService;
+        this.taskService = taskService;
+        this.flowHisCommitTbMapper = flowHisCommitTbMapper;
     }
 
 
@@ -81,7 +93,42 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTb.calculateDuration();
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
 
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowInstanceTb.getTenantId()), "结束", NodeType.over.getValue(), instanceId, TaskState.of(instanceState));
+        flowHisCommitTbMapper.insert(flowHisCommitTb);
+        return true;
+    }
+
+    @Override
+    public boolean revoke(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
+        return forceComplete(instanceId, flowActor, args, InstanceState.revoke);
+    }
+
+    public boolean forceComplete(Long instanceId, FlowActor flowActor, Map<String, Object> args, InstanceState instanceState) {
+        FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(instanceId);
+        Assert.notNull(flowInstanceTb, "instance is not active");
+        List<FlowTaskTb> taskTbList = queryService.getTasksByInstanceId(instanceId);
+        if (CollectionUtil.isNotEmpty(taskTbList)) {
+            taskTbList.forEach(flowTaskTb -> {
+                taskService.executeTask(flowTaskTb.getId(), flowActor, args, TaskState.of(instanceState));
+            });
+        }
+        flowInstanceTbMapper.deleteById(instanceId);
+
+        FlowHisInstanceTb flowHisInstanceTb = new FlowHisInstanceTb();
+        flowHisInstanceTb.setId(instanceId);
+        flowHisInstanceTb.setInstanceState(instanceState.getValue());
+        flowHisInstanceTb.calculateDuration();
+        flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
+
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowInstanceTb.getTenantId()), "结束", NodeType.over.getValue(), instanceId, TaskState.of(instanceState));
+        flowHisCommitTbMapper.insert(flowHisCommitTb);
 
         return true;
+    }
+
+
+    @Override
+    public boolean reject(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
+        return forceComplete(instanceId, flowActor, args, InstanceState.reject);
     }
 }

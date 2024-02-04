@@ -56,12 +56,8 @@ public interface FlowEngineService {
 
     boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 
-    default boolean executeTask(Long instanceId, FlowActor flowActor) {
-        return executeTask(instanceId, flowActor, null);
-    }
 
     boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 
-    boolean revokeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 
 }

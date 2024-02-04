@@ -52,16 +52,26 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public FlowTaskTb complete(Long taskId, FlowActor flowActor, Map<String, Object> args, EasyFlowContext easyFlowContext) {
+    public boolean complete(Long taskId, FlowActor flowActor, Map<String, Object> args) {
+        return executeTask(taskId, flowActor, args, TaskState.complete);
+    }
+
+    @Override
+    public boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState) {
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
-        moveTaskToHis(flowTaskTb, flowActor, TaskState.complete);
+        moveTaskToHis(flowTaskTb, flowActor, taskState);
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, args, taskState);
 
-        //记录提交记录
-        Execution execution = new Execution(flowTaskTb, args, flowActor, null, easyFlowContext);
-        execution.recordCommitLog(null, TaskState.complete);
-        return null;
+        flowHisCommitTbMapper.insert(flowHisCommitTb);
+
+        return true;
+    }
+
+    @Override
+    public boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args) {
+        return executeTask(taskId, flowActor, args, TaskState.reject);
     }
 
     private boolean moveTaskToHis(FlowTaskTb flowTaskTb, FlowActor flowActor, TaskState taskState) {
@@ -82,19 +92,6 @@ public class TaskServiceImpl implements TaskService {
         return true;
     }
 
-    @Override
-    public boolean rejectTask(Long taskId, Execution execution) {
-        FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
-        //迁移到历史表
-        moveTaskToHis(flowTaskTb, execution.getFlowActor(), TaskState.reject);
-        //记录任务拒绝提交
-        execution.recordCommitLog(execution.getArgs(), TaskState.reject);
-        //结束任务
-        execution.endInstance(InstanceState.reject);
-        //通知发起者
-        //todo
-        return true;
-    }
 
     @Override
     public List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution) {
@@ -117,7 +114,7 @@ public class TaskServiceImpl implements TaskService {
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             Integer approveType = nodeModel.getApprovalType();
             if (ApprovalType.refuse.getValue().equals(approveType)) {
-                rejectTask(flowTaskTb.getId(), execution);
+                rejectTask(flowTaskTb.getId(), execution.getFlowActor(), MapUtil.of("message", "系统自动拒绝"));
             } else {
                 list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
                 if (ApprovalType.auto.getValue().equals(approveType)) {
@@ -197,11 +194,6 @@ public class TaskServiceImpl implements TaskService {
         return false;
     }
 
-    @Override
-    public boolean recordFlowCommit(FlowHisCommitTb flowHisCommitTb) {
-        return flowHisCommitTbMapper.insert(flowHisCommitTb) > 0;
-    }
-
 
     private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
@@ -214,7 +206,7 @@ public class TaskServiceImpl implements TaskService {
 
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录系统自动提交
-            execution.buildFlowActor(FlowActor.of(flowTaskTb.getTenantId())).recordCommitLog(null, taskState);
+            FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowTaskTb, null, taskState);
         }
         return flowTaskTbs;
     }
@@ -267,7 +259,8 @@ public class TaskServiceImpl implements TaskService {
             });
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录提交记录
-            execution.recordCommitLog(MapUtil.of("copyUser", flowActorList),TaskState.complete);
+            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowTaskTb, MapUtil.of("copyUser", flowActorList), TaskState.complete);
+            flowHisCommitTbMapper.insert(flowHisCommitTb);
             flowTaskTbs.add(flowHisTaskTb);
             // todo 执行通知人
 

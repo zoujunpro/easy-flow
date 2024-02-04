@@ -60,6 +60,11 @@ public class QueryServiceImpl implements QueryService {
     }
 
     @Override
+    public List<FlowHisTaskTb> getHisTaskByInstanceId(Long instanceId) {
+        return flowHisTaskTbMapper.selectAllByInstanceId(instanceId);
+    }
+
+    @Override
     public List<FlowTaskTb> getTasksByInstanceId(Long instanceId) {
         return flowTaskTbMapper.selectAllByInstanceId(instanceId);
     }

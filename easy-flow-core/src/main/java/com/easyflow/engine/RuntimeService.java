@@ -12,8 +12,6 @@ import java.util.function.Supplier;
 public interface RuntimeService {
 
 
-
-
     /***
      * 创建流程实例ID
      * @param flowProcessTb
@@ -31,4 +29,9 @@ public interface RuntimeService {
      * @return
      */
     boolean complete(Long instanceId, InstanceState instanceState);
+
+
+    boolean revoke(Long instanceId, FlowActor flowActor, Map<String, Object> args);
+
+    boolean reject(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 }

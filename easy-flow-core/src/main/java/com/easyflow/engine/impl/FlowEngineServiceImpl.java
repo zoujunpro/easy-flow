@@ -56,8 +56,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         return execute(instanceId, processModel, flowActor, args, (flowTaskTbList -> {
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
             return findTask(flowActor, flowTaskTbList, performType);
-        }
-        ));
+        }));
     }
 
     private FlowTaskTb findTask(FlowActor flowActor, List<FlowTaskTb> flowTaskTbList, PerformType performType) {
@@ -91,25 +90,13 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         });
     }
 
-    @Override
-    public boolean revokeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
-        //已经审批通过的不能撤销
-        //还未审批的可以直接撤销
-        //已经审批的撤销需要之前审批人同意
-         return true;
-    }
-
-
-
 
     private boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, Function<List<FlowTaskTb>, FlowTaskTb> function) {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
         Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
-        FlowInstanceTb flowInstanceTb = getQueryService().getInstance(instanceId);
-        getTaskService().rejectTask(flowTaskTb.getId(), new Execution(flowTaskTb, args, flowActor, flowInstanceTb, flowContext));
-        return true;
+        return getRuntimeService().reject(instanceId,flowActor,args);
     }
 
     private boolean execute(Long instanceId, ProcessModel processModel, FlowActor flowActor, Map<String, Object> args, Function<List<FlowTaskTb>, FlowTaskTb> function) {
@@ -132,7 +119,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         if (args == null) {
             args = new HashMap<>();
         }
-        getTaskService().complete(flowTaskTb.getId(), flowActor, args,flowContext);
+        getTaskService().complete(flowTaskTb.getId(), flowActor, args);
         PerformType performType = PerformType.get(flowTaskTb.getPerformType());
         //会签
         if (performType.equals(PerformType.countersign)) {

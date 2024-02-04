@@ -39,8 +39,13 @@ public class EasyFlowAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public RuntimeService getRuntimeService(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
-        return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper);
+    public RuntimeService getRuntimeService(FlowExtInstanceTbMapper flowExtInstanceTbMapper,
+                                            FlowInstanceTbMapper flowInstanceTbMapper,
+                                            FlowHisInstanceTbMapper flowHisInstanceTbMapper,
+                                            QueryService queryService,
+                                            TaskService taskService,
+                                            FlowHisCommitTbMapper flowHisCommitTbMapper) {
+        return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, queryService, taskService, flowHisCommitTbMapper);
     }
 
     @Bean
@@ -101,12 +106,12 @@ public class EasyFlowAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public TaskActorProvider taskActorProvider(){
+    public TaskActorProvider taskActorProvider() {
         return new TaskActorProvider() {
             @Override
             public List<FlowActor> getNodeActorUserList(NodeModel nodeModel) {
-                List<FlowActor> flowActorList=new ArrayList<>();
-                FlowActor flowActor=new FlowActor();
+                List<FlowActor> flowActorList = new ArrayList<>();
+                FlowActor flowActor = new FlowActor();
                 flowActor.setTenantId("1");
                 flowActor.setCreateId("2");
                 flowActor.setCreateName("李四");
