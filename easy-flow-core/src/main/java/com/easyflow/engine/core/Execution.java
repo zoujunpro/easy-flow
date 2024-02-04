@@ -43,9 +43,6 @@ public class Execution {
         this.easyFlowContext = easyFlowContext;
     }
 
-    public Execution() {
-    }
-
     public TaskActorProvider getTaskActorProvider() {
         return easyFlowContext.getTaskActorProvider();
     }
@@ -61,8 +58,4 @@ public class Execution {
        return easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(), instanceState);
     }
 
-    public Execution buildFlowActor(FlowActor flowActor) {
-        this.flowActor = flowActor;
-        return this;
-    }
 }
