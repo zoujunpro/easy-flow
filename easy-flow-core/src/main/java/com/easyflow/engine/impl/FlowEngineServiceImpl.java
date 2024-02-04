@@ -96,7 +96,8 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
         Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
-        return getRuntimeService().reject(instanceId,flowActor,args);
+        getTaskService().rejectTask(flowTaskTb.getId(), flowActor, args);
+        return getRuntimeService().reject(instanceId, flowActor, args);
     }
 
     private boolean execute(Long instanceId, ProcessModel processModel, FlowActor flowActor, Map<String, Object> args, Function<List<FlowTaskTb>, FlowTaskTb> function) {
