@@ -1,4 +1,4 @@
-package com.easyflow.bmp.mybatis.mapper;
+package com.easyflow.mybatis.mapper;
 
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

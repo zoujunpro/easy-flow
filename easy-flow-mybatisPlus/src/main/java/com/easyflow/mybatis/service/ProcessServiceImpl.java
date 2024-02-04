@@ -1,7 +1,7 @@
-package com.easyflow.bmp.mybatis.service;
+package com.easyflow.mybatis.service;
 
 import cn.hutool.core.collection.CollectionUtil;
-import com.easyflow.bmp.mybatis.mapper.FlowProcessTbMapper;
+import com.easyflow.mybatis.mapper.FlowProcessTbMapper;
 import com.easyflow.engine.ProcessService;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;

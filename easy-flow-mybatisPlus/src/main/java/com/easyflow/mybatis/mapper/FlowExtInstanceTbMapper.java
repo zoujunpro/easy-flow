@@ -1,4 +1,4 @@
-package com.easyflow.bmp.mybatis.mapper;
+package com.easyflow.mybatis.mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.easyflow.engine.entity.FlowExtInstanceTb;

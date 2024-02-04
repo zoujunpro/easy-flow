@@ -1,9 +1,8 @@
-package com.easyflow.bmp.mybatis.service;
-
-import com.easyflow.bmp.mybatis.mapper.*;
+package com.easyflow.mybatis.service;
 import com.easyflow.engine.QueryService;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.ActorType;
+import com.easyflow.mybatis.mapper.*;
 
 import java.util.List;
 
@@ -19,7 +18,6 @@ public class QueryServiceImpl implements QueryService {
 
     private final FlowTaskActorTbMapper flowTaskActorTbMapper;
 
-    private final FlowHisTaskActorTbMapper flowHisTaskActorTbMapper;
 
     private final FlowExtInstanceTbMapper flowExtInstanceTbMapper;
 
@@ -35,7 +33,6 @@ public class QueryServiceImpl implements QueryService {
         this.flowHisTaskTbMapper = flowHisTaskTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
         this.flowTaskActorTbMapper = flowTaskActorTbMapper;
-        this.flowHisTaskActorTbMapper = flowHisTaskActorTbMapper;
         this.flowExtInstanceTbMapper = flowExtInstanceTbMapper;
     }
 

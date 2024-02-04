@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.easyflow.bmp.mybatis.mapper.FlowProcessTbMapper">
+<mapper namespace="com.easyflow.mybatis.mapper.FlowProcessTbMapper">
 
     <resultMap id="BaseResultMap" type="com.easyflow.engine.entity.FlowProcessTb">
             <id property="id" column="id" jdbcType="BIGINT"/>

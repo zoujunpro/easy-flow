@@ -111,4 +111,24 @@ public class EasyFlowContext {
         flowEngineService.configure(this);
         return this;
     }
+
+    /**
+     * 默认初始化流程引擎上下文
+     *
+     * @return { flowEngineService}
+     */
+    public EasyFlowContext build(TaskActorProvider taskActorProvider) {
+        if (log.isInfoEnabled()) {
+            log.info("EasyFlowContext start......");
+        }
+        /*
+         * 由服务上下文返回流程引擎
+         */
+        Assert.notNull(taskActorProvider, "Unable to discover implementation class for taskActorProvider");
+        if (log.isInfoEnabled()) {
+            log.info("EasyFlowContext be found:" + taskActorProvider.getClass());
+        }
+        this.taskActorProvider = taskActorProvider;
+        return this;
+    }
 }

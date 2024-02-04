@@ -1,4 +1,4 @@
-package com.easyflow.bmp.mybatis.mapper;
+package com.easyflow.mybatis.mapper;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 

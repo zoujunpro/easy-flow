@@ -1,11 +1,11 @@
-package com.easyflow.bmp.mybatis.service;
+package com.easyflow.mybatis.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
-import com.easyflow.bmp.mybatis.mapper.FlowExtInstanceTbMapper;
-import com.easyflow.bmp.mybatis.mapper.FlowHisCommitTbMapper;
-import com.easyflow.bmp.mybatis.mapper.FlowHisInstanceTbMapper;
-import com.easyflow.bmp.mybatis.mapper.FlowInstanceTbMapper;
+import com.easyflow.mybatis.mapper.FlowExtInstanceTbMapper;
+import com.easyflow.mybatis.mapper.FlowHisCommitTbMapper;
+import com.easyflow.mybatis.mapper.FlowHisInstanceTbMapper;
+import com.easyflow.mybatis.mapper.FlowInstanceTbMapper;
 import com.easyflow.engine.QueryService;
 import com.easyflow.engine.RuntimeService;
 import com.easyflow.engine.TaskService;
