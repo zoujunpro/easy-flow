@@ -104,7 +104,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
-        Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
+        Assert.notNull(flowTaskTb, "no node of the instance to execute");
         return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args);
     }
 

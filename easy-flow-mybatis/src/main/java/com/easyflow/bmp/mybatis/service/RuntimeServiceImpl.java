@@ -78,6 +78,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         FlowHisInstanceTb flowHisInstanceTb = FlowHisInstanceTb.of(flowInstanceTb, InstanceState.active);
         flowHisInstanceTbMapper.insert(flowHisInstanceTb);
 
+        //保存扩展数据
         FlowExtInstanceTb flowExtInstanceTb = FlowExtInstanceTb.of(flowHisInstanceTb, modelContent);
         flowExtInstanceTbMapper.insert(flowExtInstanceTb);
     }
@@ -114,7 +115,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         }
         flowInstanceTbMapper.deleteById(instanceId);
 
-        FlowHisInstanceTb flowHisInstanceTb = new FlowHisInstanceTb();
+        FlowHisInstanceTb flowHisInstanceTb = flowHisInstanceTbMapper.selectById(instanceId);
         flowHisInstanceTb.setId(instanceId);
         flowHisInstanceTb.setInstanceState(instanceState.getValue());
         flowHisInstanceTb.calculateDuration();
