@@ -28,7 +28,7 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
     /**
      * 类型
      */
-    private Integer type;
+    private Integer commitType;
 
     /**
      * 提交信息
@@ -45,7 +45,7 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
 
     private String taskName;
 
-    private String desc;
+    private String commitDesc;
 
     private String taskNodeId;
 
@@ -65,8 +65,8 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
         if (flowActor != null) {
             flowHisCommitTb.setFlowCreator(flowActor);
         }
-        flowHisCommitTb.setType(commitType.getType());
-        flowHisCommitTb.setDesc(commitType.getDesc());
+        flowHisCommitTb.setCommitType(commitType.getType());
+        flowHisCommitTb.setCommitDesc(commitType.getDesc());
         flowHisCommitTb.setTaskNodeId(flowTaskTb.getTaskNodeId());
         return flowHisCommitTb;
     }

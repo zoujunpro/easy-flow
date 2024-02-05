@@ -9,21 +9,21 @@
         <result property="tenantId" column="tenant_id" jdbcType="VARCHAR"/>
         <result property="createId" column="create_id" jdbcType="VARCHAR"/>
         <result property="createName" column="create_name" jdbcType="VARCHAR"/>
-        <result property="type" column="type" jdbcType="VARCHAR"/>
+        <result property="commitType" column="commit_type" jdbcType="VARCHAR"/>
         <result property="message" column="message" jdbcType="VARCHAR"/>
         <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
         <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
         <result property="taskId" column="task_id" jdbcType="BIGINT"/>
         <result property="taskName" column="task_name" jdbcType="VARCHAR"/>
-        <result property="desc" column="desc" jdbcType="VARCHAR"/>
+        <result property="commitDesc" column="commit_desc" jdbcType="VARCHAR"/>
         <result property="taskNodeId" column="task_node_id" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
         id
         ,tenant_id,create_id,create_name,
-        type,message,create_time,
-        instance_id,task_id,task_name,desc,task_node_id
+        commit_type,message,create_time,
+        instance_id,task_id,task_name,commit_desc,task_node_id
     </sql>
     <select id="selectAllByInstanceIdAndTaskNodeId" resultMap="BaseResultMap">
         select
