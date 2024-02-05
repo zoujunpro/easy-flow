@@ -92,7 +92,7 @@ public class TaskServiceImpl implements TaskService {
 
 
     @Override
-    public List<FlowTaskTb> createTask(NodeModel nodeModel , Execution execution) {
+    public List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution) {
         List<FlowTaskTb> list = new ArrayList<>();
         FlowTaskTb flowTaskTb = createTaskBase(nodeModel, execution);
         List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel);
@@ -102,6 +102,7 @@ public class TaskServiceImpl implements TaskService {
         if (NodeType.start.getValue() == nodeType) {
             //直接完成当前节点，并执行下一节点节点
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution));
+            execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType
                 || NodeType.deal.getValue() == nodeType) {
@@ -111,11 +112,12 @@ public class TaskServiceImpl implements TaskService {
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             Integer approveType = nodeModel.getApprovalType();
             if (ApprovalType.refuse.getValue().equals(approveType)) {
-                rejectTask(flowTaskTb.getId(), FlowActor.of(nodeModel.getNodeId()), MapUtil.of("message", "系统自动拒绝"));
+                rejectTask(flowTaskTb.getId(), null, MapUtil.of("message", "系统自动拒绝"));
             } else {
                 list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
                 if (ApprovalType.auto.getValue().equals(approveType)) {
                     //自动审批是系统操作
+                    execution.setFlowActor(null);
                     nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
                 }
             }
@@ -257,7 +259,7 @@ public class TaskServiceImpl implements TaskService {
             });
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录提交记录
-            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowTaskTb, MapUtil.of("copyUser", flowActorList), TaskState.complete);
+            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(null, flowTaskTb, MapUtil.of("copyUser", flowActorList), TaskState.complete);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
             flowTaskTbs.add(flowHisTaskTb);
         } else if (PerformType.unknown == performType) {
