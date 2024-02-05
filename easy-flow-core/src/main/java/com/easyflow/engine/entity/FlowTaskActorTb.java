@@ -54,6 +54,8 @@ public class FlowTaskActorTb implements Serializable {
      */
     private Integer weight;
 
+    private String taskNodeId;
+
     private static final long serialVersionUID = 1L;
 
     public static FlowTaskActorTb ofFlowTask(FlowTaskTb flowTaskTb) {
@@ -64,10 +66,11 @@ public class FlowTaskActorTb implements Serializable {
         flowTaskActorTb.setActorId(flowTaskTb.getCreateId());
         flowTaskActorTb.setActorName(flowTaskTb.getCreateName());
         flowTaskActorTb.setActorType(ActorType.use.value);
+        flowTaskActorTb.setTaskNodeId(flowTaskActorTb.getTaskNodeId());
         return flowTaskActorTb;
     }
 
-    public static FlowTaskActorTb ofFlowTask(FlowActor flowActor,Long taskId,Long instanceId) {
+    public static FlowTaskActorTb ofFlowTask(FlowActor flowActor,Long taskId,Long instanceId,String taskNodeId) {
         FlowTaskActorTb flowTaskActorTb = new FlowTaskActorTb();
         flowTaskActorTb.setTenantId(flowActor.getTenantId());
         flowTaskActorTb.setActorId(flowActor.getCreateId());
@@ -75,6 +78,7 @@ public class FlowTaskActorTb implements Serializable {
         flowTaskActorTb.setActorType(ActorType.use.value);
         flowTaskActorTb.setTaskId(taskId);
         flowTaskActorTb.setInstanceId(instanceId);
+        flowTaskActorTb.setTaskNodeId(taskNodeId);
         return flowTaskActorTb;
     }
 

@@ -63,4 +63,8 @@ public interface QueryService {
     List<FlowTaskActorTb> getActiveTaskActorByTaskId(Long taskId);
     FlowExtInstanceTb getFlowExtInstanceByInstanceId(Long instanceId);
 
+    List<FlowHisCommitTb> getFlowCommitTbByInstanceIdAndTaskNodeId(Long instanceId,String taskNodeId);
+
+    FlowHisCommitTb getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(Long instanceId,String taskNodeId,String createId);
+
 }

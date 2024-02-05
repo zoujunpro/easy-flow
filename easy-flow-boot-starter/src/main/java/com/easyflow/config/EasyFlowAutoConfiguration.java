@@ -64,7 +64,7 @@ public class EasyFlowAutoConfiguration {
                 flowHisInstanceTbMapper,
                 flowTaskActorTbMapper,
                 flowHisTaskActorTbMapper,
-                flowExtInstanceTbMapper);
+                flowExtInstanceTbMapper, flowHisCommitTbMapper);
     }
 
     @Bean

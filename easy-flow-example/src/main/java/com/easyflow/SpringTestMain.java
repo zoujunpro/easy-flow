@@ -1,16 +1,15 @@
 package com.easyflow;
 
 
-import com.easyflow.config.EasyFlowAutoConfiguration;
 import com.easyflow.engine.core.FlowActor;
+import com.easyflow.engine.enums.NodeType;
+import com.easyflow.engine.enums.UseScope;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.NodeModel;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +37,11 @@ public class SpringTestMain {
 
             @Override
             public boolean isAllowed(NodeModel nodeModel, FlowActor flowActor) {
+                if (NodeType.start.getValue() == nodeModel.getNodeType()) {
+                    if (nodeModel.getUseScope() == UseScope.all.getValue()) {
+                        return true;
+                    }
+                }
                 return true;
             }
         };

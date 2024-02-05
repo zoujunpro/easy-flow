@@ -1,12 +1,16 @@
 package com.easyflow.engine.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.json.JSONUtil;
 import com.easyflow.engine.FlowEngineService;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
+import com.easyflow.engine.dto.NodePreviewDTO;
 import com.easyflow.engine.entity.*;
+import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
+import com.easyflow.engine.model.NodeModel;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.Assert;
@@ -88,6 +92,49 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
             return findTask(flowActor, flowTaskTbList, performType);
         });
+    }
+
+    @Override
+    public List<NodePreviewDTO> findPerActorFlowFromProcessModel(Long instanceId, Map<String, Object> args) {
+        List<NodePreviewDTO> nodePreviewDTOList = new ArrayList<>();
+        FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
+        Assert.notNull(flowExtInstanceTb, "flowExtInstanceTb is null");
+        ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
+        List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
+        for (NodeModel nodeModel : nodeModelList) {
+            NodePreviewDTO nodePreviewDTO = NodePreviewDTO.of(nodeModel);
+            List<FlowHisCommitTb> flowHisCommitTbList = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId());
+            if (NodeType.start.getValue() == nodeModel.getNodeType()) {
+                String userId = flowHisCommitTbList.get(0).getCreateId();
+                String userName = flowHisCommitTbList.get(0).getCreateName();
+                Date time = flowHisCommitTbList.get(0).getCreateTime();
+                Integer status = flowHisCommitTbList.get(0).getStatus();
+                Integer type = flowHisCommitTbList.get(0).getStatus();
+                String remark = flowHisCommitTbList.get(0).getMessage();
+                 nodePreviewDTO.addNodeUser(userId, userName, time, remark, status, type);
+            } else {
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel);
+                if (CollectionUtil.isNotEmpty(flowActorList)) {
+                    flowActorList.forEach(flowActor -> {
+                        FlowHisCommitTb flowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(instanceId, nodeModel.getNodeId(), flowActor.getCreateId());
+                        Date time = null;
+                        Integer status = null;
+                        Integer type = null;
+                        String remark = null;
+                        if (flowHisCommitTb != null) {
+                            status = flowHisCommitTb.getStatus();
+                            type = flowHisCommitTb.getStatus();
+                            remark = flowHisCommitTb.getMessage();
+                            time = flowHisCommitTb.getCreateTime();
+                        }
+                        nodePreviewDTO.addNodeUser(flowActor.getCreateId(), flowActor.getCreateName(), time, remark, status, type);
+                    });
+                }
+
+            }
+            nodePreviewDTOList.add(nodePreviewDTO);
+        }
+        return nodePreviewDTOList;
     }
 
 

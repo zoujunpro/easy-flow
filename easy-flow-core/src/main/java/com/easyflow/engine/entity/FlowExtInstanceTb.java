@@ -36,6 +36,7 @@ public class FlowExtInstanceTb implements Serializable {
      */
     private String modelContent;
 
+
     private static final long serialVersionUID = 1L;
 
 

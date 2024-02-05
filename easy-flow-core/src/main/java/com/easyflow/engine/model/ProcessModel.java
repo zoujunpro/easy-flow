@@ -1,14 +1,17 @@
 package com.easyflow.engine.model;
 
+import cn.hutool.core.collection.CollectionUtil;
+import com.easyflow.engine.Expression;
+import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.enums.NodeType;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.util.Assert;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Getter
 @Setter
@@ -79,6 +82,39 @@ public class ProcessModel {
          */
         return execution.endInstance(InstanceState.completed);
 
+    }
+
+
+    public List<NodeModel> findPreExecutionModel(Map<String, Object> args, EasyFlowContext easyFlowContext) {
+        List<NodeModel> list = new ArrayList<>();
+        list.add(this.nodeConfig);
+        findPreExecutionModel(this.nodeConfig, args, easyFlowContext, list);
+        return list;
+    }
+
+    private void findPreExecutionModel(NodeModel rootNode, Map<String, Object> args, EasyFlowContext easyFlowContext, List<NodeModel> list) {
+        List<ConditionNode> conditionNodes = rootNode.getConditionNodes();
+        if (CollectionUtil.isNotEmpty(conditionNodes)) {
+            Assert.notEmpty(args, "Execution parameter cannot be empty");
+            Expression expression = easyFlowContext.getExpression();
+            Optional<ConditionNode> conditionNodeOptional = conditionNodes.stream().sorted(Comparator.comparing(ConditionNode::getPriorityLevel))
+                    .filter(t -> expression.eval(t.getConditionList(), args)).findFirst();
+            if (conditionNodeOptional.isPresent()) {
+                NodeModel childNode = conditionNodeOptional.get().getChildNode();
+                if (NodeType.conditionApprove.getValue() != childNode.getNodeType() && NodeType.condition.getValue() != childNode.getNodeType()) {
+                    list.add(childNode);
+                }
+                findPreExecutionModel(childNode, args, easyFlowContext, list);
+            }
+        }
+
+        NodeModel childNode = rootNode.getChildNode();
+        if (null != childNode) {
+            if (NodeType.conditionApprove.getValue() != childNode.getNodeType() && NodeType.condition.getValue() != childNode.getNodeType()) {
+                list.add(childNode);
+            }
+            findPreExecutionModel(childNode, args, easyFlowContext, list);
+        }
     }
 
 

@@ -240,7 +240,6 @@ public class NodeModel {
             Expression expression = easyFlowContext.getExpression();
             Optional<ConditionNode> conditionNodeOptional = this.getConditionNodes().stream().sorted(Comparator.comparing(ConditionNode::getPriorityLevel))
                     .filter(t -> expression.eval(t.getConditionList(), args)).findFirst();
-            Assert.isTrue(conditionNodeOptional.isPresent(), "Not found executable ConditionNode");
             /*
              * 执行创建条件任务
              */

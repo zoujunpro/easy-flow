@@ -13,12 +13,13 @@
             <result property="actorName" column="actor_name" jdbcType="VARCHAR"/>
             <result property="actorType" column="actor_type" jdbcType="INTEGER"/>
             <result property="weight" column="weight" jdbcType="INTEGER"/>
+            <result property="taskNodeId" column="task_node_id" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
         id,tenant_id,instance_id,
         task_id,actor_id,actor_name,
-        actor_type,weight
+        actor_type,weight,task_node_id
     </sql>
     <select id="selectAllByTaskId" resultMap="BaseResultMap">
         select

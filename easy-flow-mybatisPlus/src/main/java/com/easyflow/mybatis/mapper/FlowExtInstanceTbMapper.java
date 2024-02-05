@@ -1,4 +1,5 @@
 package com.easyflow.mybatis.mapper;
+import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
 import com.easyflow.engine.entity.FlowExtInstanceTb;
@@ -13,6 +14,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 public interface FlowExtInstanceTbMapper extends BaseMapper<FlowExtInstanceTb> {
 
     FlowExtInstanceTb selectOneByInstanceId(@Param("instanceId") Long instanceId);
+
 
 }
 

@@ -45,6 +45,8 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
 
     private Integer status;
 
+    private String taskNodeId;
+
 
     private static final long serialVersionUID = 1L;
 
@@ -58,10 +60,11 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
         flowHisCommitTb.setTaskName(flowTaskTb.getTaskName());
         flowHisCommitTb.setFlowCreator(flowActor);
         flowHisCommitTb.setStatus(taskState.getValue());
+        flowHisCommitTb.setTaskNodeId(flowTaskTb.getTaskNodeId());
         return flowHisCommitTb;
     }
 
-    public static FlowHisCommitTb of(FlowActor flowActor, String taskName,Integer taskType,Long instanceId,TaskState taskState) {
+    public static FlowHisCommitTb of(FlowActor flowActor, String taskName,String taskNodeId,Integer taskType,Long instanceId,TaskState taskState) {
         FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
         flowHisCommitTb.setType(taskType);
         flowHisCommitTb.setMessage(null);
@@ -71,6 +74,7 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
         flowHisCommitTb.setTaskName(taskName);
         flowHisCommitTb.setFlowCreator(flowActor);
         flowHisCommitTb.setStatus(taskState.getValue());
+        flowHisCommitTb.setTaskNodeId(taskNodeId);
         return flowHisCommitTb;
     }
 }

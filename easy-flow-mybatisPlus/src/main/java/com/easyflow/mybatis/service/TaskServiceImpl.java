@@ -246,7 +246,7 @@ public class TaskServiceImpl implements TaskService {
             //生成一个任务，多个参与者
             flowTaskTbMapper.insert(flowTaskTb);
             flowActorList.forEach(flowActor -> {
-                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId());
+                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId(),flowTaskTb.getTaskNodeId());
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
             });
             flowTaskTbs.add(flowTaskTb);
@@ -254,7 +254,7 @@ public class TaskServiceImpl implements TaskService {
             FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, TaskState.complete);
             flowHisTaskTbMapper.insert(flowHisTaskTb);
             flowActorList.forEach(flowActor -> {
-                FlowHisTaskActorTb flowTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowActor, flowHisTaskTb.getId(), flowHisTaskTb.getInstanceId());
+                FlowHisTaskActorTb flowTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowActor, flowHisTaskTb.getId(), flowHisTaskTb.getInstanceId(),flowHisTaskTb.getTaskNodeId());
                 flowHisTaskActorTbMapper.insert(flowTaskActorTb);
             });
             execution.setFlowTaskTb(flowHisTaskTb);
@@ -271,7 +271,7 @@ public class TaskServiceImpl implements TaskService {
             if (ObjectUtils.isNotEmpty(flowActorList)) {
                 // 发起人保存参与者
                 flowActorList.forEach(flowActor -> {
-                    FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId());
+                    FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId(),flowTaskTb.getTaskNodeId());
                     flowTaskActorTbMapper.insert(flowTaskActorTb);
                 });
             }

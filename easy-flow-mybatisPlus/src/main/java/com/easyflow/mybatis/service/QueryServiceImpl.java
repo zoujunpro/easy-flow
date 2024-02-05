@@ -1,4 +1,5 @@
 package com.easyflow.mybatis.service;
+
 import com.easyflow.engine.QueryService;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.ActorType;
@@ -21,19 +22,21 @@ public class QueryServiceImpl implements QueryService {
 
     private final FlowExtInstanceTbMapper flowExtInstanceTbMapper;
 
+    private final FlowHisCommitTbMapper flowHisCommitTbMapper;
 
     public QueryServiceImpl(FlowTaskTbMapper flowTaskTbMapper,
                             FlowInstanceTbMapper flowInstanceTbMapper,
                             FlowHisTaskTbMapper flowHisTaskTbMapper,
                             FlowHisInstanceTbMapper flowHisInstanceTbMapper,
                             FlowTaskActorTbMapper flowTaskActorTbMapper,
-                            FlowHisTaskActorTbMapper flowHisTaskActorTbMapper, FlowExtInstanceTbMapper flowExtInstanceTbMapper) {
+                            FlowHisTaskActorTbMapper flowHisTaskActorTbMapper, FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowHisCommitTbMapper flowHisCommitTbMapper) {
         this.flowTaskTbMapper = flowTaskTbMapper;
         this.flowInstanceTbMapper = flowInstanceTbMapper;
         this.flowHisTaskTbMapper = flowHisTaskTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
         this.flowTaskActorTbMapper = flowTaskActorTbMapper;
         this.flowExtInstanceTbMapper = flowExtInstanceTbMapper;
+        this.flowHisCommitTbMapper = flowHisCommitTbMapper;
     }
 
     @Override
@@ -92,4 +95,16 @@ public class QueryServiceImpl implements QueryService {
     public FlowExtInstanceTb getFlowExtInstanceByInstanceId(Long instanceId) {
         return flowExtInstanceTbMapper.selectOneByInstanceId(instanceId);
     }
+
+    @Override
+    public List<FlowHisCommitTb> getFlowCommitTbByInstanceIdAndTaskNodeId(Long instanceId, String taskNodeId) {
+        return flowHisCommitTbMapper.selectAllByInstanceIdAndTaskNodeId(instanceId, taskNodeId);
+    }
+
+    @Override
+    public FlowHisCommitTb getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(Long instanceId, String taskNodeId, String createId) {
+
+        return flowHisCommitTbMapper.selectOneByInstanceIdAndTaskNodeIdAndCreateId(instanceId, taskNodeId, createId);
+    }
+
 }

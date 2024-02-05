@@ -1,4 +1,6 @@
 package com.easyflow.mybatis.mapper;
+import java.util.List;
+import org.apache.ibatis.annotations.Param;
 
 import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -10,6 +12,10 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @Entity com.easyflow.bmp.mybatis.domain.FlowHisCommitTb
 */
 public interface FlowHisCommitTbMapper extends BaseMapper<FlowHisCommitTb> {
+
+    List<FlowHisCommitTb> selectAllByInstanceIdAndTaskNodeId(@Param("instanceId") Long instanceId, @Param("taskNodeId") String taskNodeId);
+
+    FlowHisCommitTb selectOneByInstanceIdAndTaskNodeIdAndCreateId(@Param("instanceId") Long instanceId, @Param("taskNodeId") String taskNodeId, @Param("createId") String createId);
 
 }
 
