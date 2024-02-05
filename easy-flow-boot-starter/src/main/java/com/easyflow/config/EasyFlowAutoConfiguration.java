@@ -57,7 +57,9 @@ public class EasyFlowAutoConfiguration {
                                         FlowHisTaskTbMapper flowHisTaskTbMapper,
                                         FlowHisInstanceTbMapper flowHisInstanceTbMapper,
                                         FlowTaskActorTbMapper flowTaskActorTbMapper,
-                                        FlowHisTaskActorTbMapper flowHisTaskActorTbMapper, FlowExtInstanceTbMapper flowExtInstanceTbMapper) {
+                                        FlowHisTaskActorTbMapper flowHisTaskActorTbMapper,
+                                        FlowExtInstanceTbMapper flowExtInstanceTbMapper,
+                                        FlowHisCommitTbMapper flowHisCommitTbMapper) {
         return new QueryServiceImpl(flowTaskTbMapper,
                 flowInstanceTbMapper,
                 flowHisTaskTbMapper,
