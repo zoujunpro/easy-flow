@@ -59,13 +59,13 @@ public class FlowHisTaskActorTb implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public static FlowHisTaskActorTb ofFlowHisTask(FlowHisTaskTb flowHisTaskTb) {
+    public static FlowHisTaskActorTb ofFlowHisTask(FlowHisTaskTb flowHisTaskTb,FlowActor flowActor) {
         FlowHisTaskActorTb flowHisTaskActorTb = new FlowHisTaskActorTb();
         flowHisTaskActorTb.setTenantId(flowHisTaskTb.getTenantId());
         flowHisTaskActorTb.setInstanceId(flowHisTaskTb.getInstanceId());
+        flowHisTaskActorTb.setActorId(flowActor.getCreateId());
+        flowHisTaskActorTb.setActorName(flowActor.getCreateName());
         flowHisTaskActorTb.setTaskId(flowHisTaskTb.getId());
-        flowHisTaskActorTb.setActorId(flowHisTaskTb.getCreateId());
-        flowHisTaskActorTb.setActorName(flowHisTaskTb.getCreateName());
         flowHisTaskActorTb.setActorType(ActorType.use.value);
         flowHisTaskActorTb.setTaskNodeId(flowHisTaskActorTb.getTaskNodeId());
         return flowHisTaskActorTb;

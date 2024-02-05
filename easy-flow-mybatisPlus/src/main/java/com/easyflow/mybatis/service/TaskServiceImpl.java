@@ -60,7 +60,7 @@ public class TaskServiceImpl implements TaskService {
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
-        moveTaskToHis(flowTaskTb, flowActor, taskState);
+        moveTaskToHis(flowTaskTb, taskState);
         FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, args, taskState);
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
@@ -73,9 +73,8 @@ public class TaskServiceImpl implements TaskService {
         return executeTask(taskId, flowActor, args, TaskState.reject);
     }
 
-    private boolean moveTaskToHis(FlowTaskTb flowTaskTb, FlowActor flowActor, TaskState taskState) {
+    private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
         FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
-        flowHisTaskTb.setFlowCreator(flowActor);
         Assert.isTrue(flowHisTaskTbMapper.insert(flowHisTaskTb) == 1, "copy task（taskName=" + flowTaskTb.getTaskName() + "） to history task fail");
         List<FlowTaskActorTb> flowTaskActorTbList = flowTaskActorTbMapper.selectAllByTaskId(flowTaskTb.getId());
         if (CollectionUtil.isNotEmpty(flowTaskActorTbList)) {
@@ -103,7 +102,6 @@ public class TaskServiceImpl implements TaskService {
         if (NodeType.start.getValue() == nodeType) {
             //直接完成当前节点，并执行下一节点节点
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution));
-            //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType
                 || NodeType.deal.getValue() == nodeType) {
@@ -117,6 +115,8 @@ public class TaskServiceImpl implements TaskService {
             } else {
                 list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
                 if (ApprovalType.auto.getValue().equals(approveType)) {
+                    //自动审批是系统操作
+                    execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
                     nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
                 }
             }
@@ -128,7 +128,7 @@ public class TaskServiceImpl implements TaskService {
             /*
              * 3，条件审批
              */
-            FlowTaskTb cloneTask = flowTaskTb.cloneTask(null);
+            FlowTaskTb cloneTask = flowTaskTb.cloneTask();
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             list.addAll(this.saveTask(cloneTask, flowActorList, performType, execution));
         }
@@ -150,14 +150,12 @@ public class TaskServiceImpl implements TaskService {
         flowInstanceTb.setId(flowTaskTb.getInstanceId());
         flowInstanceTb.setCurrentNodeId(flowTaskTb.getTaskNodeId());
         flowInstanceTb.setCurrentNodeName(flowTaskTb.getTaskName());
-        flowInstanceTb.setLastUpdateName(flowTaskTb.getCreateName());
         flowInstanceTb.setLastUpdateTime(DateUtil.date());
         flowInstanceTbMapper.updateById(flowInstanceTb);
         FlowHisInstanceTb flowHisInstanceTb = new FlowHisInstanceTb();
         flowHisInstanceTb.setId(flowTaskTb.getInstanceId());
         flowHisInstanceTb.setCurrentNodeId(flowTaskTb.getTaskNodeId());
         flowHisInstanceTb.setCurrentNodeName(flowTaskTb.getTaskName());
-        flowHisInstanceTb.setLastUpdateName(flowTaskTb.getCreateName());
         flowHisInstanceTb.setLastUpdateTime(DateUtil.date());
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
     }
@@ -165,9 +163,10 @@ public class TaskServiceImpl implements TaskService {
 
     private static FlowTaskTb createTaskBase(NodeModel nodeModel, Execution execution) {
         FlowTaskTb flowTaskTb = new FlowTaskTb();
-        flowTaskTb.setFlowCreator(execution.getFlowActor());
         flowTaskTb.setInstanceId(execution.getFlowInstanceTb().getId());
         flowTaskTb.setTaskNodeId(nodeModel.getNodeId());
+        flowTaskTb.setCreateTime(DateUtil.date());
+        flowTaskTb.setTenantId(execution.getFlowInstanceTb().getTenantId());
         flowTaskTb.setParentTaskId(execution.getFlowTaskTb() == null ? 0L : execution.getFlowTaskTb().getId());
         flowTaskTb.setTaskName(nodeModel.getNodeName());
         flowTaskTb.setDisplayName(nodeModel.getNodeName());
@@ -194,18 +193,18 @@ public class TaskServiceImpl implements TaskService {
     }
 
 
-    private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, Execution execution) {
+    private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, FlowActor flowActor, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
         if (flowHisTaskTbMapper.insert(flowHisTaskTb) == 1) {
-            FlowHisTaskActorTb flowHisTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowHisTaskTb);
+            FlowHisTaskActorTb flowHisTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowHisTaskTb, flowActor);
             execution.setFlowTaskTb(flowHisTaskTb);
             flowHisTaskActorTbMapper.insert(flowHisTaskActorTb);
             flowTaskTbs.add(flowHisTaskTb);
 
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录系统自动提交
-            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowTaskTb, null, taskState);
+            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(execution.getFlowActor(), flowTaskTb, null, taskState);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
         }
         return flowTaskTbs;
@@ -217,28 +216,28 @@ public class TaskServiceImpl implements TaskService {
         Integer taskType = flowTaskTb.getTaskType();
         //如果是审批且是自动完成，则直接完成节点信息
         if (NodeType.approve.getValue().equals(taskType) && ApprovalType.auto.getValue() == flowTaskTb.getApprovalType()) {
-            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution));
+            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution));
             return flowTaskTbs;
         }
         if (PerformType.start == performType) {
             //发起任务并直接完成
-            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution));
+            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution.getFlowActor(), execution));
         } else if (PerformType.sort == performType) {
             //按顺序依次审批，一个任务按顺序多个参与者依次添加
             flowActorList.forEach(flowActor -> {
-                FlowTaskTb cloneTask = flowTaskTb.cloneTask(flowActor);
+                FlowTaskTb cloneTask = flowTaskTb.cloneTask();
                 cloneTask.setSort(cloneTask.getSort() + 1);
                 flowTaskTbMapper.insert(cloneTask);
-                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(cloneTask);
+                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(cloneTask, flowActor);
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
                 flowTaskTbs.add(cloneTask);
             });
         } else if (PerformType.countersign == performType) {
             //每个参与者生成一条任务 ,无顺序要有
             flowActorList.forEach(flowActor -> {
-                FlowTaskTb cloneTask = flowTaskTb.cloneTask(flowActor);
+                FlowTaskTb cloneTask = flowTaskTb.cloneTask();
                 flowTaskTbMapper.insert(cloneTask);
-                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(cloneTask);
+                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(cloneTask, flowActor);
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
                 flowTaskTbs.add(cloneTask);
             });
@@ -246,7 +245,7 @@ public class TaskServiceImpl implements TaskService {
             //生成一个任务，多个参与者
             flowTaskTbMapper.insert(flowTaskTb);
             flowActorList.forEach(flowActor -> {
-                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId(),flowTaskTb.getTaskNodeId());
+                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
             });
             flowTaskTbs.add(flowTaskTb);
@@ -254,7 +253,7 @@ public class TaskServiceImpl implements TaskService {
             FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, TaskState.complete);
             flowHisTaskTbMapper.insert(flowHisTaskTb);
             flowActorList.forEach(flowActor -> {
-                FlowHisTaskActorTb flowTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowActor, flowHisTaskTb.getId(), flowHisTaskTb.getInstanceId(),flowHisTaskTb.getTaskNodeId());
+                FlowHisTaskActorTb flowTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowActor, flowHisTaskTb.getId(), flowHisTaskTb.getInstanceId(), flowHisTaskTb.getTaskNodeId());
                 flowHisTaskActorTbMapper.insert(flowTaskActorTb);
             });
             execution.setFlowTaskTb(flowHisTaskTb);
@@ -262,8 +261,6 @@ public class TaskServiceImpl implements TaskService {
             FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowTaskTb, MapUtil.of("copyUser", flowActorList), TaskState.complete);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
             flowTaskTbs.add(flowHisTaskTb);
-            // todo 执行通知人
-
         } else if (PerformType.unknown == performType) {
             // 未知参与类型
             flowTaskTb.setVariable(EasyFlowContext.toJson(execution.getArgs()));
@@ -271,7 +268,7 @@ public class TaskServiceImpl implements TaskService {
             if (ObjectUtils.isNotEmpty(flowActorList)) {
                 // 发起人保存参与者
                 flowActorList.forEach(flowActor -> {
-                    FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId(),flowTaskTb.getTaskNodeId());
+                    FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
                     flowTaskActorTbMapper.insert(flowTaskActorTb);
                 });
             }

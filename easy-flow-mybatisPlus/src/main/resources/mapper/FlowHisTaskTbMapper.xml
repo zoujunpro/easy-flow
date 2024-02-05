@@ -7,8 +7,6 @@
     <resultMap id="BaseResultMap" type="com.easyflow.engine.entity.FlowHisTaskTb">
             <id property="id" column="id" jdbcType="BIGINT"/>
             <result property="tenantId" column="tenant_id" jdbcType="VARCHAR"/>
-            <result property="createId" column="create_id" jdbcType="VARCHAR"/>
-            <result property="createName" column="create_name" jdbcType="VARCHAR"/>
             <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
             <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
             <result property="parentTaskId" column="parent_task_id" jdbcType="BIGINT"/>
@@ -36,8 +34,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,tenant_id,create_id,
-        create_name,create_time,instance_id,
+        id,tenant_id,create_time,instance_id,
         parent_task_id,call_process_id,call_instance_id,task_node_id,
         task_name,display_name,task_type,
         perform_type,action_url,variable,

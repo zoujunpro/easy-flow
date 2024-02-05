@@ -16,11 +16,21 @@ import java.util.Map;
  */
 @Data
 @TableName(value ="flow_task_tb")
-public class FlowTaskTb extends FlowEntity implements Serializable {
+public class FlowTaskTb implements Serializable {
     /**
      * 主键ID
      */
     private Long id;
+
+    /**
+     * 租户ID
+     */
+    protected String tenantId;
+
+    /**
+     * 创建时间
+     */
+    protected Date createTime;
 
     /**
      * 流程实例ID
@@ -94,7 +104,7 @@ public class FlowTaskTb extends FlowEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public FlowTaskTb cloneTask(FlowActor flowActor) {
+    public FlowTaskTb cloneTask() {
         FlowTaskTb flowTaskTb = new FlowTaskTb();
         flowTaskTb.setInstanceId(this.instanceId);
         flowTaskTb.setParentTaskId(this.parentTaskId);
@@ -113,9 +123,7 @@ public class FlowTaskTb extends FlowEntity implements Serializable {
         flowTaskTb.setApprovalType(this.approvalType);
         flowTaskTb.setTerm(this.term);
         flowTaskTb.setTermMode(this.termMode);
-        flowTaskTb.setTenantId(flowActor.getTenantId());
-        flowTaskTb.setCreateId(flowActor.getCreateId());
-        flowTaskTb.setCreateName(flowActor.getCreateName());
+        flowTaskTb.setTenantId(this.getTenantId());
         flowTaskTb.setCreateTime(DateUtil.date());
         return flowTaskTb;
     }

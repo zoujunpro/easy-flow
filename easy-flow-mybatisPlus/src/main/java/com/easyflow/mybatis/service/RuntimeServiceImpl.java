@@ -93,9 +93,6 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTb.setInstanceState(instanceState.getValue());
         flowHisInstanceTb.calculateDuration();
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
-
-        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowInstanceTb.getTenantId()), "结束", NodeType.over.getValue(), instanceId, TaskState.of(instanceState));
-        flowHisCommitTbMapper.insert(flowHisCommitTb);
         return true;
     }
 
@@ -120,10 +117,6 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTb.setInstanceState(instanceState.getValue());
         flowHisInstanceTb.calculateDuration();
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
-
-        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowInstanceTb.getTenantId()), "结束", NodeType.over.getValue(), instanceId, TaskState.of(instanceState));
-        flowHisCommitTbMapper.insert(flowHisCommitTb);
-
         return true;
     }
 
