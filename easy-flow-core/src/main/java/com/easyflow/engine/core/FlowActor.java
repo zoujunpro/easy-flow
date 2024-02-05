@@ -19,6 +19,10 @@ public class FlowActor {
      */
     private String createName;
 
+    /***
+     * 头像地址
+     */
+    private String url;
     public static FlowActor of(String tenantId, String createId, String createName) {
         FlowActor flowActor = new FlowActor();
         flowActor.createId = createId;

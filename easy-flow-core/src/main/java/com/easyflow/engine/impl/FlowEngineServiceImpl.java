@@ -104,32 +104,34 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         for (NodeModel nodeModel : nodeModelList) {
             NodePreviewDTO nodePreviewDTO = NodePreviewDTO.of(nodeModel);
             if (NodeType.start.getValue() == nodeModel.getNodeType()) {
-                List<FlowHisCommitTb> flowHisCommitTbList = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId());
-                String userName = flowHisCommitTbList.get(0).getCreateName();
-                Date time = flowHisCommitTbList.get(0).getCreateTime();
-                Integer status = flowHisCommitTbList.get(0).getStatus();
-                Integer type = flowHisCommitTbList.get(0).getStatus();
-                String remark = flowHisCommitTbList.get(0).getMessage();
-                nodePreviewDTO.addNodeUser(userName, time, remark, status, type);
+                Optional<FlowHisCommitTb> optionalFlowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId()).stream().findFirst();
+                Assert.isTrue(optionalFlowHisCommitTb.isPresent(), "start node not commit user");
+                FlowHisCommitTb commitTb = optionalFlowHisCommitTb.get();
+                nodePreviewDTO.addNodeUser(commitTb.getCreateId(), commitTb.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getDesc(), commitTb.getType());
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType()) {
                 List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel);
                 if (CollectionUtil.isNotEmpty(flowActorList)) {
                     flowActorList.forEach(flowActor -> {
                         FlowHisCommitTb commitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(instanceId, nodeModel.getNodeId(), flowActor.getCreateId());
                         if (commitTb != null) {
-                            nodePreviewDTO.addNodeUser( flowActor.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getStatus(), commitTb.getStatus());
+                            nodePreviewDTO.addNodeUser(commitTb.getCreateId(), commitTb.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getDesc(), commitTb.getType());
                         } else {
-                            nodePreviewDTO.addNodeUser( flowActor.getCreateName(), null, null, null, null);
+                            nodePreviewDTO.addNodeUser(flowActor.getCreateId(), flowActor.getCreateName(), null, null, null, null);
                         }
                     });
                 }
 
             } else if (NodeType.copy.getValue() == nodeModel.getNodeType()) {
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel);
                 Optional<FlowHisCommitTb> optionalFlowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId()).stream().findFirst();
-                if(optionalFlowHisCommitTb.isPresent()){
-                    FlowHisCommitTb commitTb=optionalFlowHisCommitTb.get();
-                    nodePreviewDTO.addNodeUser("系统",commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getStatus(), commitTb.getStatus());
+                Integer type = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getType() : null;
+                String desc = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getDesc() : null;
+                if (CollectionUtil.isNotEmpty(flowActorList)) {
+                    flowActorList.forEach(flowActor -> {
+                        nodePreviewDTO.addNoticeUser(flowActor.getCreateId(), flowActor.getCreateName(), desc, type);
+                    });
                 }
+
 
             }
             nodePreviewDTOList.add(nodePreviewDTO);

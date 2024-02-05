@@ -1,5 +1,6 @@
 package com.easyflow.engine.dto;
 
+import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.model.NodeModel;
 import lombok.Data;
 
@@ -20,34 +21,50 @@ public class NodePreviewDTO {
 
     private List<NodeUser> nodeUserList = new ArrayList<>();
 
-    private List<NoticeUser> noticeUserList;
+    private List<NoticeUser> noticeUserList=new ArrayList<>();
 
     @Data
     private class NodeUser {
 
-        private String userName;
+        private String userId;
+
+        private String username;
 
         private Date time;
 
-        private Integer status;
+        private String desc;
 
         private Integer type;
 
         private String remarks;
+
     }
 
     @Data
     public class NoticeUser{
-        private String userName;
-        private String portalUrl;
-        private String flag;
+        private String username;
+        private String desc;
+        private Integer type;
+        private String userId;
     }
 
-    public NodePreviewDTO addNodeUser( String userName, Date time,String remarks,Integer status,Integer type){
+    public NodePreviewDTO addNoticeUser(String userId, String username, String desc, Integer type){
+        NoticeUser noticeUser=new NoticeUser();
+        noticeUser.setUsername(userId);
+        noticeUser.setUserId(username);
+        noticeUser.setDesc(desc);
+        noticeUser.setType(type);
+        this.noticeUserList.add(noticeUser);
+        return this;
+    }
+
+
+    public NodePreviewDTO addNodeUser(String userId ,String username, Date time, String remarks, String desc, Integer type){
         NodeUser nodeUser=new NodeUser();
-        nodeUser.setUserName(userName);
+        nodeUser.setUsername(username);
+        nodeUser.setUserId(userId);
         nodeUser.setTime(time);
-        nodeUser.setStatus(status);
+        nodeUser.setDesc(desc);
         nodeUser.setType(type);
         nodeUser.setRemarks(remarks);
         this.nodeUserList.add(nodeUser);
