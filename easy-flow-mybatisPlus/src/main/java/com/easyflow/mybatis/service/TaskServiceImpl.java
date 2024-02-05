@@ -92,7 +92,7 @@ public class TaskServiceImpl implements TaskService {
 
 
     @Override
-    public List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution) {
+    public List<FlowTaskTb> createTask(NodeModel nodeModel , Execution execution) {
         List<FlowTaskTb> list = new ArrayList<>();
         FlowTaskTb flowTaskTb = createTaskBase(nodeModel, execution);
         List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel);
@@ -111,12 +111,11 @@ public class TaskServiceImpl implements TaskService {
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             Integer approveType = nodeModel.getApprovalType();
             if (ApprovalType.refuse.getValue().equals(approveType)) {
-                rejectTask(flowTaskTb.getId(), execution.getFlowActor(), MapUtil.of("message", "系统自动拒绝"));
+                rejectTask(flowTaskTb.getId(), FlowActor.of(nodeModel.getNodeId()), MapUtil.of("message", "系统自动拒绝"));
             } else {
                 list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
                 if (ApprovalType.auto.getValue().equals(approveType)) {
                     //自动审批是系统操作
-                    execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
                     nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
                 }
             }

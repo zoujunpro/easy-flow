@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.easyflow.engine.Expression;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
+import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.enums.NodeType;
 import lombok.Data;
@@ -69,7 +70,7 @@ public class ProcessModel {
         return null == nodeConfig ? null : nodeConfig.getNode(nodeId);
     }
 
-    public boolean executeModel(String nodeId, Execution execution) {
+    public boolean executeModel(String nodeId,  Execution execution) {
         NodeModel currentNodeModel = this.getNode(nodeId);
         Optional<NodeModel> executeNodeOptional = currentNodeModel.nextNode();
         if (executeNodeOptional.isPresent()) {

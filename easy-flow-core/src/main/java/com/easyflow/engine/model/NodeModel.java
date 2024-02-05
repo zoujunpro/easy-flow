@@ -271,7 +271,7 @@ public class NodeModel {
          * 执行结束流程处理器
          */
         if (null == this.getChildNode() && null == this.getConditionNodes()) {
-            if (!this.nextNode().isPresent() && this.getNodeType() != NodeType.deal.getValue()&& this.getNodeType() != NodeType.approve.getValue()) {
+            if (!this.nextNode().isPresent() && this.getNodeType() != NodeType.deal.getValue() && this.getNodeType() != NodeType.approve.getValue()) {
                 return execution.endInstance(InstanceState.completed);
             }
         }

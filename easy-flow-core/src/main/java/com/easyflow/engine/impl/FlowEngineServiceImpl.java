@@ -190,7 +190,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             }
         }
         //执行下一步
-        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor, getQueryService().getInstance(flowTaskTb.getInstanceId()), this.flowContext));
+        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor,getQueryService().getInstance(flowTaskTb.getInstanceId()), this.flowContext));
     }
 
 

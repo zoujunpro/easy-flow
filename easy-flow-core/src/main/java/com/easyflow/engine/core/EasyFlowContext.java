@@ -87,7 +87,7 @@ public class EasyFlowContext {
      * @return true 执行成功  false 执行失败
      */
     public boolean createTask(NodeModel nodeModel, Execution execution) {
-        this.getTaskService().createTask(nodeModel, execution);
+        this.getTaskService().createTask(nodeModel,execution);
         return true;
     }
 
