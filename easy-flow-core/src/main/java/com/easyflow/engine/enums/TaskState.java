@@ -34,7 +34,7 @@ TaskState {
      */
     reject(3),
     /**
-     * 撤销审批
+     * 撤销
      */
     revoke(4),
     /**

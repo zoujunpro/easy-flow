@@ -4,9 +4,11 @@ import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
+import com.easyflow.engine.enums.CommitType;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.TaskState;
 import lombok.Data;
+import org.springframework.util.Assert;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -43,7 +45,7 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
 
     private String taskName;
 
-    private Integer status;
+    private String desc;
 
     private String taskNodeId;
 
@@ -51,18 +53,20 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
     public static FlowHisCommitTb of(FlowActor flowActor, FlowTaskTb flowTaskTb, Map<String, Object> args, TaskState taskState) {
+        CommitType commitType = CommitType.getCommitType(taskState.getValue(), flowTaskTb.getTaskType());
+        Assert.notNull(commitType,"commitType error");
         FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
-        flowHisCommitTb.setType(flowTaskTb.getTaskType());
         flowHisCommitTb.setMessage(EasyFlowContext.toJson(args));
         flowHisCommitTb.setInstanceId(flowTaskTb.getInstanceId());
         flowHisCommitTb.setTaskId(flowTaskTb.getId());
         flowHisCommitTb.setCreateTime(DateUtil.date());
         flowHisCommitTb.setTaskName(flowTaskTb.getTaskName());
         flowHisCommitTb.setTenantId(flowTaskTb.getTenantId());
-        if(flowActor!=null){
+        if (flowActor != null) {
             flowHisCommitTb.setFlowCreator(flowActor);
         }
-        flowHisCommitTb.setStatus(taskState.getValue());
+        flowHisCommitTb.setType(commitType.getType());
+        flowHisCommitTb.setDesc(commitType.getDesc());
         flowHisCommitTb.setTaskNodeId(flowTaskTb.getTaskNodeId());
         return flowHisCommitTb;
     }

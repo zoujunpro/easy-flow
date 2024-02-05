@@ -103,32 +103,32 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
         for (NodeModel nodeModel : nodeModelList) {
             NodePreviewDTO nodePreviewDTO = NodePreviewDTO.of(nodeModel);
-            List<FlowHisCommitTb> flowHisCommitTbList = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId());
             if (NodeType.start.getValue() == nodeModel.getNodeType()) {
-                String userId = flowHisCommitTbList.get(0).getCreateId();
+                List<FlowHisCommitTb> flowHisCommitTbList = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId());
                 String userName = flowHisCommitTbList.get(0).getCreateName();
                 Date time = flowHisCommitTbList.get(0).getCreateTime();
                 Integer status = flowHisCommitTbList.get(0).getStatus();
                 Integer type = flowHisCommitTbList.get(0).getStatus();
                 String remark = flowHisCommitTbList.get(0).getMessage();
-                 nodePreviewDTO.addNodeUser(userId, userName, time, remark, status, type);
-            } else {
+                nodePreviewDTO.addNodeUser(userName, time, remark, status, type);
+            } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType()) {
                 List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel);
                 if (CollectionUtil.isNotEmpty(flowActorList)) {
                     flowActorList.forEach(flowActor -> {
-                        FlowHisCommitTb flowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(instanceId, nodeModel.getNodeId(), flowActor.getCreateId());
-                        Date time = null;
-                        Integer status = null;
-                        Integer type = null;
-                        String remark = null;
-                        if (flowHisCommitTb != null) {
-                            status = flowHisCommitTb.getStatus();
-                            type = flowHisCommitTb.getStatus();
-                            remark = flowHisCommitTb.getMessage();
-                            time = flowHisCommitTb.getCreateTime();
+                        FlowHisCommitTb commitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(instanceId, nodeModel.getNodeId(), flowActor.getCreateId());
+                        if (commitTb != null) {
+                            nodePreviewDTO.addNodeUser( flowActor.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getStatus(), commitTb.getStatus());
+                        } else {
+                            nodePreviewDTO.addNodeUser( flowActor.getCreateName(), null, null, null, null);
                         }
-                        nodePreviewDTO.addNodeUser(flowActor.getCreateId(), flowActor.getCreateName(), time, remark, status, type);
                     });
+                }
+
+            } else if (NodeType.copy.getValue() == nodeModel.getNodeType()) {
+                Optional<FlowHisCommitTb> optionalFlowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId()).stream().findFirst();
+                if(optionalFlowHisCommitTb.isPresent()){
+                    FlowHisCommitTb commitTb=optionalFlowHisCommitTb.get();
+                    nodePreviewDTO.addNodeUser("系统",commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getStatus(), commitTb.getStatus());
                 }
 
             }
@@ -190,7 +190,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             }
         }
         //执行下一步
-        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor,getQueryService().getInstance(flowTaskTb.getInstanceId()), this.flowContext));
+        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor, getQueryService().getInstance(flowTaskTb.getInstanceId()), this.flowContext));
     }
 
 

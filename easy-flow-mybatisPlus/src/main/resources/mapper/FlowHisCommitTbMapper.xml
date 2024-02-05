@@ -15,7 +15,7 @@
         <result property="instanceId" column="instance_id" jdbcType="BIGINT"/>
         <result property="taskId" column="task_id" jdbcType="BIGINT"/>
         <result property="taskName" column="task_name" jdbcType="VARCHAR"/>
-        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="desc" column="desc" jdbcType="VARCHAR"/>
         <result property="taskNodeId" column="task_node_id" jdbcType="VARCHAR"/>
     </resultMap>
 
@@ -23,7 +23,7 @@
         id
         ,tenant_id,create_id,create_name,
         type,message,create_time,
-        instance_id,task_id,task_name,status,task_node_id
+        instance_id,task_id,task_name,desc,task_node_id
     </sql>
     <select id="selectAllByInstanceIdAndTaskNodeId" resultMap="BaseResultMap">
         select

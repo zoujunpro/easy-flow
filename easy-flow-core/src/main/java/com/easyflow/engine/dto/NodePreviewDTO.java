@@ -10,20 +10,20 @@ import java.util.List;
 @Data
 public class NodePreviewDTO {
 
-    private String nodeId;
-
     private String nodeName;
 
     private Integer nodeType;
 
     private Integer examineMode;
 
+    private Integer approvalType;
+
     private List<NodeUser> nodeUserList = new ArrayList<>();
+
+    private List<NoticeUser> noticeUserList;
 
     @Data
     private class NodeUser {
-
-        private String userId;
 
         private String userName;
 
@@ -34,13 +34,17 @@ public class NodePreviewDTO {
         private Integer type;
 
         private String remarks;
-
-
     }
 
-    public NodePreviewDTO addNodeUser(String userId, String userName, Date time,String remarks,Integer status,Integer type){
+    @Data
+    public class NoticeUser{
+        private String userName;
+        private String portalUrl;
+        private String flag;
+    }
+
+    public NodePreviewDTO addNodeUser( String userName, Date time,String remarks,Integer status,Integer type){
         NodeUser nodeUser=new NodeUser();
-        nodeUser.setUserId(userId);
         nodeUser.setUserName(userName);
         nodeUser.setTime(time);
         nodeUser.setStatus(status);
@@ -52,10 +56,10 @@ public class NodePreviewDTO {
 
     public static NodePreviewDTO of(NodeModel nodeModel) {
         NodePreviewDTO nodePreviewDTO = new NodePreviewDTO();
-        nodePreviewDTO.setNodeId(nodeModel.getNodeId());
         nodePreviewDTO.setNodeName(nodeModel.getNodeName());
         nodePreviewDTO.setNodeType(nodeModel.getNodeType());
         nodePreviewDTO.setExamineMode(nodeModel.getExamineMode());
+        nodePreviewDTO.setApprovalType(nodeModel.getApprovalType());
         return nodePreviewDTO;
     }
 
