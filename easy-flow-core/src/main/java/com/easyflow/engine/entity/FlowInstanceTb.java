@@ -1,5 +1,7 @@
 package com.easyflow.engine.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.enums.InstanceState;
@@ -20,6 +22,7 @@ public class FlowInstanceTb extends FlowEntity implements Serializable {
     /**
      * 主键ID
      */
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /**

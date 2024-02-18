@@ -1,6 +1,8 @@
 package com.easyflow.engine.entity;
 
 import cn.hutool.core.date.DateUtil;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.easyflow.engine.core.FlowActor;
 import lombok.Data;
@@ -20,6 +22,7 @@ public class FlowTaskTb implements Serializable {
     /**
      * 主键ID
      */
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /**
