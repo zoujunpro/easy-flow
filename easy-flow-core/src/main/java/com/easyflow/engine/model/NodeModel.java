@@ -80,10 +80,6 @@ public class NodeModel {
     private Integer setApprove;
 
     /**
-     * 指定主管层级
-     */
-    private Integer examineLevel;
-    /**
      * 自定义连续主管审批层级
      */
     private Integer directorLevel;

@@ -26,7 +26,6 @@ public class TestProcessModel {
         nodeModel.setNodeActorList(null);
         nodeModel.setApprovalType(null);
         nodeModel.setSetApprove(null);
-        nodeModel.setExamineLevel(null);
         nodeModel.setDirectorLevel(null);
         nodeModel.setTerm(null);
         nodeModel.setTermMode(null);
@@ -48,7 +47,6 @@ public class TestProcessModel {
         nodeModel.setNodeActorList(Arrays.asList(new NodeActor(userId,userName)));
         nodeModel.setApprovalType(2);
         nodeModel.setSetApprove(5);
-        nodeModel.setExamineLevel(null);
         nodeModel.setDirectorLevel(null);
         nodeModel.setTerm(null);
         nodeModel.setTermMode(1);
@@ -68,7 +66,6 @@ public class TestProcessModel {
         nodeModel.setNodeActorList(Arrays.asList(new NodeActor(userId,userName)));
         nodeModel.setApprovalType(2);
         nodeModel.setSetApprove(5);
-        nodeModel.setExamineLevel(null);
         nodeModel.setDirectorLevel(null);
         nodeModel.setTerm(null);
         nodeModel.setTermMode(1);
@@ -145,7 +142,6 @@ public class TestProcessModel {
         nodeModel.setNodeActorList(Arrays.asList(new NodeActor("1","用户/角色")));
         nodeModel.setApprovalType(3);
         nodeModel.setSetApprove(1);
-        nodeModel.setExamineLevel(1);
         nodeModel.setDirectorLevel(1);
         nodeModel.setTerm(1);
         nodeModel.setTermMode(1);
