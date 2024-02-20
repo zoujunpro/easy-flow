@@ -67,7 +67,7 @@ public class NodeModel {
     private Integer approvalType;
 
     /**
-     * 设置审批人
+     * 设置审批人{@link com.easyflow.engine.enums.SetApprove}
      * <p>
      * 1发起人自己
      * 2发起热自选
