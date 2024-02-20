@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class TaskServiceImpl implements TaskService {
@@ -56,15 +55,16 @@ public class TaskServiceImpl implements TaskService {
         this.flowHisCommitTbMapper = flowHisCommitTbMapper;
         this.flowInstanceTbMapper = flowInstanceTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
-        this.taskListener=taskListener;
+        this.taskListener = taskListener;
     }
 
     @Override
     public boolean complete(Long taskId, FlowActor flowActor, Map<String, Object> args) {
-        return executeTask(taskId, flowActor, args, TaskState.complete,EventType.complete);
+        return executeTask(taskId, flowActor, args, TaskState.complete, EventType.complete);
     }
+
     @Override
-    public boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState,EventType eventType) {
+    public boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState, EventType eventType) {
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
@@ -73,14 +73,14 @@ public class TaskServiceImpl implements TaskService {
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
 
-        taskNotify(eventType,()->flowTaskTb);
+        taskNotify(eventType, () -> flowTaskTb);
 
         return true;
     }
 
     @Override
     public boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args) {
-        return executeTask(taskId, flowActor, args, TaskState.reject,EventType.reject);
+        return executeTask(taskId, flowActor, args, TaskState.reject, EventType.reject);
     }
 
     private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
@@ -105,7 +105,7 @@ public class TaskServiceImpl implements TaskService {
     public List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution) {
         List<FlowTaskTb> list = new ArrayList<>();
         FlowTaskTb flowTaskTb = createTaskBase(nodeModel, execution);
-        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel,execution.getFlowInstanceTb().getCreateId());
+        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel, execution.getFlowInstanceTb().getCreateId());
         // 处理流程任务
         int nodeType = nodeModel.getNodeType();
 
@@ -219,6 +219,8 @@ public class TaskServiceImpl implements TaskService {
             //记录系统自动提交
             FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(execution.getFlowActor(), flowTaskTb, null, taskState);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
+
+            taskNotify(EventType.complete,()->flowHisTaskTb);
         }
         return flowTaskTbs;
     }
@@ -228,10 +230,11 @@ public class TaskServiceImpl implements TaskService {
         flowTaskTb.setPerformType(performType.getValue());
         Integer taskType = flowTaskTb.getTaskType();
         //如果是审批/处理，且是自动完成，则直接完成节点信息
-        if ((NodeType.approve.getValue().equals(taskType)||NodeType.deal.getValue().equals(taskType) )
-                && ApprovalType.auto.getValue().equals(flowTaskTb.getApprovalType()) ) {
-            flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution));
-            return flowTaskTbs;
+        if (NodeType.approve.getValue().equals(taskType) || NodeType.deal.getValue().equals(taskType)) {
+            if (ApprovalType.auto.getValue().equals(flowTaskTb.getApprovalType())) {
+                flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution));
+                return flowTaskTbs;
+            }
         }
         if (PerformType.start == performType) {
             //发起任务并直接完成

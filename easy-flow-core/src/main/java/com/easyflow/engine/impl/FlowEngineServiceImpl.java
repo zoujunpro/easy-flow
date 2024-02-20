@@ -110,7 +110,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 FlowHisCommitTb commitTb = optionalFlowHisCommitTb.get();
                 nodePreviewDTO.addNodeUser(commitTb.getCreateId(), commitTb.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getCommitDesc(), commitTb.getCommitType());
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel,flowHisInstanceTb.getCreateId());
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId());
                 if (CollectionUtil.isNotEmpty(flowActorList)) {
                     flowActorList.forEach(flowActor -> {
                         FlowHisCommitTb commitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(instanceId, nodeModel.getNodeId(), flowActor.getCreateId());
@@ -123,7 +123,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 }
 
             } else if (NodeType.copy.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel,flowHisInstanceTb.getCreateId());
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId());
                 Optional<FlowHisCommitTb> optionalFlowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId()).stream().findFirst();
                 Integer type = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getCommitType() : null;
                 String desc = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getCommitDesc() : null;
@@ -179,14 +179,11 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             if (CollectionUtil.isNotEmpty(flowTaskTbList)) {
                 return true;
             }
-        }
-        //或签
-        if (performType.equals(PerformType.orSign)) {
+        } else if (performType.equals(PerformType.orSign)) {
             //或签，直接把其他节点完成
             Assert.isTrue(getTaskService().completeActiveTasksByInstanceId(flowTaskTb.getInstanceId(), flowActor), "orSign execute fail");
-        }
-        // 顺序签
-        if (performType.equals(PerformType.sort)) {
+        } else if (performType.equals(PerformType.sort)) {
+            // 顺序签
             List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceIdAndTaskNodeId(flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
             if (CollectionUtil.isNotEmpty(flowTaskTbList)) {
                 return true;
