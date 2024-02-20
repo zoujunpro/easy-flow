@@ -5,6 +5,7 @@ import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowHisCommitTb;
 import com.easyflow.engine.entity.FlowTaskTb;
+import com.easyflow.engine.enums.EventType;
 import com.easyflow.engine.enums.TaskState;
 import com.easyflow.engine.model.NodeModel;
 
@@ -30,7 +31,7 @@ public interface TaskService {
      * @param args
      * @return
      */
-    boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState);
+    boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState, EventType eventType);
 
 
     /**

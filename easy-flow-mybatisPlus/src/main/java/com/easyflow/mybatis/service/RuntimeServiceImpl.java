@@ -122,7 +122,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         List<FlowTaskTb> taskTbList = queryService.getTasksByInstanceId(instanceId);
         if (CollectionUtil.isNotEmpty(taskTbList)) {
             taskTbList.forEach(flowTaskTb -> {
-                taskService.executeTask(flowTaskTb.getId(), flowActor, args, TaskState.of(instanceState));
+                taskService.executeTask(flowTaskTb.getId(), flowActor, args, TaskState.of(instanceState),eventType);
             });
         }
         flowInstanceTbMapper.deleteById(instanceId);

@@ -11,6 +11,7 @@ import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.*;
+import com.easyflow.engine.listener.TaskListener;
 import com.easyflow.engine.model.NodeModel;
 import com.easyflow.mybatis.mapper.*;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -37,11 +39,16 @@ public class TaskServiceImpl implements TaskService {
 
     private final FlowHisInstanceTbMapper flowHisInstanceTbMapper;
 
+    private final TaskListener taskListener;
+
     public TaskServiceImpl(FlowHisTaskTbMapper flowHisTaskTbMapper,
                            FlowTaskTbMapper flowTaskTbMapper,
                            FlowHisTaskActorTbMapper flowHisTaskActorTbMapper,
                            FlowTaskActorTbMapper flowTaskActorTbMapper,
-                           FlowHisCommitTbMapper flowHisCommitTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper) {
+                           FlowHisCommitTbMapper flowHisCommitTbMapper,
+                           FlowInstanceTbMapper flowInstanceTbMapper,
+                           FlowHisInstanceTbMapper flowHisInstanceTbMapper,
+                           TaskListener taskListener) {
         this.flowHisTaskTbMapper = flowHisTaskTbMapper;
         this.flowTaskTbMapper = flowTaskTbMapper;
         this.flowHisTaskActorTbMapper = flowHisTaskActorTbMapper;
@@ -49,15 +56,15 @@ public class TaskServiceImpl implements TaskService {
         this.flowHisCommitTbMapper = flowHisCommitTbMapper;
         this.flowInstanceTbMapper = flowInstanceTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
+        this.taskListener=taskListener;
     }
 
     @Override
     public boolean complete(Long taskId, FlowActor flowActor, Map<String, Object> args) {
-        return executeTask(taskId, flowActor, args, TaskState.complete);
+        return executeTask(taskId, flowActor, args, TaskState.complete,EventType.complete);
     }
-
     @Override
-    public boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState) {
+    public boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState,EventType eventType) {
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
@@ -66,12 +73,14 @@ public class TaskServiceImpl implements TaskService {
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
 
+        taskNotify(eventType,()->flowTaskTb);
+
         return true;
     }
 
     @Override
     public boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args) {
-        return executeTask(taskId, flowActor, args, TaskState.reject);
+        return executeTask(taskId, flowActor, args, TaskState.reject,EventType.reject);
     }
 
     private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
@@ -282,5 +291,11 @@ public class TaskServiceImpl implements TaskService {
         return flowTaskTbs;
     }
 
+
+    protected void taskNotify(EventType eventType, Supplier<FlowTaskTb> supplier) {
+        if (null != taskListener) {
+            taskListener.notify(eventType, supplier);
+        }
+    }
 
 }
