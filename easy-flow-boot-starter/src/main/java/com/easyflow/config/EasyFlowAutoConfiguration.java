@@ -7,6 +7,7 @@ import com.easyflow.engine.handler.FlowNoticeProvider;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.FlowEngineServiceImpl;
 import com.easyflow.engine.impl.SpelExpression;
+import com.easyflow.engine.listener.InstanceListener;
 import com.easyflow.mybatis.mapper.*;
 import com.easyflow.mybatis.service.ProcessServiceImpl;
 import com.easyflow.mybatis.service.QueryServiceImpl;
@@ -40,8 +41,8 @@ public class EasyFlowAutoConfiguration {
                                             FlowHisInstanceTbMapper flowHisInstanceTbMapper,
                                             QueryService queryService,
                                             TaskService taskService,
-                                            FlowHisCommitTbMapper flowHisCommitTbMapper) {
-        return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, queryService, taskService, flowHisCommitTbMapper);
+                                            InstanceListener instanceListener) {
+        return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, queryService, taskService, instanceListener);
     }
 
     @Bean

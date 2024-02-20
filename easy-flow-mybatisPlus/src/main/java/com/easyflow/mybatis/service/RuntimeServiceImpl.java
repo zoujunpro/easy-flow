@@ -2,6 +2,8 @@ package com.easyflow.mybatis.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
+import com.easyflow.engine.enums.EventType;
+import com.easyflow.engine.listener.InstanceListener;
 import com.easyflow.mybatis.mapper.FlowExtInstanceTbMapper;
 import com.easyflow.mybatis.mapper.FlowHisCommitTbMapper;
 import com.easyflow.mybatis.mapper.FlowHisInstanceTbMapper;
@@ -36,15 +38,15 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     private final TaskService taskService;
 
-    private final FlowHisCommitTbMapper flowHisCommitTbMapper;
+    private final InstanceListener instanceListener;
 
-    public RuntimeServiceImpl(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper, QueryService queryService, TaskService taskService, FlowHisCommitTbMapper flowHisCommitTbMapper) {
+    public RuntimeServiceImpl(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper, QueryService queryService, TaskService taskService, InstanceListener instanceListener) {
         this.flowExtInstanceTbMapper = flowExtInstanceTbMapper;
         this.flowInstanceTbMapper = flowInstanceTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
         this.queryService = queryService;
         this.taskService = taskService;
-        this.flowHisCommitTbMapper = flowHisCommitTbMapper;
+        this.instanceListener = instanceListener;
     }
 
 
@@ -66,9 +68,16 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowInstance.setCreateTime(DateUtil.date());
         flowInstance.setVariable(EasyFlowContext.toJson(args));
         saveInstance(flowInstance, flowProcessTb.getModelContent());
+
         return flowInstance;
     }
 
+
+    private void instanceNotify(EventType eventType, Supplier<FlowHisInstanceTb> supplier) {
+        if (null != instanceListener) {
+            instanceListener.notify(eventType, supplier);
+        }
+    }
 
     public void saveInstance(FlowInstanceTb flowInstanceTb, String modelContent) {
         // 保存流程实例
@@ -81,6 +90,9 @@ public class RuntimeServiceImpl implements RuntimeService {
         //保存扩展数据
         FlowExtInstanceTb flowExtInstanceTb = FlowExtInstanceTb.of(flowHisInstanceTb, modelContent);
         flowExtInstanceTbMapper.insert(flowExtInstanceTb);
+
+        // 流程实例监听器通知
+        this.instanceNotify(EventType.create, () -> flowHisInstanceTb);
     }
 
     @Override
@@ -93,15 +105,18 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTb.setInstanceState(instanceState.getValue());
         flowHisInstanceTb.calculateDuration();
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
+
+        // 流程实例监听器通知
+        this.instanceNotify(EventType.create, () -> flowHisInstanceTbMapper.selectById(flowHisInstanceTb.getCreateId()));
         return true;
     }
 
     @Override
     public boolean revoke(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
-        return forceComplete(instanceId, flowActor, args, InstanceState.revoke);
+        return forceComplete(instanceId, flowActor, args, InstanceState.revoke, EventType.revoke);
     }
 
-    public boolean forceComplete(Long instanceId, FlowActor flowActor, Map<String, Object> args, InstanceState instanceState) {
+    public boolean forceComplete(Long instanceId, FlowActor flowActor, Map<String, Object> args, InstanceState instanceState, EventType eventType) {
         FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(instanceId);
         Assert.notNull(flowInstanceTb, "instance is not active");
         List<FlowTaskTb> taskTbList = queryService.getTasksByInstanceId(instanceId);
@@ -117,12 +132,15 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTb.setInstanceState(instanceState.getValue());
         flowHisInstanceTb.calculateDuration();
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
+
+        // 流程实例监听器通知
+        this.instanceNotify(eventType, () -> flowHisInstanceTbMapper.selectById(flowHisInstanceTb.getCreateId()));
         return true;
     }
 
 
     @Override
     public boolean reject(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
-        return forceComplete(instanceId, flowActor, args, InstanceState.reject);
+        return forceComplete(instanceId, flowActor, args, InstanceState.reject, EventType.reject);
     }
 }
