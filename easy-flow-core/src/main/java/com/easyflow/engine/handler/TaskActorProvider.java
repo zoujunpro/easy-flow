@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface TaskActorProvider {
 
-    List<FlowActor> getNodeActorUserList(NodeModel nodeModel);
+    List<FlowActor> getNodeActorUserList(NodeModel nodeModel,String applyUserId);
 
     boolean isAllowed(NodeModel nodeModel, FlowActor flowActor);
 }

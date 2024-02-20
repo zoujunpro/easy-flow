@@ -25,7 +25,7 @@ public class SpringTestMain {
     public TaskActorProvider taskActorProvider() {
         return new TaskActorProvider() {
             @Override
-            public List<FlowActor> getNodeActorUserList(NodeModel nodeModel) {
+            public List<FlowActor> getNodeActorUserList(NodeModel nodeModel,String applyUserId) {
                 List<FlowActor> flowActorList = new ArrayList<>();
                 FlowActor flowActor = new FlowActor();
                 flowActor.setTenantId("1");

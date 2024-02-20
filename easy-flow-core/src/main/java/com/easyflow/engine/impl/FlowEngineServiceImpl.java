@@ -98,6 +98,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     public List<NodePreviewDTO> findPerActorFlowFromProcessModel(Long instanceId, Map<String, Object> args) {
         List<NodePreviewDTO> nodePreviewDTOList = new ArrayList<>();
         FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
+        FlowHisInstanceTb flowHisInstanceTb = getQueryService().getHistInstance(instanceId);
         Assert.notNull(flowExtInstanceTb, "flowExtInstanceTb is null");
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
         List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
@@ -109,7 +110,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 FlowHisCommitTb commitTb = optionalFlowHisCommitTb.get();
                 nodePreviewDTO.addNodeUser(commitTb.getCreateId(), commitTb.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getCommitDesc(), commitTb.getCommitType());
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel);
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel,flowHisInstanceTb.getCreateId());
                 if (CollectionUtil.isNotEmpty(flowActorList)) {
                     flowActorList.forEach(flowActor -> {
                         FlowHisCommitTb commitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(instanceId, nodeModel.getNodeId(), flowActor.getCreateId());
@@ -122,7 +123,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 }
 
             } else if (NodeType.copy.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel);
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel,flowHisInstanceTb.getCreateId());
                 Optional<FlowHisCommitTb> optionalFlowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId()).stream().findFirst();
                 Integer type = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getCommitType() : null;
                 String desc = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getCommitDesc() : null;
