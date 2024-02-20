@@ -107,7 +107,7 @@ public class TaskServiceImpl implements TaskService {
         FlowTaskTb flowTaskTb = createTaskBase(nodeModel, execution);
         List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel,execution.getFlowInstanceTb().getCreateId());
         // 处理流程任务
-        Integer nodeType = nodeModel.getNodeType();
+        int nodeType = nodeModel.getNodeType();
 
         if (NodeType.start.getValue() == nodeType) {
             /**
@@ -229,7 +229,7 @@ public class TaskServiceImpl implements TaskService {
         Integer taskType = flowTaskTb.getTaskType();
         //如果是审批/处理，且是自动完成，则直接完成节点信息
         if ((NodeType.approve.getValue().equals(taskType)||NodeType.deal.getValue().equals(taskType) )
-                && ApprovalType.auto.getValue() == flowTaskTb.getApprovalType()) {
+                && ApprovalType.auto.getValue().equals(flowTaskTb.getApprovalType()) ) {
             flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution));
             return flowTaskTbs;
         }
