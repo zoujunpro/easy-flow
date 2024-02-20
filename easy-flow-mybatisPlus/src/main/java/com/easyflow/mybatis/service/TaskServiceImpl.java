@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class TaskServiceImpl implements TaskService {
@@ -98,16 +99,18 @@ public class TaskServiceImpl implements TaskService {
         List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel,execution.getFlowInstanceTb().getCreateId());
         // 处理流程任务
         Integer nodeType = nodeModel.getNodeType();
-        //启动节点
+
         if (NodeType.start.getValue() == nodeType) {
-            //直接完成当前节点，并执行下一节点节点
+            /**
+             * 启动节点，直接执行，进入下一节点
+             */
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution));
             execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType
                 || NodeType.deal.getValue() == nodeType) {
             /*
-             * 审批人
+             * 审批和处理节点，自动拒绝，自动执行直接进行处理，
              */
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             Integer approveType = nodeModel.getApprovalType();
@@ -123,8 +126,6 @@ public class TaskServiceImpl implements TaskService {
             }
         } else if (NodeType.copy.getValue() == nodeType) {
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
-             //执行通知
-
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.condition.getValue() == nodeType) {
@@ -217,8 +218,9 @@ public class TaskServiceImpl implements TaskService {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
         Integer taskType = flowTaskTb.getTaskType();
-        //如果是审批且是自动完成，则直接完成节点信息
-        if (NodeType.approve.getValue().equals(taskType) && ApprovalType.auto.getValue() == flowTaskTb.getApprovalType()) {
+        //如果是审批/处理，且是自动完成，则直接完成节点信息
+        if ((NodeType.approve.getValue().equals(taskType)||NodeType.deal.getValue().equals(taskType) )
+                && ApprovalType.auto.getValue() == flowTaskTb.getApprovalType()) {
             flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution));
             return flowTaskTbs;
         }
