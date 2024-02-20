@@ -3,6 +3,7 @@ package com.easyflow.engine.core;
 import cn.hutool.core.util.ObjectUtil;
 import com.easyflow.engine.*;
 import com.easyflow.engine.handler.FlowJsonHandler;
+import com.easyflow.engine.handler.FlowNoticeProvider;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.DefaultFlowJsonHandler;
 import com.easyflow.engine.model.NodeModel;
@@ -40,6 +41,8 @@ public class EasyFlowContext {
     private QueryService queryService;
 
     private Expression expression;
+
+    private FlowNoticeProvider flowNoticeProvider;
 
     public EasyFlowContext(ProcessModelParser processModelParser) {
         Assert.notNull(processModelParser, "Please implement the ProcessModelParser interface class");
@@ -111,6 +114,27 @@ public class EasyFlowContext {
         flowEngineService.configure(this);
         return this;
     }
+
+    /**
+     * 默认初始化流程引擎上下文
+     *
+     * @return { flowEngineService}
+     */
+    public EasyFlowContext build(FlowNoticeProvider flowNoticeProvider) {
+        if (log.isInfoEnabled()) {
+            log.info("EasyFlowContext start......");
+        }
+        /*
+         * 由服务上下文返回流程引擎
+         */
+        Assert.notNull(flowNoticeProvider, "Unable to discover implementation class for flowNoticeProvider");
+        if (log.isInfoEnabled()) {
+            log.info("EasyFlowContext be found:" + flowNoticeProvider.getClass());
+        }
+        this.flowNoticeProvider=flowNoticeProvider;
+        return this;
+    }
+
 
     /**
      * 默认初始化流程引擎上下文
