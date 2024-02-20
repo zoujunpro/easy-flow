@@ -249,6 +249,10 @@ public class TaskServiceImpl implements TaskService {
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
                 flowTaskTbs.add(cloneTask);
             });
+            /**
+             * 任务事件通知
+             */
+            taskNotify(EventType.create,()->flowTaskTb);
         } else if (PerformType.countersign == performType) {
             //每个参与者生成一条任务 ,无顺序要有
             flowActorList.forEach(flowActor -> {
@@ -258,6 +262,11 @@ public class TaskServiceImpl implements TaskService {
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
                 flowTaskTbs.add(cloneTask);
             });
+            /**
+             * 任务事件通知
+             */
+            taskNotify(EventType.create,()->flowTaskTb);
+
         } else if (PerformType.orSign == performType) {
             //生成一个任务，多个参与者
             flowTaskTbMapper.insert(flowTaskTb);
@@ -266,6 +275,10 @@ public class TaskServiceImpl implements TaskService {
                 flowTaskActorTbMapper.insert(flowTaskActorTb);
             });
             flowTaskTbs.add(flowTaskTb);
+            /**
+             * 任务事件通知
+             */
+            taskNotify(EventType.create,()->flowTaskTb);
         } else if (PerformType.copy == performType) {
             FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, TaskState.complete);
             flowHisTaskTbMapper.insert(flowHisTaskTb);
@@ -278,6 +291,10 @@ public class TaskServiceImpl implements TaskService {
             FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(null, flowTaskTb, MapUtil.of("copyUser", flowActorList), TaskState.complete);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
             flowTaskTbs.add(flowHisTaskTb);
+            /**
+             * 任务事件通知
+             */
+            taskNotify(EventType.complete,()->flowTaskTb);
         } else if (PerformType.unknown == performType) {
             // 未知参与类型
             flowTaskTb.setVariable(EasyFlowContext.toJson(execution.getArgs()));
@@ -290,6 +307,10 @@ public class TaskServiceImpl implements TaskService {
                 });
             }
             flowTaskTbs.add(flowTaskTb);
+            /**
+             * 创建任务事件通知
+             */
+            taskNotify(EventType.create,()->flowTaskTb);
         }
         return flowTaskTbs;
     }
