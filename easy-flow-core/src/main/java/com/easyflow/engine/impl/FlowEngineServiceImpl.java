@@ -172,18 +172,10 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         }
         getTaskService().complete(flowTaskTb.getId(), flowActor, args);
         PerformType performType = PerformType.get(flowTaskTb.getPerformType());
-        //会签
-        if (performType.equals(PerformType.countersign)) {
-            //会签未完成，直接返回
-            List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceIdAndTaskNodeId(flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
-            if (CollectionUtil.isNotEmpty(flowTaskTbList)) {
-                return true;
-            }
-        } else if (performType.equals(PerformType.orSign)) {
-            //或签，直接把其他节点完成
-            Assert.isTrue(getTaskService().completeActiveTasksByInstanceId(flowTaskTb.getInstanceId(), flowActor), "orSign execute fail");
-        } else if (performType.equals(PerformType.sort)) {
-            // 顺序签
+        if (performType.equals(PerformType.countersign) || performType.equals(PerformType.sort)) {
+            /**
+             * 判断会签或者顺序签是否完成，如果未完成，则不进行下一步任务创建
+             */
             List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceIdAndTaskNodeId(flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
             if (CollectionUtil.isNotEmpty(flowTaskTbList)) {
                 return true;

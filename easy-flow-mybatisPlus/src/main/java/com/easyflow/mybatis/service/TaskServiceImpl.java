@@ -199,11 +199,7 @@ public class TaskServiceImpl implements TaskService {
         return flowTaskTb;
     }
 
-    @Override
-    public boolean completeActiveTasksByInstanceId(Long instanceId, FlowActor flowActor) {
 
-        return false;
-    }
 
 
     private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, FlowActor flowActor, Execution execution) {

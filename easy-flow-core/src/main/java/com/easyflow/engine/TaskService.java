@@ -47,6 +47,4 @@ public interface TaskService {
 
     List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution);
 
-    boolean completeActiveTasksByInstanceId(Long instanceId, FlowActor flowActor);
-
 }
