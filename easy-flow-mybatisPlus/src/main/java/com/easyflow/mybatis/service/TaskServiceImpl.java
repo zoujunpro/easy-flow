@@ -134,12 +134,15 @@ public class TaskServiceImpl implements TaskService {
                 }
             }
         } else if (NodeType.copy.getValue() == nodeType) {
+            /**
+             * 抄送节点
+             */
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.condition.getValue() == nodeType) {
             /*
-             * 3，条件审批
+             * 条件审批
              */
             FlowTaskTb cloneTask = flowTaskTb.cloneTask();
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
@@ -225,18 +228,28 @@ public class TaskServiceImpl implements TaskService {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
         Integer taskType = flowTaskTb.getTaskType();
-        //如果是审批/处理，且是自动完成，则直接完成节点信息
+        /**
+         * 如果是审批/处理，且是自动完成，则直接完成节点信息
+         */
         if (NodeType.approve.getValue().equals(taskType) || NodeType.deal.getValue().equals(taskType)) {
             if (ApprovalType.auto.getValue().equals(flowTaskTb.getApprovalType())) {
                 flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution));
                 return flowTaskTbs;
             }
         }
+
+
         if (PerformType.start == performType) {
-            //发起任务并直接完成
+            /**
+             * 发起任务并直接完成
+             */
             flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, execution.getFlowActor(), execution));
+
+
         } else if (PerformType.sort == performType) {
-            //按顺序依次审批，一个任务按顺序多个参与者依次添加
+            /**
+             * 按顺序依次审批，一个任务按顺序多个参与者依次添加
+             */
             flowActorList.forEach(flowActor -> {
                 FlowTaskTb cloneTask = flowTaskTb.cloneTask();
                 cloneTask.setSort(cloneTask.getSort() + 1);
@@ -249,8 +262,12 @@ public class TaskServiceImpl implements TaskService {
              * 任务事件通知
              */
             taskNotify(EventType.create,()->flowTaskTb);
+
+
         } else if (PerformType.countersign == performType) {
-            //每个参与者生成一条任务 ,无顺序要有
+            /**
+             * 每个参与者生成一条任务 ,无顺序要有
+             */
             flowActorList.forEach(flowActor -> {
                 FlowTaskTb cloneTask = flowTaskTb.cloneTask();
                 flowTaskTbMapper.insert(cloneTask);
@@ -263,8 +280,12 @@ public class TaskServiceImpl implements TaskService {
              */
             taskNotify(EventType.create,()->flowTaskTb);
 
+
+
         } else if (PerformType.orSign == performType) {
-            //生成一个任务，多个参与者
+            /**
+             * 生成一个任务，多个参与者
+             */
             flowTaskTbMapper.insert(flowTaskTb);
             flowActorList.forEach(flowActor -> {
                 FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(flowActor, flowTaskTb.getId(), flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
@@ -275,6 +296,8 @@ public class TaskServiceImpl implements TaskService {
              * 任务事件通知
              */
             taskNotify(EventType.create,()->flowTaskTb);
+
+
         } else if (PerformType.copy == performType) {
             FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, TaskState.complete);
             flowHisTaskTbMapper.insert(flowHisTaskTb);
