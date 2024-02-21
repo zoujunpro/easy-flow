@@ -4,6 +4,8 @@ package com.easyflow.config;
 import com.easyflow.engine.*;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.handler.TaskActorProvider;
+import com.easyflow.engine.impl.DefaultInstanceListener;
+import com.easyflow.engine.impl.DefaultTaskListener;
 import com.easyflow.engine.impl.FlowEngineServiceImpl;
 import com.easyflow.engine.impl.SpelExpression;
 import com.easyflow.engine.listener.InstanceListener;
@@ -78,6 +80,18 @@ public class EasyFlowAutoConfiguration {
     public Expression getExpression() {
         return new SpelExpression();
     }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public DefaultInstanceListener getDefaultInstanceListener(){
+        return new DefaultInstanceListener();
+    }
+    @Bean
+    @ConditionalOnMissingBean
+    public DefaultTaskListener getDefaultTaskListener(){
+        return new DefaultTaskListener();
+    }
+
 
     @Bean
     @ConditionalOnMissingBean

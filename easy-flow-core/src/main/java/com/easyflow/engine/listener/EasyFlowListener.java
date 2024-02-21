@@ -5,5 +5,5 @@ import com.easyflow.engine.enums.EventType;
 import java.util.function.Supplier;
 
 public interface EasyFlowListener<T> {
-    void notify(EventType eventType, Supplier<T> supplier);
+    boolean notify(EventType eventType, Supplier<T> supplier);
 }
