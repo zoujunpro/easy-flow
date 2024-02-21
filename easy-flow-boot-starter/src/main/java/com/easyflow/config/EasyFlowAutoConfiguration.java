@@ -3,7 +3,6 @@ package com.easyflow.config;
 
 import com.easyflow.engine.*;
 import com.easyflow.engine.core.EasyFlowContext;
-import com.easyflow.engine.handler.FlowNoticeProvider;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.FlowEngineServiceImpl;
 import com.easyflow.engine.impl.SpelExpression;
@@ -88,15 +87,14 @@ public class EasyFlowAutoConfiguration {
                                               TaskActorProvider taskActorProvider,
                                               QueryService queryService,
                                               Expression expression,
-                                              FlowEngineService flowEngineService,
-                                              FlowNoticeProvider flowNoticeProvider) {
+                                              FlowEngineService flowEngineService) {
         EasyFlowContext easyFlowContext = new EasyFlowContext();
         easyFlowContext.setProcessService(processService);
         easyFlowContext.setRuntimeService(runtimeService);
         easyFlowContext.setTaskService(taskService);
         easyFlowContext.setQueryService(queryService);
         easyFlowContext.setExpression(expression);
-        return easyFlowContext.build(flowEngineService).build(taskActorProvider).build(flowNoticeProvider);
+        return easyFlowContext.build(flowEngineService).build(taskActorProvider);
     }
 
     @Bean
