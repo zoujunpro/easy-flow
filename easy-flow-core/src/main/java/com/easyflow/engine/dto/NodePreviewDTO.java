@@ -21,7 +21,6 @@ public class NodePreviewDTO {
 
     private List<NodeUser> nodeUserList = new ArrayList<>();
 
-    private List<NoticeUser> noticeUserList=new ArrayList<>();
 
     @Data
     private class NodeUser {
@@ -38,24 +37,6 @@ public class NodePreviewDTO {
 
         private String remarks;
 
-    }
-
-    @Data
-    public class NoticeUser{
-        private String username;
-        private String desc;
-        private Integer type;
-        private String userId;
-    }
-
-    public NodePreviewDTO addNoticeUser(String userId, String username, String desc, Integer type){
-        NoticeUser noticeUser=new NoticeUser();
-        noticeUser.setUsername(userId);
-        noticeUser.setUserId(username);
-        noticeUser.setDesc(desc);
-        noticeUser.setType(type);
-        this.noticeUserList.add(noticeUser);
-        return this;
     }
 
 

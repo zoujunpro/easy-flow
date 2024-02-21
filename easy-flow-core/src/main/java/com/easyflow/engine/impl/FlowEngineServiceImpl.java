@@ -97,40 +97,68 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
     @Override
     public List<NodePreviewDTO> findPerActorFlowFromProcessModel(Long instanceId, Map<String, Object> args) {
+
         List<NodePreviewDTO> nodePreviewDTOList = new ArrayList<>();
+
         FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
+
         FlowHisInstanceTb flowHisInstanceTb = getQueryService().getHistInstance(instanceId);
+
         Assert.notNull(flowExtInstanceTb, "flowExtInstanceTb is null");
+
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
+
         List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
+
         for (NodeModel nodeModel : nodeModelList) {
+
             NodePreviewDTO nodePreviewDTO = NodePreviewDTO.of(nodeModel);
+
             if (NodeType.start.getValue() == nodeModel.getNodeType()) {
+
                 Optional<FlowHisCommitTb> optionalFlowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId()).stream().findFirst();
+
                 Assert.isTrue(optionalFlowHisCommitTb.isPresent(), "start node not commit user");
+
                 FlowHisCommitTb commitTb = optionalFlowHisCommitTb.get();
+
                 nodePreviewDTO.addNodeUser(commitTb.getCreateId(), commitTb.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getCommitDesc(), commitTb.getCommitType());
+
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType()) {
+
                 List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId());
+
                 if (CollectionUtil.isNotEmpty(flowActorList)) {
+
                     flowActorList.forEach(flowActor -> {
+
                         FlowHisCommitTb commitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(instanceId, nodeModel.getNodeId(), flowActor.getCreateId());
+
                         if (commitTb != null) {
+
                             nodePreviewDTO.addNodeUser(commitTb.getCreateId(), commitTb.getCreateName(), commitTb.getCreateTime(), commitTb.getMessage(), commitTb.getCommitDesc(), commitTb.getCommitType());
+
                         } else {
+
                             nodePreviewDTO.addNodeUser(flowActor.getCreateId(), flowActor.getCreateName(), null, null, null, null);
                         }
                     });
                 }
 
             } else if (NodeType.copy.getValue() == nodeModel.getNodeType()) {
+
                 List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId());
+
                 Optional<FlowHisCommitTb> optionalFlowHisCommitTb = getQueryService().getFlowCommitTbByInstanceIdAndTaskNodeId(instanceId, nodeModel.getNodeId()).stream().findFirst();
+
                 Integer type = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getCommitType() : null;
+
                 String desc = optionalFlowHisCommitTb.isPresent() ? optionalFlowHisCommitTb.get().getCommitDesc() : null;
+
                 if (CollectionUtil.isNotEmpty(flowActorList)) {
+
                     flowActorList.forEach(flowActor -> {
-                        nodePreviewDTO.addNoticeUser(flowActor.getCreateId(), flowActor.getCreateName(), desc, type);
+                        nodePreviewDTO.addNodeUser(flowActor.getCreateId(), flowActor.getCreateName(), null, null, desc, type);
                     });
                 }
 
