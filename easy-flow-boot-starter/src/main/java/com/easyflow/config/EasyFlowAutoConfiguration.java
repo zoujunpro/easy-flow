@@ -15,6 +15,7 @@ import com.easyflow.mybatis.service.QueryServiceImpl;
 import com.easyflow.mybatis.service.RuntimeServiceImpl;
 import com.easyflow.mybatis.service.TaskServiceImpl;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,7 +33,7 @@ public class EasyFlowAutoConfiguration {
                                       FlowHisCommitTbMapper flowHisCommitTbMapper,
                                       FlowInstanceTbMapper flowInstanceTbMapper,
                                       FlowHisInstanceTbMapper flowHisInstanceTbMapper,
-                                      TaskListener taskListener) {
+                                      @Autowired(required = false)  TaskListener taskListener) {
         return new TaskServiceImpl(flowHisTaskTbMapper, flowTaskTbMapper, flowHisTaskActorTbMapper, flowTaskActorTbMapper, flowHisCommitTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper,taskListener);
     }
 
@@ -43,7 +44,7 @@ public class EasyFlowAutoConfiguration {
                                             FlowHisInstanceTbMapper flowHisInstanceTbMapper,
                                             QueryService queryService,
                                             TaskService taskService,
-                                            InstanceListener instanceListener) {
+                                            @Autowired(required = false)  InstanceListener instanceListener) {
         return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, queryService, taskService, instanceListener);
     }
 
