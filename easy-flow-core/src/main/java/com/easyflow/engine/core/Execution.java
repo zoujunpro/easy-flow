@@ -28,6 +28,18 @@ public class Execution {
 
     private ProcessModel processModel;
 
+    private FlowActor nextFlowActor;
+
+
+    public Execution(EasyFlowContext easyFlowContext, FlowTaskTb flowTaskTb, Map<String, Object> args,  FlowInstanceTb flowInstanceTb, ProcessModel processModel, FlowActor nextFlowActor) {
+        this.easyFlowContext = easyFlowContext;
+        this.flowTaskTb = flowTaskTb;
+        this.args = args;
+        this.flowInstanceTb = flowInstanceTb;
+        this.processModel = processModel;
+        this.nextFlowActor = nextFlowActor;
+    }
+
     public Execution(FlowTaskTb flowTaskTb, Map<String, Object> args, FlowActor flowActor, FlowInstanceTb flowInstanceTb, EasyFlowContext easyFlowContext) {
         this.args = args;
         this.flowTaskTb = flowTaskTb;

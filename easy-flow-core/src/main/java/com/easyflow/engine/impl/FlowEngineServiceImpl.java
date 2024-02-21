@@ -9,10 +9,12 @@ import com.easyflow.engine.dto.NodePreviewDTO;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
+import com.easyflow.engine.exception.EasyFlowException;
 import com.easyflow.engine.model.NodeModel;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.function.Function;
@@ -159,29 +161,63 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
 
     private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args) {
-        return execute(flowTaskTb, flowActor, args, execution -> {
+        return execute(flowTaskTb, processModel, nodeId, flowActor, args, execution -> {
             return processModel.executeModel(nodeId, execution);
         });
     }
 
 
-    private boolean execute(FlowTaskTb flowTaskTb, FlowActor flowActor, Map<String, Object> args, Function<Execution, Boolean> executeNextStep) {
+    private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args, Function<Execution, Boolean> executeNextStep) {
         if (args == null) {
             args = new HashMap<>();
         }
         getTaskService().complete(flowTaskTb.getId(), flowActor, args);
+
         PerformType performType = PerformType.get(flowTaskTb.getPerformType());
-        if (performType.equals(PerformType.countersign) || performType.equals(PerformType.sort)) {
+
+        NodeModel currentNode = processModel.getNode(nodeId);
+
+        FlowInstanceTb flowInstanceTb = getQueryService().getInstance(flowTaskTb.getInstanceId());
+
+        if (performType.equals(PerformType.countersign)) {
             /**
-             * 判断会签或者顺序签是否完成，如果未完成，则不进行下一步任务创建
+             * 会签是否完成，如果未完成，则不进行下一步任务创建
              */
             List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceIdAndTaskNodeId(flowTaskTb.getInstanceId(), flowTaskTb.getTaskNodeId());
             if (CollectionUtil.isNotEmpty(flowTaskTbList)) {
                 return true;
             }
+        } else if (performType.equals(PerformType.sort)) {
+            /**
+             *  顺签，如果还有下一位审批人，则进行任务创建
+             */
+            List<FlowActor> flowActorList = getContext().getTaskActorProvider().getNodeActorUserList(currentNode, flowActor.getCreateId());
+
+            if (CollectionUtil.isEmpty(flowActorList)) {
+                throw new EasyFlowException("node user to execute");
+            }
+
+            boolean nextActorFlag = false;
+
+            FlowActor nextFlowActor = null;
+
+            for (FlowActor actor : flowActorList) {
+                if (nextActorFlag) {
+                    nextFlowActor = actor;
+                }
+                if (actor.getCreateId().equals(flowActor.getCreateId())) {
+                    nextActorFlag = true;
+                }
+            }
+
+            if (Objects.nonNull(nextFlowActor)) {
+                Execution execution = new Execution(getContext(), flowTaskTb, args, flowInstanceTb, processModel, nextFlowActor);
+                getContext().createTask(currentNode, execution);
+            }
+
         }
         //执行下一步
-        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor, getQueryService().getInstance(flowTaskTb.getInstanceId()), this.flowContext));
+        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor, flowInstanceTb, this.flowContext));
     }
 
 

@@ -250,14 +250,12 @@ public class TaskServiceImpl implements TaskService {
             /**
              * 按顺序依次审批，一个任务按顺序多个参与者依次添加
              */
-            flowActorList.forEach(flowActor -> {
-                FlowTaskTb cloneTask = flowTaskTb.cloneTask();
-                cloneTask.setSort(cloneTask.getSort() + 1);
-                flowTaskTbMapper.insert(cloneTask);
-                FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(cloneTask, flowActor);
-                flowTaskActorTbMapper.insert(flowTaskActorTb);
-                flowTaskTbs.add(cloneTask);
-            });
+            FlowTaskTb cloneTask = flowTaskTb.cloneTask();
+            cloneTask.setSort(cloneTask.getSort() + 1);
+            flowTaskTbMapper.insert(cloneTask);
+            
+            FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(execution.getNextFlowActor(),cloneTask.getId(),cloneTask.getInstanceId(),cloneTask.getTaskNodeId());
+            flowTaskActorTbMapper.insert(flowTaskActorTb);
             /**
              * 任务事件通知
              */
@@ -279,8 +277,6 @@ public class TaskServiceImpl implements TaskService {
              * 任务事件通知
              */
             taskNotify(EventType.create,()->flowTaskTb);
-
-
 
         } else if (PerformType.orSign == performType) {
             /**
