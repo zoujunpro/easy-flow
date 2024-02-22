@@ -98,7 +98,7 @@ public class EasyFlowAutoConfiguration {
     public EasyFlowContext getEasyFlowContext(ProcessService processService,
                                               RuntimeService runtimeService,
                                               TaskService taskService,
-                                              TaskActorProvider taskActorProvider,
+                                              @Autowired(required = false)  TaskActorProvider taskActorProvider,
                                               QueryService queryService,
                                               Expression expression,
                                               FlowEngineService flowEngineService) {

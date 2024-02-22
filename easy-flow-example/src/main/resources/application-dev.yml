@@ -5,7 +5,7 @@ base:
       port: 23306
       username: root
       password: qibio2022*
-      database: easy_flow
+      database: bio_cer_dev
 spring:
   datasource:
     url: jdbc:mysql://${base.config.mysql.hostname}:${base.config.mysql.port}/${base.config.mysql.database}?allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf-8&allowMultiQueries=true&useSSL=false
