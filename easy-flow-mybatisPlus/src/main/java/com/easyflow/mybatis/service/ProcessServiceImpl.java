@@ -90,6 +90,7 @@ public class ProcessServiceImpl implements ProcessService {
         ProcessModel processModel = EasyFlowContext.parseProcessModel(jsonString);
         process.setProcessKey(processModel.getProcessKey());
         process.setProcessName(processModel.getProcessName());
+        process.setRemark(processModel.getRemark());
         process.setInstanceUrl(processModel.getInstanceUrl());
         if (!repeat) {
             process.setProcessVersion(processVersion);

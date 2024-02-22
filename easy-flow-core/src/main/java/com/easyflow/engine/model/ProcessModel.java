@@ -31,6 +31,8 @@ public class ProcessModel {
      */
     private String instanceUrl;
 
+    private String remark;
+
     /**
      * 节点信息
      */
