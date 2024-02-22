@@ -65,10 +65,13 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState, EventType eventType) {
+
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
+
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
         moveTaskToHis(flowTaskTb, taskState);
+
         FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, args, taskState);
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
@@ -84,19 +87,32 @@ public class TaskServiceImpl implements TaskService {
     }
 
     private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
+
         FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
+
         Assert.isTrue(flowHisTaskTbMapper.insert(flowHisTaskTb) == 1, "copy task（taskName=" + flowTaskTb.getTaskName() + "） to history task fail");
+
         List<FlowTaskActorTb> flowTaskActorTbList = flowTaskActorTbMapper.selectAllByTaskId(flowTaskTb.getId());
+
         if (CollectionUtil.isNotEmpty(flowTaskActorTbList)) {
+
             flowTaskActorTbList.forEach(flowTaskActorTb -> {
+
                 FlowHisTaskActorTb flowHisTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowTaskActorTb);
+
                 flowHisTaskActorTb.setTaskId(flowHisTaskTb.getId());
+
                 Assert.isTrue(flowHisTaskActorTbMapper.insert(flowHisTaskActorTb) == 1, "copy taskActor to history taskActor fail");
+
                 Assert.isTrue(flowTaskActorTbMapper.deleteById(flowTaskActorTb.getId()) == 1, "delete taskActor fail");
+
             });
+
             flowTaskActorTbMapper.deleteById(flowTaskTb.getId());
+
         }
         flowTaskTbMapper.deleteById(flowTaskTb.getId());
+
         return true;
     }
 
@@ -203,8 +219,6 @@ public class TaskServiceImpl implements TaskService {
     }
 
 
-
-
     private List<FlowTaskTb> saveHisTask(FlowTaskTb flowTaskTb, TaskState taskState, FlowActor flowActor, Execution execution) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
@@ -219,7 +233,7 @@ public class TaskServiceImpl implements TaskService {
             FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(execution.getFlowActor(), flowTaskTb, null, taskState);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
 
-            taskNotify(EventType.complete,()->flowHisTaskTb);
+            taskNotify(EventType.complete, () -> flowHisTaskTb);
         }
         return flowTaskTbs;
     }
@@ -253,13 +267,13 @@ public class TaskServiceImpl implements TaskService {
             FlowTaskTb cloneTask = flowTaskTb.cloneTask();
             cloneTask.setSort(cloneTask.getSort() + 1);
             flowTaskTbMapper.insert(cloneTask);
-            
-            FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(execution.getNextFlowActor(),cloneTask.getId(),cloneTask.getInstanceId(),cloneTask.getTaskNodeId());
+
+            FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(execution.getNextFlowActor(), cloneTask.getId(), cloneTask.getInstanceId(), cloneTask.getTaskNodeId());
             flowTaskActorTbMapper.insert(flowTaskActorTb);
             /**
              * 任务事件通知
              */
-            taskNotify(EventType.create,()->flowTaskTb);
+            taskNotify(EventType.create, () -> flowTaskTb);
 
 
         } else if (PerformType.countersign == performType) {
@@ -276,7 +290,7 @@ public class TaskServiceImpl implements TaskService {
             /**
              * 任务事件通知
              */
-            taskNotify(EventType.create,()->flowTaskTb);
+            taskNotify(EventType.create, () -> flowTaskTb);
 
         } else if (PerformType.orSign == performType) {
             /**
@@ -291,7 +305,7 @@ public class TaskServiceImpl implements TaskService {
             /**
              * 任务事件通知
              */
-            taskNotify(EventType.create,()->flowTaskTb);
+            taskNotify(EventType.create, () -> flowTaskTb);
 
 
         } else if (PerformType.copy == performType) {
@@ -309,7 +323,7 @@ public class TaskServiceImpl implements TaskService {
             /**
              * 任务事件通知
              */
-            taskNotify(EventType.complete,()->flowTaskTb);
+            taskNotify(EventType.complete, () -> flowTaskTb);
         } else if (PerformType.unknown == performType) {
             // 未知参与类型
             flowTaskTb.setVariable(EasyFlowContext.toJson(execution.getArgs()));
@@ -325,7 +339,7 @@ public class TaskServiceImpl implements TaskService {
             /**
              * 创建任务事件通知
              */
-            taskNotify(EventType.create,()->flowTaskTb);
+            taskNotify(EventType.create, () -> flowTaskTb);
         }
         return flowTaskTbs;
     }
