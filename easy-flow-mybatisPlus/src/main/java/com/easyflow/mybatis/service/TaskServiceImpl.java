@@ -230,7 +230,7 @@ public class TaskServiceImpl implements TaskService {
 
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录系统自动提交
-            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(execution.getFlowActor(), flowTaskTb, null, taskState);
+            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, null, taskState);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
 
             taskNotify(EventType.complete, () -> flowHisTaskTb);
