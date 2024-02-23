@@ -66,7 +66,6 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
     private FlowTaskTb findTask(FlowActor flowActor, List<FlowTaskTb> flowTaskTbList, PerformType performType) {
         flowTaskTbList = flowTaskTbList.stream().sorted(Comparator.comparing(FlowTaskTb::getSort)).collect(Collectors.toList());
-
         if (performType == PerformType.sort) {
             FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByTaskId(flowTaskTbList.get(0).getId(), flowActor.getCreateId());
             if (flowTaskActorTb != null) {
@@ -220,7 +219,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             /**
              *  顺签，如果还有下一位审批人，则进行任务创建
              */
-            List<FlowActor> flowActorList = getContext().getTaskActorProvider().getNodeActorUserList(currentNode, flowActor.getCreateId());
+            List<FlowActor> flowActorList = getContext().getTaskActorProvider().getNodeActorUserList(currentNode, flowInstanceTb.getCreateId());
 
             if (CollectionUtil.isEmpty(flowActorList)) {
                 throw new EasyFlowException("node user to execute");
