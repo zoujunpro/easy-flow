@@ -107,7 +107,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
 
         // 流程实例监听器通知
-        this.instanceNotify(EventType.create, () -> flowHisInstanceTbMapper.selectById(flowHisInstanceTb.getCreateId()));
+        this.instanceNotify(EventType.create, () -> flowHisInstanceTbMapper.selectById(flowHisInstanceTb.getId()));
         return true;
     }
 
@@ -134,7 +134,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowHisInstanceTbMapper.updateById(flowHisInstanceTb);
 
         // 流程实例监听器通知
-        this.instanceNotify(eventType, () -> flowHisInstanceTbMapper.selectById(flowHisInstanceTb.getCreateId()));
+        this.instanceNotify(eventType, () -> flowHisInstanceTbMapper.selectById(flowHisInstanceTb.getId()));
         return true;
     }
 
