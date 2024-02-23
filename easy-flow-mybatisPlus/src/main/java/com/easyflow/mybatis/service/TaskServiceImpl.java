@@ -267,7 +267,7 @@ public class TaskServiceImpl implements TaskService {
             FlowTaskTb cloneTask = flowTaskTb.cloneTask();
             cloneTask.setSort(cloneTask.getSort() + 1);
             flowTaskTbMapper.insert(cloneTask);
-            FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(execution.getNextFlowActor()==null?execution.getFlowActor():execution.getNextFlowActor(), cloneTask.getId(), cloneTask.getInstanceId(), cloneTask.getTaskNodeId());
+            FlowTaskActorTb flowTaskActorTb = FlowTaskActorTb.ofFlowTask(execution.getNextFlowActor()==null?flowActorList.get(0):execution.getNextFlowActor(), cloneTask.getId(), cloneTask.getInstanceId(), cloneTask.getTaskNodeId());
             flowTaskActorTbMapper.insert(flowTaskActorTb);
             /**
              * 任务事件通知
