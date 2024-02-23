@@ -66,6 +66,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
     private FlowTaskTb findTask(FlowActor flowActor, List<FlowTaskTb> flowTaskTbList, PerformType performType) {
         flowTaskTbList = flowTaskTbList.stream().sorted(Comparator.comparing(FlowTaskTb::getSort)).collect(Collectors.toList());
+
         if (performType == PerformType.sort) {
             FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByTaskId(flowTaskTbList.get(0).getId(), flowActor.getCreateId());
             if (flowTaskActorTb != null) {
@@ -183,7 +184,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
-        Assert.notNull(flowTaskTb, "no node of the instance to execute");
+        Assert.notNull(flowTaskTb, "no permission to execute node ");
         return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args);
     }
 
