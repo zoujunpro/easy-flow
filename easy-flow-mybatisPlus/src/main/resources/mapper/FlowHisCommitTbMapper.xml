@@ -42,4 +42,11 @@
         AND task_node_id = #{taskNodeId,jdbcType=VARCHAR}
         AND create_id = #{createId,jdbcType=VARCHAR}
     </select>
+    <select id="selectAllByInstanceId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_his_commit_tb
+        where
+        instance_id = #{instanceId,jdbcType=NUMERIC}
+    </select>
 </mapper>

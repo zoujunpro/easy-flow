@@ -108,6 +108,11 @@ public class QueryServiceImpl implements QueryService {
     }
 
     @Override
+    public List<FlowHisCommitTb> getFlowCommitTbByInstanceId(Long instanceId) {
+        return flowHisCommitTbMapper.selectAllByInstanceId(instanceId);
+    }
+
+    @Override
     public FlowHisCommitTb getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(Long instanceId, String taskNodeId, String createId) {
 
         return flowHisCommitTbMapper.selectOneByInstanceIdAndTaskNodeIdAndCreateId(instanceId, taskNodeId, createId);

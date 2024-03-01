@@ -15,6 +15,8 @@ public interface FlowHisCommitTbMapper extends BaseMapper<FlowHisCommitTb> {
 
     List<FlowHisCommitTb> selectAllByInstanceIdAndTaskNodeId(@Param("instanceId") Long instanceId, @Param("taskNodeId") String taskNodeId);
 
+    List<FlowHisCommitTb> selectAllByInstanceId(@Param("instanceId") Long instanceId);
+
     FlowHisCommitTb selectOneByInstanceIdAndTaskNodeIdAndCreateId(@Param("instanceId") Long instanceId, @Param("taskNodeId") String taskNodeId, @Param("createId") String createId);
 
 }
