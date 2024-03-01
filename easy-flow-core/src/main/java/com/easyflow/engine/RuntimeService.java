@@ -5,7 +5,9 @@ import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowProcessTb;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.model.NodeModel;
+import com.easyflow.engine.model.SelfFlowActor;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -21,7 +23,7 @@ public interface RuntimeService {
      * @param nodeModel
      * @return
      */
-    FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel nodeModel, Supplier<FlowInstanceTb> supplier);
+    FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel nodeModel, Supplier<List<SelfFlowActor>> supplier);
 
     /***
      * 流程实例审批完成

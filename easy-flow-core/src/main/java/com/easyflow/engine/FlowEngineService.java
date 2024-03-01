@@ -6,6 +6,7 @@ import com.easyflow.engine.dto.NodePreviewDTO;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.NodeModel;
+import com.easyflow.engine.model.SelfFlowActor;
 
 import java.util.List;
 import java.util.Map;
@@ -45,13 +46,13 @@ public interface FlowEngineService {
         return getContext().getTaskActorProvider();
     }
 
-    Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<FlowInstanceTb> supplier);
+    Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier);
 
     default Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args) {
         return startInstanceByProcessId(processId, flowActor, args, null);
     }
 
-    Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<FlowInstanceTb> supplier);
+    Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier);
 
     default Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args) {
         return startInstanceByProcessKey(processKey, version, flowActor, args, null);

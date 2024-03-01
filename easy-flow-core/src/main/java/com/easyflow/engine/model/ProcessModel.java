@@ -13,6 +13,7 @@ import lombok.Setter;
 import org.springframework.util.Assert;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -37,6 +38,28 @@ public class ProcessModel {
      * 节点信息
      */
     private NodeModel nodeConfig;
+
+
+    public void buildSelfFlowActor(Map<String, SelfFlowActor> stringSelfFlowActorMap,NodeModel rootNode) {
+        if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
+            if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
+                SelfFlowActor selfFlowActor = stringSelfFlowActorMap.get(rootNode.getNodeId());
+                List<NodeActor> nodeActorList = selfFlowActor.getNodeActorList().stream().map(selfActor -> new NodeActor(selfActor.getId(), selfActor.getName())).collect(Collectors.toList());
+                rootNode.setNodeActorList(nodeActorList);
+            }
+        }
+        List<ConditionNode> conditionNodes = rootNode.getConditionNodes();
+        for (ConditionNode conditionNode : conditionNodes) {
+            NodeModel conditionChildNode = conditionNode.getChildNode();
+            if (null != conditionChildNode) {
+                buildSelfFlowActor(stringSelfFlowActorMap, conditionChildNode);
+            }
+        }
+        NodeModel childNode = rootNode.getChildNode();
+        if (null != childNode) {
+            buildSelfFlowActor(stringSelfFlowActorMap, childNode);
+        }
+    }
 
 
     /**
@@ -72,7 +95,7 @@ public class ProcessModel {
         return null == nodeConfig ? null : nodeConfig.getNode(nodeId);
     }
 
-    public boolean executeModel(String nodeId,  Execution execution) {
+    public boolean executeModel(String nodeId, Execution execution) {
         NodeModel currentNodeModel = this.getNode(nodeId);
         Optional<NodeModel> executeNodeOptional = currentNodeModel.nextNode();
         if (executeNodeOptional.isPresent()) {

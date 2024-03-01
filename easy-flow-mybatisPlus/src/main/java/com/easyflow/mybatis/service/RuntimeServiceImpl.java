@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import com.easyflow.engine.enums.EventType;
 import com.easyflow.engine.listener.InstanceListener;
+import com.easyflow.engine.model.ProcessModel;
+import com.easyflow.engine.model.SelfFlowActor;
 import com.easyflow.mybatis.mapper.FlowExtInstanceTbMapper;
 import com.easyflow.mybatis.mapper.FlowHisCommitTbMapper;
 import com.easyflow.mybatis.mapper.FlowHisInstanceTbMapper;
@@ -24,6 +26,7 @@ import org.springframework.util.Assert;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class RuntimeServiceImpl implements RuntimeService {
@@ -51,23 +54,25 @@ public class RuntimeServiceImpl implements RuntimeService {
 
 
     @Override
-    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel nodeModel, Supplier<FlowInstanceTb> supplier) {
-        FlowInstanceTb flowInstance = null;
-        if (null != supplier) {
-            flowInstance = supplier.get();
+    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel currentNodeModel, Supplier<List<SelfFlowActor>> supplier) {
+        List<SelfFlowActor> selfFlowActorList = supplier.get();
+        String modelContent=flowProcessTb.getModelContent();
+        if (CollectionUtil.isNotEmpty(selfFlowActorList)) {
+            Map<String, SelfFlowActor> stringSelfFlowActorMap = selfFlowActorList.stream().collect(Collectors.toMap(SelfFlowActor::getNodeId, selfFlowActor -> selfFlowActor));
+            ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
+            processModel.buildSelfFlowActor(stringSelfFlowActorMap, processModel.getNodeConfig());
+            modelContent=EasyFlowContext.toJson(processModel);
         }
-        if (null == flowInstance) {
-            flowInstance = new FlowInstanceTb();
-        }
+        FlowInstanceTb flowInstance = new FlowInstanceTb();
         flowInstance.setFlowCreator(flowActor);
         flowInstance.setLastUpdateName(null);
-        flowInstance.setCurrentNodeName(nodeModel.getNodeName());
-        flowInstance.setCurrentNodeId(nodeModel.getNodeId());
+        flowInstance.setCurrentNodeName(currentNodeModel.getNodeName());
+        flowInstance.setCurrentNodeId(currentNodeModel.getNodeId());
         flowInstance.setLastUpdateTime(null);
         flowInstance.setProcessId(flowProcessTb.getId());
         flowInstance.setCreateTime(DateUtil.date());
         flowInstance.setVariable(EasyFlowContext.toJson(args));
-        saveInstance(flowInstance, flowProcessTb.getModelContent());
+        saveInstance(flowInstance, modelContent);
 
         return flowInstance;
     }
@@ -122,7 +127,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         List<FlowTaskTb> taskTbList = queryService.getTasksByInstanceId(instanceId);
         if (CollectionUtil.isNotEmpty(taskTbList)) {
             taskTbList.forEach(flowTaskTb -> {
-                taskService.executeTask(flowTaskTb.getId(), flowActor, args, TaskState.of(instanceState),eventType);
+                taskService.executeTask(flowTaskTb.getId(), flowActor, args, TaskState.of(instanceState), eventType);
             });
         }
         flowInstanceTbMapper.deleteById(instanceId);

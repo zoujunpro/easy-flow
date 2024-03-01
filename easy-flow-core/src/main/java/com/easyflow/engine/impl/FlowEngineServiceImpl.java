@@ -13,6 +13,7 @@ import com.easyflow.engine.exception.EasyFlowException;
 import com.easyflow.engine.model.NodeActor;
 import com.easyflow.engine.model.NodeModel;
 import com.easyflow.engine.model.ProcessModel;
+import com.easyflow.engine.model.SelfFlowActor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
@@ -42,13 +43,13 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     }
 
     @Override
-    public Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<FlowInstanceTb> supplier) {
+    public Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier) {
         FlowProcessTb processTb = this.getProcessService().getProcessById(processId);
         return startProcessInstance(processTb, flowActor, args, supplier);
     }
 
     @Override
-    public Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<FlowInstanceTb> supplier) {
+    public Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier) {
         FlowProcessTb processTb = this.getProcessService().getProcessByVersion(processKey, version);
         return startProcessInstance(processTb, flowActor, args, supplier);
     }
@@ -272,7 +273,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     }
 
 
-    private Optional<FlowInstanceTb> startProcessInstance(FlowProcessTb process, FlowActor flowActor, Map<String, Object> args, Supplier<FlowInstanceTb> supplier) {
+    private Optional<FlowInstanceTb> startProcessInstance(FlowProcessTb process, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier) {
         return process.executeStartModel(flowContext, args, flowActor, nodeModel -> {
             return flowContext.getRuntimeService().createInstance(process, flowActor, args, nodeModel, supplier);
         });
