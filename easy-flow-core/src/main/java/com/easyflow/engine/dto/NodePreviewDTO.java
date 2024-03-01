@@ -57,7 +57,6 @@ public class NodePreviewDTO {
         nodePreviewDTO.setNodeName(nodeModel.getNodeName());
         nodePreviewDTO.setNodeType(nodeModel.getNodeType());
         nodePreviewDTO.setExamineMode(nodeModel.getExamineMode());
-        nodePreviewDTO.setApprovalType(nodeModel.getApprovalType());
         return nodePreviewDTO;
     }
 

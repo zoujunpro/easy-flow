@@ -57,15 +57,6 @@ public class NodeModel {
      */
     private List<NodeActor> nodeActorList;
 
-
-    /**
-     * 审批类型{@link com.easyflow.engine.enums.ApprovalType}
-     * 自动通过 1
-     * 手动执行 2
-     * 自动拒绝 3
-     */
-    private Integer approvalType;
-
     /**
      * 设置审批人{@link com.easyflow.engine.enums.SetApprove}
      * <p>

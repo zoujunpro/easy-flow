@@ -138,17 +138,7 @@ public class TaskServiceImpl implements TaskService {
              * 审批和处理节点，自动拒绝，自动执行直接进行处理，
              */
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
-            Integer approveType = nodeModel.getApprovalType();
-            if (ApprovalType.refuse.getValue().equals(approveType)) {
-                rejectTask(flowTaskTb.getId(), null, MapUtil.of("message", "系统自动拒绝"));
-            } else {
-                list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
-                if (ApprovalType.auto.getValue().equals(approveType)) {
-                    //自动审批是系统操作
-                    execution.setFlowActor(null);
-                    nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
-                }
-            }
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution));
         } else if (NodeType.copy.getValue() == nodeType) {
             /**
              * 抄送节点
@@ -212,7 +202,6 @@ public class TaskServiceImpl implements TaskService {
         flowTaskTb.setRemindTime(null);
         flowTaskTb.setRemindRepeat(null);
         flowTaskTb.setSort(0);
-        flowTaskTb.setApprovalType(nodeModel.getApprovalType());
         flowTaskTb.setTerm(nodeModel.getTerm());
         flowTaskTb.setTermMode(nodeModel.getTermMode());
         return flowTaskTb;
@@ -242,16 +231,6 @@ public class TaskServiceImpl implements TaskService {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
         Integer taskType = flowTaskTb.getTaskType();
-        /**
-         * 如果是审批/处理，且是自动完成，则直接完成节点信息
-         */
-        if (NodeType.approve.getValue().equals(taskType) || NodeType.deal.getValue().equals(taskType)) {
-            if (ApprovalType.auto.getValue().equals(flowTaskTb.getApprovalType())) {
-                flowTaskTbs.addAll(saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution));
-                return flowTaskTbs;
-            }
-        }
-
 
         if (PerformType.start == performType) {
             /**

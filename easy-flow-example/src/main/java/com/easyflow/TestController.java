@@ -55,12 +55,4 @@ public class TestController {
         return "成功";
     }
 
-    @GetMapping("/findPerActor")
-    public String findPerActor(@RequestParam Long instanceId) {
-        Map<String, Object> args = new HashMap<>();
-        args.put("day", 8);
-        args.put("assignee", "test001");
-        flowEngineService.findPerActorFlowFromProcessModel(instanceId, args);
-        return "成功";
-    }
 }
