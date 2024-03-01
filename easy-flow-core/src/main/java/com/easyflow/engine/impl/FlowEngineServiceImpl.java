@@ -111,7 +111,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 nodeModel.getNodeActorList().add(new NodeActor(flowActor.getCreateId(), flowActor.getCreateName()));
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType()||NodeType.copy.getValue() == nodeModel.getNodeType()) {
                 List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowActor.getCreateId());
-                List<NodeActor> nodeActorList = flowActorList.stream().map(actor -> new NodeActor(flowActor.getCreateId(), flowActor.getCreateName())).collect(Collectors.toList());
+                List<NodeActor> nodeActorList = flowActorList.stream().map(actor -> new NodeActor(actor.getCreateId(), actor.getCreateName())).collect(Collectors.toList());
                 nodeModel.setNodeActorList(nodeActorList);
             }
         }
