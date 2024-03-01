@@ -40,7 +40,7 @@ public class ProcessModel {
     private NodeModel nodeConfig;
 
 
-    public void buildSelfFlowActor(Map<String, SelfFlowActor> stringSelfFlowActorMap,NodeModel rootNode) {
+    public ProcessModel buildSelfFlowActor(Map<String, SelfFlowActor> stringSelfFlowActorMap,NodeModel rootNode) {
         if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
             if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
                 SelfFlowActor selfFlowActor = stringSelfFlowActorMap.get(rootNode.getNodeId());
@@ -59,6 +59,7 @@ public class ProcessModel {
         if (null != childNode) {
             buildSelfFlowActor(stringSelfFlowActorMap, childNode);
         }
+        return this;
     }
 
 

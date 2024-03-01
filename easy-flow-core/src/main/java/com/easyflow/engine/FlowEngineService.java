@@ -63,7 +63,7 @@ public interface FlowEngineService {
 
     boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 
-    List<NodePreviewDTO> findPerActorFlowFromProcessModel(Long instanceId, Map<String, Object> args);
+    List<NodeModel> findInstanceNodeModelList(Long instanceId, Map<String, Object> args);
 
     List<NodeModel> findProcessNodeModelList(Long processId, Map<String,Object> args,FlowActor flowActor);
 
