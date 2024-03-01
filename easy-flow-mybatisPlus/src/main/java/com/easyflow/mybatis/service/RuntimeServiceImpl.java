@@ -55,14 +55,17 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     @Override
     public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel currentNodeModel, Supplier<List<SelfFlowActor>> supplier) {
-        List<SelfFlowActor> selfFlowActorList = supplier.get();
         String modelContent=flowProcessTb.getModelContent();
-        if (CollectionUtil.isNotEmpty(selfFlowActorList)) {
-            Map<String, SelfFlowActor> stringSelfFlowActorMap = selfFlowActorList.stream().collect(Collectors.toMap(SelfFlowActor::getNodeId, selfFlowActor -> selfFlowActor));
-            ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
-            processModel.buildSelfFlowActor(stringSelfFlowActorMap, processModel.getNodeConfig());
-            modelContent=EasyFlowContext.toJson(processModel);
+        if(supplier!=null){
+            List<SelfFlowActor> selfFlowActorList = supplier.get();
+            if (CollectionUtil.isNotEmpty(selfFlowActorList)) {
+                Map<String, SelfFlowActor> stringSelfFlowActorMap = selfFlowActorList.stream().collect(Collectors.toMap(SelfFlowActor::getNodeId, selfFlowActor -> selfFlowActor));
+                ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
+                processModel.buildSelfFlowActor(stringSelfFlowActorMap, processModel.getNodeConfig());
+                modelContent=EasyFlowContext.toJson(processModel);
+            }
         }
+
         FlowInstanceTb flowInstance = new FlowInstanceTb();
         flowInstance.setFlowCreator(flowActor);
         flowInstance.setLastUpdateName(null);
