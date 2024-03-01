@@ -10,6 +10,7 @@ import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
 import com.easyflow.engine.exception.EasyFlowException;
+import com.easyflow.engine.model.NodeActor;
 import com.easyflow.engine.model.NodeModel;
 import com.easyflow.engine.model.ProcessModel;
 import lombok.extern.slf4j.Slf4j;
@@ -97,13 +98,23 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
 
     @Override
-    public List<NodeModel> findProcessNodeModelList(Long processId, Map<String, Object> args) {
+    public List<NodeModel> findProcessNodeModelList(Long processId, Map<String, Object> args, FlowActor flowActor) {
         FlowProcessTb flowProcessTb = getProcessService().getProcessById(processId);
         if (flowProcessTb == null) {
             return null;
         }
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
         List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
+        for (NodeModel nodeModel : nodeModelList) {
+            if (NodeType.start.getValue() == nodeModel.getNodeType()) {
+                nodeModel.getNodeActorList().clear();
+                nodeModel.getNodeActorList().add(new NodeActor(flowActor.getCreateId(), flowActor.getCreateName()));
+            } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType()||NodeType.copy.getValue() == nodeModel.getNodeType()) {
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowActor.getCreateId());
+                List<NodeActor> nodeActorList = flowActorList.stream().map(actor -> new NodeActor(flowActor.getCreateId(), flowActor.getCreateName())).collect(Collectors.toList());
+                nodeModel.setNodeActorList(nodeActorList);
+            }
+        }
         return nodeModelList;
     }
 

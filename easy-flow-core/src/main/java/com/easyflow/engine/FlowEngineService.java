@@ -64,6 +64,6 @@ public interface FlowEngineService {
 
     List<NodePreviewDTO> findPerActorFlowFromProcessModel(Long instanceId, Map<String, Object> args);
 
-    List<NodeModel> findProcessNodeModelList(Long processId, Map<String,Object> args);
+    List<NodeModel> findProcessNodeModelList(Long processId, Map<String,Object> args,FlowActor flowActor);
 
 }
