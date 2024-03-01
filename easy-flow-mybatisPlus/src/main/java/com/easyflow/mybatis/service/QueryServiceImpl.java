@@ -1,11 +1,15 @@
 package com.easyflow.mybatis.service;
 
 import com.easyflow.engine.QueryService;
+import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.ActorType;
+import com.easyflow.engine.model.NodeModel;
+import com.easyflow.engine.model.ProcessModel;
 import com.easyflow.mybatis.mapper.*;
 
 import java.util.List;
+import java.util.Map;
 
 public class QueryServiceImpl implements QueryService {
 
@@ -23,6 +27,8 @@ public class QueryServiceImpl implements QueryService {
     private final FlowExtInstanceTbMapper flowExtInstanceTbMapper;
 
     private final FlowHisCommitTbMapper flowHisCommitTbMapper;
+
+
 
     public QueryServiceImpl(FlowTaskTbMapper flowTaskTbMapper,
                             FlowInstanceTbMapper flowInstanceTbMapper,
@@ -106,5 +112,6 @@ public class QueryServiceImpl implements QueryService {
 
         return flowHisCommitTbMapper.selectOneByInstanceIdAndTaskNodeIdAndCreateId(instanceId, taskNodeId, createId);
     }
+
 
 }

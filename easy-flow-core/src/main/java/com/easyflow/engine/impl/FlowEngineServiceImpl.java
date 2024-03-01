@@ -95,6 +95,18 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         });
     }
 
+
+    @Override
+    public List<NodeModel> findProcessNodeModelList(Long processId, Map<String, Object> args) {
+        FlowProcessTb flowProcessTb = getProcessService().getProcessById(processId);
+        if (flowProcessTb == null) {
+            return null;
+        }
+        ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
+        List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
+        return nodeModelList;
+    }
+
     @Override
     public List<NodePreviewDTO> findPerActorFlowFromProcessModel(Long instanceId, Map<String, Object> args) {
 

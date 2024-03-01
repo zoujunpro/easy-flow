@@ -5,6 +5,7 @@ import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.dto.NodePreviewDTO;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.handler.TaskActorProvider;
+import com.easyflow.engine.model.NodeModel;
 
 import java.util.List;
 import java.util.Map;
@@ -62,5 +63,7 @@ public interface FlowEngineService {
     boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 
     List<NodePreviewDTO> findPerActorFlowFromProcessModel(Long instanceId, Map<String, Object> args);
+
+    List<NodeModel> findProcessNodeModelList(Long processId, Map<String,Object> args);
 
 }

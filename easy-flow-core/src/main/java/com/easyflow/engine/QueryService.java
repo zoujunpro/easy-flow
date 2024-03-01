@@ -1,8 +1,10 @@
 package com.easyflow.engine;
 
 import com.easyflow.engine.entity.*;
+import com.easyflow.engine.model.NodeModel;
 
 import java.util.List;
+import java.util.Map;
 
 public interface QueryService {
     /**
@@ -66,5 +68,6 @@ public interface QueryService {
     List<FlowHisCommitTb> getFlowCommitTbByInstanceIdAndTaskNodeId(Long instanceId,String taskNodeId);
 
     FlowHisCommitTb getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(Long instanceId,String taskNodeId,String createId);
+
 
 }

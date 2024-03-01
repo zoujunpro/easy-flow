@@ -121,41 +121,4 @@ public class ProcessModel {
     }
 
 
-    public boolean check(NodeModel rootNode) {
-        List<ConditionNode> conditionNodes = rootNode.getConditionNodes();
-        for (ConditionNode conditionNode : conditionNodes) {
-            checkConditionNode(conditionNode);
-            NodeModel conditionChildNode = conditionNode.getChildNode();
-            if (null != conditionChildNode) {
-                this.check(conditionChildNode);
-            }
-        }
-        NodeModel childNode = rootNode.getChildNode();
-        checkNodeModel(childNode);
-        if (null != childNode) {
-            this.check(childNode);
-        }
-        return true;
-    }
-
-    private void checkNodeModel(NodeModel nodeModel) {
-        if (NodeType.start.getValue() == nodeModel.getNodeType()) {
-
-        }
-        if (NodeType.approve.getValue() == nodeModel.getNodeType()) {
-
-        }
-        if (NodeType.copy.getValue() == nodeModel.getNodeType()) {
-
-        }
-        if (NodeType.deal.getValue() == nodeModel.getNodeType()) {
-
-        }
-    }
-
-    private void checkConditionNode(ConditionNode conditionNode) {
-
-    }
-
-
 }
