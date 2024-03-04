@@ -32,7 +32,7 @@
         where
         instance_id = #{instanceId,jdbcType=NUMERIC}
         AND task_node_id = #{taskNodeId,jdbcType=VARCHAR}
-        order by createTime
+        order by create_time
     </select>
     <select id="selectOneByInstanceIdAndTaskNodeIdAndCreateId" resultMap="BaseResultMap">
         select
@@ -42,7 +42,7 @@
         instance_id = #{instanceId,jdbcType=NUMERIC}
         AND task_node_id = #{taskNodeId,jdbcType=VARCHAR}
         AND create_id = #{createId,jdbcType=VARCHAR}
-        order by createTime
+        order by create_time
     </select>
     <select id="selectAllByInstanceId" resultMap="BaseResultMap">
         select
@@ -50,6 +50,6 @@
         from flow_his_commit_tb
         where
         instance_id = #{instanceId,jdbcType=NUMERIC}
-        order by createTime
+        order by create_time
     </select>
 </mapper>
