@@ -60,7 +60,6 @@ public interface FlowEngineService {
 
     boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 
-
     boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
 
     List<NodeModel> findInstanceNodeModelList(Long instanceId, Map<String, Object> args);
