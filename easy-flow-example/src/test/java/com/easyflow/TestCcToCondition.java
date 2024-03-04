@@ -29,7 +29,7 @@ public class TestCcToCondition extends MysqlTest {
         flowEngineService.startInstanceByProcessId(processId, testCreator, args).ifPresent(instance -> {
 
             // 领导审批，自动抄送，流程结束
-            flowEngineService.executeTask(instance.getId(), test3Creator,null);
+            flowEngineService.executeTask(instance.getId(), test3Creator,null,null);
 
         });
     }

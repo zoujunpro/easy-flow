@@ -58,9 +58,9 @@ public interface FlowEngineService {
         return startInstanceByProcessKey(processKey, version, flowActor, args, null);
     }
 
-    boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
+    boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks);
 
-    boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args);
+    boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks);
 
     List<NodeModel> findInstanceNodeModelList(Long instanceId, Map<String, Object> args);
 

@@ -55,11 +55,11 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public static FlowHisCommitTb of(FlowActor flowActor, FlowTaskTb flowTaskTb, Map<String, Object> args, TaskState taskState) {
+    public static FlowHisCommitTb of(FlowActor flowActor, FlowTaskTb flowTaskTb, String remarks, TaskState taskState) {
         CommitType commitType = CommitType.getCommitType(taskState.getValue(), flowTaskTb.getTaskType());
         Assert.notNull(commitType,"commitType error");
         FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
-        flowHisCommitTb.setMessage(EasyFlowContext.toJson(args));
+        flowHisCommitTb.setMessage(remarks);
         flowHisCommitTb.setInstanceId(flowTaskTb.getInstanceId());
         flowHisCommitTb.setTaskId(flowTaskTb.getId());
         flowHisCommitTb.setCreateTime(DateUtil.date());

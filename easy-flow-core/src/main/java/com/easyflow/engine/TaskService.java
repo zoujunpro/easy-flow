@@ -21,17 +21,16 @@ public interface TaskService {
      * @param args
      * @return
      */
-    boolean complete(Long taskId, FlowActor flowActor, Map<String, Object> args);
+    boolean complete(Long taskId, FlowActor flowActor, Map<String, Object> args,String remarks);
 
     /**
      * 完成任务(带参数)
      *
      * @param taskId
      * @param flowActor
-     * @param args
      * @return
      */
-    boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState, EventType eventType);
+    boolean executeTask(Long taskId, FlowActor flowActor, TaskState taskState, EventType eventType,String remarks);
 
 
     /**
@@ -42,7 +41,7 @@ public interface TaskService {
      * @param args
      * @return
      */
-    boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args);
+    boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args,String remarks);
 
 
     List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution);

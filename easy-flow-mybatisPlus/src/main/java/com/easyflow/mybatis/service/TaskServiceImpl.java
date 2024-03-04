@@ -59,12 +59,12 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public boolean complete(Long taskId, FlowActor flowActor, Map<String, Object> args) {
-        return executeTask(taskId, flowActor, args, TaskState.complete, EventType.complete);
+    public boolean complete(Long taskId, FlowActor flowActor, Map<String, Object> args,String remarks) {
+        return executeTask(taskId, flowActor, TaskState.complete, EventType.complete,remarks);
     }
 
     @Override
-    public boolean executeTask(Long taskId, FlowActor flowActor, Map<String, Object> args, TaskState taskState, EventType eventType) {
+    public boolean executeTask(Long taskId, FlowActor flowActor,  TaskState taskState, EventType eventType,String remarks) {
 
         FlowTaskTb flowTaskTb = flowTaskTbMapper.selectById(taskId);
 
@@ -72,7 +72,7 @@ public class TaskServiceImpl implements TaskService {
 
         moveTaskToHis(flowTaskTb, taskState);
 
-        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, args, taskState);
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, remarks, taskState);
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
 
@@ -82,8 +82,8 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args) {
-        return executeTask(taskId, flowActor, args, TaskState.reject, EventType.reject);
+    public boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args,String remarks) {
+        return executeTask(taskId, flowActor, TaskState.reject, EventType.reject,remarks);
     }
 
     private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
@@ -295,7 +295,7 @@ public class TaskServiceImpl implements TaskService {
             });
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录提交记录
-            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(null, flowTaskTb, MapUtil.of("copyUser", flowActorList), TaskState.complete);
+            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(null, flowTaskTb, null, TaskState.complete);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
             flowTaskTbs.add(flowHisTaskTb);
             /**

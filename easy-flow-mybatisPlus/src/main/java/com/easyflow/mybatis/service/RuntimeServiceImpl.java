@@ -120,17 +120,17 @@ public class RuntimeServiceImpl implements RuntimeService {
     }
 
     @Override
-    public boolean revoke(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
-        return forceComplete(instanceId, flowActor, args, InstanceState.revoke, EventType.revoke);
+    public boolean revoke(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks) {
+        return forceComplete(instanceId, flowActor, args, InstanceState.revoke, EventType.revoke,remarks);
     }
 
-    public boolean forceComplete(Long instanceId, FlowActor flowActor, Map<String, Object> args, InstanceState instanceState, EventType eventType) {
+    public boolean forceComplete(Long instanceId, FlowActor flowActor, Map<String, Object> args, InstanceState instanceState, EventType eventType,String remarks) {
         FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(instanceId);
         Assert.notNull(flowInstanceTb, "instance is not active");
         List<FlowTaskTb> taskTbList = queryService.getTasksByInstanceId(instanceId);
         if (CollectionUtil.isNotEmpty(taskTbList)) {
             taskTbList.forEach(flowTaskTb -> {
-                taskService.executeTask(flowTaskTb.getId(), flowActor, args, TaskState.of(instanceState), eventType);
+                taskService.executeTask(flowTaskTb.getId(), flowActor, TaskState.of(instanceState), eventType,remarks);
             });
         }
         flowInstanceTbMapper.deleteById(instanceId);
@@ -149,6 +149,6 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     @Override
     public boolean reject(Long instanceId, FlowActor flowActor, Map<String, Object> args) {
-        return forceComplete(instanceId, flowActor, args, InstanceState.reject, EventType.reject);
+        return forceComplete(instanceId, flowActor, args, InstanceState.reject, EventType.reject,null);
     }
 }

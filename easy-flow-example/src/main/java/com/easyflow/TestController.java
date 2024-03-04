@@ -41,7 +41,7 @@ public class TestController {
         Map<String, Object> args = new HashMap<>();
         args.put("day", 8);
         args.put("assignee", "test001");
-        flowEngineService.executeTask(instanceId, flowActor, args);
+        flowEngineService.executeTask(instanceId, flowActor, args,null);
         return "成功";
     }
 
@@ -51,7 +51,7 @@ public class TestController {
         Map<String, Object> args = new HashMap<>();
         args.put("day", 8);
         args.put("assignee", "test001");
-        flowEngineService.rejectTask(instanceId, flowActor, args);
+        flowEngineService.rejectTask(instanceId, flowActor, args,null);
         return "成功";
     }
 

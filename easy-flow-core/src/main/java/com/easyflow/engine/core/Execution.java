@@ -62,7 +62,7 @@ public class Execution {
     public boolean endInstance(InstanceState instanceState) {
         List<FlowTaskTb> flowTaskTbList = easyFlowContext.getQueryService().getTasksByInstanceId(flowInstanceTb.getId());
         for (FlowTaskTb taskTb : flowTaskTbList) {
-            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor,args);
+            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor,args,null);
         }
         /*
          * 结束当前流程实例
