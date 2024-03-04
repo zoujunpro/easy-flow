@@ -113,7 +113,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 nodeModel.setNodeActorList(nodeActorList);
             }
         }
-        return null;
+        return nodeModelList;
     }
 
 
