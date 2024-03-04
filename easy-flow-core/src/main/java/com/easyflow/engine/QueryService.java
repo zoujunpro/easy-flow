@@ -58,7 +58,7 @@ public interface QueryService {
 
     List<FlowTaskTb> getTasksByInstanceIdAndTaskNodeId(Long instanceId, String taskNodeId);
 
-    FlowTaskActorTb getActiveTaskActorByInstanceId(Long instanceId,String userId);
+    List<FlowTaskActorTb> getActiveTaskActorByInstanceId(Long instanceId);
 
     FlowTaskActorTb getActiveTaskActorByTaskId(Long taskId,String userId);
 

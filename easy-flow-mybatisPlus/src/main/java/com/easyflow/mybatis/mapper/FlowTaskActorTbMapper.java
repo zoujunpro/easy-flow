@@ -17,6 +17,7 @@ public interface FlowTaskActorTbMapper extends BaseMapper<FlowTaskActorTb> {
 
     FlowTaskActorTb selectOneByInstanceIdAndActorTypeAndActorId(@Param("instanceId") Long instanceId, @Param("actorType") Integer actorType, @Param("actorId") String actorId);
 
+    List<FlowTaskActorTb> selectAllByInstanceIdAndActorType(@Param("instanceId") Long instanceId, @Param("actorType") Integer actorType);
     FlowTaskActorTb selectOneByTaskIdAndActorIdAndActorType(@Param("taskId") Long taskId, @Param("actorId") String actorId, @Param("actorType") Integer actorType);
 }
 
