@@ -3,6 +3,7 @@ package com.easyflow.config;
 
 import com.easyflow.engine.*;
 import com.easyflow.engine.core.EasyFlowContext;
+import com.easyflow.engine.handler.SeedDuplicateCopyHandler;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.DefaultInstanceListener;
 import com.easyflow.engine.impl.DefaultTaskListener;
@@ -34,8 +35,8 @@ public class EasyFlowAutoConfiguration {
                                       FlowHisCommitTbMapper flowHisCommitTbMapper,
                                       FlowInstanceTbMapper flowInstanceTbMapper,
                                       FlowHisInstanceTbMapper flowHisInstanceTbMapper,
-                                      @Autowired(required = false)  TaskListener taskListener) {
-        return new TaskServiceImpl(flowHisTaskTbMapper, flowTaskTbMapper, flowHisTaskActorTbMapper, flowTaskActorTbMapper, flowHisCommitTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper,taskListener);
+                                      @Autowired(required = false) TaskListener taskListener) {
+        return new TaskServiceImpl(flowHisTaskTbMapper, flowTaskTbMapper, flowHisTaskActorTbMapper, flowTaskActorTbMapper, flowHisCommitTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, taskListener);
     }
 
     @Bean
@@ -45,7 +46,7 @@ public class EasyFlowAutoConfiguration {
                                             FlowHisInstanceTbMapper flowHisInstanceTbMapper,
                                             QueryService queryService,
                                             TaskService taskService,
-                                            @Autowired(required = false)  InstanceListener instanceListener) {
+                                            @Autowired(required = false) InstanceListener instanceListener) {
         return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, queryService, taskService, instanceListener);
     }
 
@@ -83,12 +84,13 @@ public class EasyFlowAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public DefaultInstanceListener getDefaultInstanceListener(){
+    public DefaultInstanceListener getDefaultInstanceListener() {
         return new DefaultInstanceListener();
     }
+
     @Bean
     @ConditionalOnMissingBean
-    public DefaultTaskListener getDefaultTaskListener(){
+    public DefaultTaskListener getDefaultTaskListener() {
         return new DefaultTaskListener();
     }
 
@@ -98,17 +100,18 @@ public class EasyFlowAutoConfiguration {
     public EasyFlowContext getEasyFlowContext(ProcessService processService,
                                               RuntimeService runtimeService,
                                               TaskService taskService,
-                                              @Autowired(required = false)  TaskActorProvider taskActorProvider,
+                                              @Autowired(required = false) TaskActorProvider taskActorProvider,
                                               QueryService queryService,
                                               Expression expression,
-                                              FlowEngineService flowEngineService) {
-        EasyFlowContext easyFlowContext = new EasyFlowContext();
+                                              FlowEngineService flowEngineService,
+                                              @Autowired(required = false) SeedDuplicateCopyHandler seedDuplicateCopyHandler) {
+        EasyFlowContext easyFlowContext = new EasyFlowContext(seedDuplicateCopyHandler, taskActorProvider);
         easyFlowContext.setProcessService(processService);
         easyFlowContext.setRuntimeService(runtimeService);
         easyFlowContext.setTaskService(taskService);
         easyFlowContext.setQueryService(queryService);
         easyFlowContext.setExpression(expression);
-        return easyFlowContext.build(flowEngineService).build(taskActorProvider);
+        return easyFlowContext.build(flowEngineService);
     }
 
     @Bean

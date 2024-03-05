@@ -3,6 +3,7 @@ package com.easyflow.engine.core;
 import cn.hutool.core.util.ObjectUtil;
 import com.easyflow.engine.*;
 import com.easyflow.engine.handler.FlowJsonHandler;
+import com.easyflow.engine.handler.SeedDuplicateCopyHandler;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.DefaultFlowJsonHandler;
 import com.easyflow.engine.model.NodeModel;
@@ -41,8 +42,10 @@ public class EasyFlowContext {
 
     private Expression expression;
 
+    private SeedDuplicateCopyHandler seedDuplicateCopyHandler;
 
-    public EasyFlowContext(ProcessModelParser processModelParser) {
+
+    public EasyFlowContext(ProcessModelParser processModelParser,SeedDuplicateCopyHandler seedDuplicateCopyHandler,TaskActorProvider taskActorProvider) {
         Assert.notNull(processModelParser, "Please implement the ProcessModelParser interface class");
         PROCESS_MODEL_PARSER = processModelParser;
     }
@@ -50,8 +53,8 @@ public class EasyFlowContext {
     /**
      * 注入默认流程模型解析器
      */
-    public EasyFlowContext() {
-        this(new DefaultProcessModelParser());
+    public EasyFlowContext(SeedDuplicateCopyHandler seedDuplicateCopyHandler,TaskActorProvider taskActorProvider) {
+        this(new DefaultProcessModelParser(),seedDuplicateCopyHandler,taskActorProvider);
     }
 
     public static ProcessModel parseProcessModel(String content) {
@@ -88,7 +91,7 @@ public class EasyFlowContext {
      * @return true 执行成功  false 执行失败
      */
     public boolean createTask(NodeModel nodeModel, Execution execution) {
-        this.getTaskService().createTask(nodeModel,execution);
+        this.getTaskService().createTask(nodeModel, execution);
         return true;
     }
 
@@ -115,23 +118,4 @@ public class EasyFlowContext {
 
 
 
-    /**
-     * 默认初始化流程引擎上下文
-     *
-     * @return { flowEngineService}
-     */
-    public EasyFlowContext build(TaskActorProvider taskActorProvider) {
-        if (log.isInfoEnabled()) {
-            log.info("EasyFlowContext start......");
-        }
-        /*
-         * 由服务上下文返回流程引擎
-         */
-        Assert.notNull(taskActorProvider, "Unable to discover implementation class for taskActorProvider");
-        if (log.isInfoEnabled()) {
-            log.info("EasyFlowContext be found:" + taskActorProvider.getClass());
-        }
-        this.taskActorProvider = taskActorProvider;
-        return this;
-    }
 }

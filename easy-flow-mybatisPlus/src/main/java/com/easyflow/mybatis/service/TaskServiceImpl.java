@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 @Slf4j
@@ -144,6 +145,10 @@ public class TaskServiceImpl implements TaskService {
              * 抄送节点
              */
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
+            //消息抄送
+            if(Objects.nonNull(execution.getEasyFlowContext().getSeedDuplicateCopyHandler())){
+                execution.getEasyFlowContext().getSeedDuplicateCopyHandler().sendNotice(flowActorList);
+            }
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.condition.getValue() == nodeType) {
