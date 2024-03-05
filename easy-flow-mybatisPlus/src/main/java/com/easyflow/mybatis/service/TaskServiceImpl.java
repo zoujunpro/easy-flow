@@ -147,7 +147,7 @@ public class TaskServiceImpl implements TaskService {
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution));
             //消息抄送
             if(Objects.nonNull(execution.getEasyFlowContext().getSeedDuplicateCopyHandler())){
-                execution.getEasyFlowContext().getSeedDuplicateCopyHandler().sendNotice(flowActorList,flowTaskTb.getInstanceId());
+                execution.getEasyFlowContext().getSeedDuplicateCopyHandler().handle(flowActorList,flowTaskTb.getInstanceId());
             }
             //执行下一个节点
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
