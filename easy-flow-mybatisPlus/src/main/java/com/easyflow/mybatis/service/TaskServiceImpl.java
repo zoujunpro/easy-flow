@@ -297,11 +297,13 @@ public class TaskServiceImpl implements TaskService {
             flowActorList.forEach(flowActor -> {
                 FlowHisTaskActorTb flowTaskActorTb = FlowHisTaskActorTb.ofFlowHisTask(flowActor, flowHisTaskTb.getId(), flowHisTaskTb.getInstanceId(), flowHisTaskTb.getTaskNodeId());
                 flowHisTaskActorTbMapper.insert(flowTaskActorTb);
+
+                //记录提交记录
+                FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, null, TaskState.complete);
+                flowHisCommitTbMapper.insert(flowHisCommitTb);
             });
             execution.setFlowTaskTb(flowHisTaskTb);
-            //记录提交记录
-            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(null, flowTaskTb, null, TaskState.complete);
-            flowHisCommitTbMapper.insert(flowHisCommitTb);
+
             flowTaskTbs.add(flowHisTaskTb);
             /**
              * 任务事件通知
