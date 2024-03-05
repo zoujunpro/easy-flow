@@ -55,12 +55,12 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     }
 
     @Override
-    public boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks) {
+    public boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks) {
         FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
         Assert.notNull(flowExtInstanceTb, " FlowExtInstanceTb not have instanceId【" + instanceId + "】");
         Assert.notNull(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
-        return execute(instanceId, processModel, flowActor, args,remarks, (flowTaskTbList -> {
+        return execute(instanceId, processModel, flowActor, args, remarks, (flowTaskTbList -> {
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
             return findTask(flowActor, flowTaskTbList, performType);
         }));
@@ -90,8 +90,8 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     }
 
     @Override
-    public boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks) {
-        return rejectTask(instanceId, flowActor, args, remarks,flowTaskTbList -> {
+    public boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks) {
+        return rejectTask(instanceId, flowActor, args, remarks, flowTaskTbList -> {
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
             return findTask(flowActor, flowTaskTbList, performType);
         });
@@ -100,7 +100,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     @Override
     public List<NodeModel> findInstanceNodeModelList(Long instanceId, Map<String, Object> args) {
         FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
-        FlowHisInstanceTb flowHisInstanceTb=getQueryService().getHistInstance(instanceId);
+        FlowHisInstanceTb flowHisInstanceTb = getQueryService().getHistInstance(instanceId);
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
         List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
         for (NodeModel nodeModel : nodeModelList) {
@@ -138,39 +138,46 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         return nodeModelList;
     }
 
+    @Override
+    public List<String> findCanApplyList(Long processId) {
+        FlowProcessTb flowProcessTb = getProcessService().getProcessById(processId);
+        ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
+        NodeModel rootNode = processModel.getNodeConfig();
+        List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(rootNode, null);
+        return flowActorList.stream().map(FlowActor::getCreateId).collect(Collectors.toList());
+    }
 
 
-
-    private boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks,Function<List<FlowTaskTb>, FlowTaskTb> function) {
+    private boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks, Function<List<FlowTaskTb>, FlowTaskTb> function) {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
         Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
-        getTaskService().rejectTask(flowTaskTb.getId(), flowActor, args,remarks);
+        getTaskService().rejectTask(flowTaskTb.getId(), flowActor, args, remarks);
         return getRuntimeService().reject(instanceId, flowActor, args);
     }
 
-    private boolean execute(Long instanceId, ProcessModel processModel, FlowActor flowActor, Map<String, Object> args,String remarks, Function<List<FlowTaskTb>, FlowTaskTb> function) {
+    private boolean execute(Long instanceId, ProcessModel processModel, FlowActor flowActor, Map<String, Object> args, String remarks, Function<List<FlowTaskTb>, FlowTaskTb> function) {
         List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
         Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
         Assert.notNull(flowTaskTb, "no permission to execute node ");
-        return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args,remarks);
+        return execute(flowTaskTb, processModel, flowTaskTb.getTaskNodeId(), flowActor, args, remarks);
     }
 
 
-    private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args,String remarks) {
-        return execute(flowTaskTb, processModel, nodeId, flowActor, args,remarks, execution -> {
+    private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args, String remarks) {
+        return execute(flowTaskTb, processModel, nodeId, flowActor, args, remarks, execution -> {
             return processModel.executeModel(nodeId, execution);
         });
     }
 
 
-    private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args,String remarks, Function<Execution, Boolean> executeNextStep) {
+    private boolean execute(FlowTaskTb flowTaskTb, ProcessModel processModel, String nodeId, FlowActor flowActor, Map<String, Object> args, String remarks, Function<Execution, Boolean> executeNextStep) {
         if (args == null) {
             args = new HashMap<>();
         }
-        getTaskService().complete(flowTaskTb.getId(), flowActor, args,remarks);
+        getTaskService().complete(flowTaskTb.getId(), flowActor, args, remarks);
 
         PerformType performType = PerformType.get(flowTaskTb.getPerformType());
 

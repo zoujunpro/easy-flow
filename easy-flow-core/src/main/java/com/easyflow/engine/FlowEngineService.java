@@ -66,4 +66,6 @@ public interface FlowEngineService {
 
     List<NodeModel> findProcessNodeModelList(Long processId, Map<String,Object> args,FlowActor flowActor);
 
+    List<String> findCanApplyList(Long processId);
+
 }
