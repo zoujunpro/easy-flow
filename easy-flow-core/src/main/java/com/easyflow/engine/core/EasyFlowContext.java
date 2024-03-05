@@ -48,6 +48,8 @@ public class EasyFlowContext {
     public EasyFlowContext(ProcessModelParser processModelParser,SeedDuplicateCopyHandler seedDuplicateCopyHandler,TaskActorProvider taskActorProvider) {
         Assert.notNull(processModelParser, "Please implement the ProcessModelParser interface class");
         PROCESS_MODEL_PARSER = processModelParser;
+        this.taskActorProvider=taskActorProvider;
+        this.seedDuplicateCopyHandler=seedDuplicateCopyHandler;
     }
 
     /**
