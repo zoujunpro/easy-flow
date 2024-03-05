@@ -8,5 +8,5 @@ import java.util.List;
  * 抄送通知接口
  */
 public interface SeedDuplicateCopyHandler {
-    void sendNotice(List<FlowActor> flowActorList);
+    void sendNotice(List<FlowActor> flowActorList,Long instanceId);
 }
