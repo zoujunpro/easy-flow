@@ -229,7 +229,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
             if (Objects.nonNull(nextFlowActor)) {
                 Execution execution = new Execution(getContext(), flowTaskTb, args, flowInstanceTb, processModel, nextFlowActor);
-                getContext().createTask(currentNode, execution);
+               return getContext().createTask(currentNode, execution);
             }
 
         }
