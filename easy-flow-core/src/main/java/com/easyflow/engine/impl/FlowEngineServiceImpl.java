@@ -5,7 +5,6 @@ import com.easyflow.engine.FlowEngineService;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
-import com.easyflow.engine.dto.NodePreviewDTO;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.PerformType;
@@ -56,13 +55,20 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
     @Override
     public boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks) {
+
         FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
+
         Assert.notNull(flowExtInstanceTb, " FlowExtInstanceTb not have instanceId【" + instanceId + "】");
+
         Assert.notNull(flowExtInstanceTb.getModelContent(), " instanceId【" + instanceId + "】 not  have processModel");
+
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
+
         return execute(instanceId, processModel, flowActor, args, remarks, (flowTaskTbList -> {
+
             PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
             return findTask(flowActor, flowTaskTbList, performType);
+
         }));
     }
 

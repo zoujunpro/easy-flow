@@ -2,7 +2,6 @@ package com.easyflow.engine;
 
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
-import com.easyflow.engine.dto.NodePreviewDTO;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.NodeModel;
