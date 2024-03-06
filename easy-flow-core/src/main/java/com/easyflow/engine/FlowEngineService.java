@@ -31,18 +31,12 @@ public interface FlowEngineService {
     default TaskService getTaskService() {
         return getContext().getTaskService();
     }
-
     default RuntimeService getRuntimeService() {
         return getContext().getRuntimeService();
     }
 
     default QueryService getQueryService() {
         return getContext().getQueryService();
-    }
-
-
-    default TaskActorProvider getTaskActorProvider() {
-        return getContext().getTaskActorProvider();
     }
 
     Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier);
