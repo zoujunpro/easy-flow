@@ -4,10 +4,8 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.easyflow.engine.Expression;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
-import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.enums.NodeType;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.util.Assert;
@@ -32,7 +30,13 @@ public class ProcessModel {
      */
     private String instanceUrl;
 
+
     private String remark;
+
+    /**
+     * 审批管理员
+     */
+    private NodeActor approveAdmin;
 
     /**
      * 节点信息
@@ -40,7 +44,7 @@ public class ProcessModel {
     private NodeModel nodeConfig;
 
 
-    public ProcessModel buildSelfFlowActor(Map<String, SelfFlowActor> stringSelfFlowActorMap,NodeModel rootNode) {
+    public ProcessModel buildSelfFlowActor(Map<String, SelfFlowActor> stringSelfFlowActorMap, NodeModel rootNode) {
         if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
             if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
                 SelfFlowActor selfFlowActor = stringSelfFlowActorMap.get(rootNode.getNodeId());
@@ -107,7 +111,7 @@ public class ProcessModel {
         /*
          * 无执行节点流程结束
          */
-        return execution.endInstance(InstanceState.completed);
+        return execution.endInstance();
 
     }
 

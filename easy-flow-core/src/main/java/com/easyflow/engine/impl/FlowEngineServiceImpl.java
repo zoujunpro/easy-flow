@@ -154,7 +154,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
         Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
         getTaskService().rejectTask(flowTaskTb.getId(), flowActor, args, remarks);
-        return getRuntimeService().reject(instanceId, flowActor, args);
+        return getRuntimeService().reject(instanceId, flowActor);
     }
 
     private boolean execute(Long instanceId, ProcessModel processModel, FlowActor flowActor, Map<String, Object> args, String remarks, Function<List<FlowTaskTb>, FlowTaskTb> function) {

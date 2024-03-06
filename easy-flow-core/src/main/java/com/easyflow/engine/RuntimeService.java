@@ -33,7 +33,7 @@ public interface RuntimeService {
     boolean complete(Long instanceId, InstanceState instanceState);
 
 
-    boolean revoke(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks);
+    boolean revoke(Long instanceId, FlowActor flowActor, String remarks);
 
-    boolean reject(Long instanceId, FlowActor flowActor, Map<String, Object> args);
+    boolean reject(Long instanceId, FlowActor flowActor);
 }

@@ -1,10 +1,10 @@
 package com.easyflow.engine.core;
 
-import com.easyflow.engine.entity.FlowHisCommitTb;
+import cn.hutool.core.collection.CollectionUtil;
+import com.easyflow.engine.entity.FlowHisTaskTb;
 import com.easyflow.engine.entity.FlowInstanceTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.InstanceState;
-import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.TaskState;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.ProcessModel;
@@ -12,6 +12,7 @@ import lombok.Data;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Data
 public class Execution {
@@ -31,7 +32,7 @@ public class Execution {
     private FlowActor nextFlowActor;
 
 
-    public Execution(EasyFlowContext easyFlowContext, FlowTaskTb flowTaskTb, Map<String, Object> args,  FlowInstanceTb flowInstanceTb, ProcessModel processModel, FlowActor nextFlowActor) {
+    public Execution(EasyFlowContext easyFlowContext, FlowTaskTb flowTaskTb, Map<String, Object> args, FlowInstanceTb flowInstanceTb, ProcessModel processModel, FlowActor nextFlowActor) {
         this.easyFlowContext = easyFlowContext;
         this.flowTaskTb = flowTaskTb;
         this.args = args;
@@ -59,15 +60,26 @@ public class Execution {
         return easyFlowContext.getTaskActorProvider();
     }
 
-    public boolean endInstance(InstanceState instanceState) {
+    public boolean endInstance() {
         List<FlowTaskTb> flowTaskTbList = easyFlowContext.getQueryService().getTasksByInstanceId(flowInstanceTb.getId());
         for (FlowTaskTb taskTb : flowTaskTbList) {
-            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor,args,null);
+            easyFlowContext.getTaskService().complete(taskTb.getId(), this.flowActor, args, null);
         }
-        /*
-         * 结束当前流程实例
-         */
-       return easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(), instanceState);
+        //判断历史人任务中是否有直接拒绝的任务
+        List<FlowHisTaskTb> flowHisTaskTbList = easyFlowContext.getQueryService().getHisTaskByInstanceId(flowInstanceTb.getId());
+        flowHisTaskTbList = flowHisTaskTbList.stream().filter(flowHisTaskTb -> flowHisTaskTb.getTaskState() == TaskState.reject.getValue()).collect(Collectors.toList());
+        if (CollectionUtil.isNotEmpty(flowHisTaskTbList)) {
+            /*
+             * 结束当前流程实例( 任务自动拒绝)
+             */
+            return easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(), InstanceState.reject);
+        } else {
+            /*
+             * 结束当前流程实例（任务正常完成）
+             */
+            return easyFlowContext.getRuntimeService().complete(flowInstanceTb.getId(), InstanceState.completed);
+        }
+
     }
 
 

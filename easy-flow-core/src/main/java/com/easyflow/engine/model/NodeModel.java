@@ -110,6 +110,19 @@ public class NodeModel {
      */
     private Integer noticeType;
 
+
+    /**
+     * 1 直接拒绝
+     * 2 指定人员
+     * 3 转审批管理员
+     */
+    private Integer  emptyApprovalDealType;
+
+    /**
+     * 当审批人为空，且emptyApprovalDealType=2时有值
+     */
+    private NodeActor emptyApprovalActor;
+
     /**
      * 扩展配置，用于存储表单权限、操作权限 等控制参数配置
      */
@@ -118,6 +131,7 @@ public class NodeModel {
      * 子节点
      */
     private NodeModel childNode;
+
     /**
      * 父节点，模型 json 不存在该属性、属于逻辑节点
      */
@@ -240,7 +254,7 @@ public class NodeModel {
                     childNode.execute(execution);
                 } else {
                     // 不存在任何子节点结束流程
-                    return execution.endInstance(InstanceState.completed);
+                    return execution.endInstance();
                 }
             }
         }
@@ -254,12 +268,12 @@ public class NodeModel {
         }
 
         /*
-         * 不存在子节点，不存在其它分支节点，当前执行节点为最后节点 并且当前节点不是审批节点
-         * 执行结束流程处理器
+         * 不存在子节点，不存在其它分支节点，当前执行节点为最后节点 执行结束流程处理器
+         *
          */
         if (null == this.getChildNode() && null == this.getConditionNodes()) {
             if (!this.nextNode().isPresent()) {
-                return execution.endInstance(InstanceState.completed);
+                return execution.endInstance();
             }
         }
         return true;

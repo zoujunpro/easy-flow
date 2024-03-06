@@ -1,5 +1,6 @@
 package com.easyflow.engine.core;
 
+import com.easyflow.engine.model.NodeActor;
 import lombok.Data;
 
 @Data
@@ -39,5 +40,12 @@ public class FlowActor {
         return flowActor;
     }
 
+    public static FlowActor of(String tenantId, NodeActor nodeActor) {
+        FlowActor flowActor = new FlowActor();
+        flowActor.createId = nodeActor.getId();
+        flowActor.createName = nodeActor.getName();
+        flowActor.tenantId = tenantId;
+        return flowActor;
+    }
 
 }
