@@ -33,16 +33,6 @@ public interface TaskService {
     boolean executeTask(Long taskId, FlowActor flowActor, TaskState taskState, EventType eventType,String remarks);
 
 
-    /**
-     * 根据任务ID驳回任务
-     *
-     * @param taskId
-     * @param flowActor
-     * @param args
-     * @return
-     */
-    boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args,String remarks);
-
 
     List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution);
 

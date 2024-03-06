@@ -79,10 +79,7 @@ public class TaskServiceImpl implements TaskService {
         return true;
     }
 
-    @Override
-    public boolean rejectTask(Long taskId, FlowActor flowActor, Map<String, Object> args, String remarks) {
-        return executeTask(taskId, flowActor, TaskState.reject, EventType.reject, remarks);
-    }
+
 
     private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
 
