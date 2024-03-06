@@ -3,7 +3,6 @@ package com.easyflow.engine;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowInstanceTb;
-import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.model.NodeModel;
 import com.easyflow.engine.model.SelfFlowActor;
 
@@ -31,6 +30,7 @@ public interface FlowEngineService {
     default TaskService getTaskService() {
         return getContext().getTaskService();
     }
+
     default RuntimeService getRuntimeService() {
         return getContext().getRuntimeService();
     }
@@ -51,13 +51,13 @@ public interface FlowEngineService {
         return startInstanceByProcessKey(processKey, version, flowActor, args, null);
     }
 
-    boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks);
+    boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks);
 
-    boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args,String remarks);
+    boolean rejectTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks);
 
     List<NodeModel> findInstanceNodeModelList(Long instanceId, Map<String, Object> args);
 
-    List<NodeModel> findProcessNodeModelList(Long processId, Map<String,Object> args,FlowActor flowActor);
+    List<NodeModel> findProcessNodeModelList(Long processId, Map<String, Object> args, FlowActor flowActor);
 
     List<String> findCanApplyList(Long processId);
 
