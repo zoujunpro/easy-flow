@@ -69,7 +69,7 @@ public class FlowTaskActorTb implements Serializable {
         flowTaskActorTb.setActorId(flowActor.getCreateId());
         flowTaskActorTb.setActorName(flowActor.getCreateName());
         flowTaskActorTb.setActorType(ActorType.use.value);
-        flowTaskActorTb.setTaskNodeId(flowTaskActorTb.getTaskNodeId());
+        flowTaskActorTb.setTaskNodeId(flowTaskTb.getTaskNodeId());
         return flowTaskActorTb;
     }
 
