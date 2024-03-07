@@ -71,7 +71,14 @@ public class TaskServiceImpl implements TaskService {
 
         moveTaskToHis(flowTaskTb, taskState);
 
-        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, remarks, taskState);
+        //如果是撤销任务，提交事件绑定到发起人节点
+        FlowHisCommitTb flowHisCommitTb = null;
+        if (taskState == TaskState.revoke) {
+            FlowHisTaskTb flowHisTaskTb = flowHisTaskTbMapper.selectAllByInstanceId(flowTaskTb.getInstanceId()).get(0);
+            flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, taskState);
+        } else {
+            flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, remarks, taskState);
+        }
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
 
@@ -79,7 +86,6 @@ public class TaskServiceImpl implements TaskService {
 
         return true;
     }
-
 
 
     private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
@@ -117,7 +123,7 @@ public class TaskServiceImpl implements TaskService {
     public List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution) {
         List<FlowTaskTb> list = new ArrayList<>();
         FlowTaskTb flowTaskTb = createTaskBase(nodeModel, execution);
-        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel, execution.getFlowInstanceTb().getCreateId(),execution.getProcessModel().getApproveAdmin());
+        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel, execution.getFlowInstanceTb().getCreateId(), execution.getProcessModel().getApproveAdmin());
         // 处理流程任务
         int nodeType = nodeModel.getNodeType();
 
@@ -125,7 +131,7 @@ public class TaskServiceImpl implements TaskService {
             /**
              * 启动节点，直接执行，进入下一节点
              */
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution,null));
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution, null));
             execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
             nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
         } else if (NodeType.approve.getValue() == nodeType
@@ -136,7 +142,7 @@ public class TaskServiceImpl implements TaskService {
                  * 审批和处理节点，自动拒绝，自动执行直接进行处理
                  */
 
-                list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution,null));
+                list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution, null));
             } else {
                 /**
                  * 当审批人为空时
@@ -150,10 +156,10 @@ public class TaskServiceImpl implements TaskService {
                     flowHisCommitTbMapper.insert(flowHisCommitTb);
                 } else if (2 == emptyApprovalDealType) {
                     // 无审批人转指定人审批
-                    list.addAll(this.saveTask(flowTaskTb, Arrays.asList(FlowActor.of(flowTaskTb.getTenantId(), nodeModel.getEmptyApprovalActor())), performType, execution,"无审批人，转指定人审批"));
+                    list.addAll(this.saveTask(flowTaskTb, Arrays.asList(FlowActor.of(flowTaskTb.getTenantId(), nodeModel.getEmptyApprovalActor())), performType, execution, "无审批人，转指定人审批"));
                 } else if (3 == emptyApprovalDealType) {
                     // 无审批人转审批管理员审批
-                    list.addAll(this.saveTask(flowTaskTb, Arrays.asList(FlowActor.of(flowTaskTb.getTenantId(), execution.getProcessModel().getApproveAdmin())), performType, execution,"无审批人，转审批管理员审批"));
+                    list.addAll(this.saveTask(flowTaskTb, Arrays.asList(FlowActor.of(flowTaskTb.getTenantId(), execution.getProcessModel().getApproveAdmin())), performType, execution, "无审批人，转审批管理员审批"));
                 }
             }
 
@@ -161,7 +167,7 @@ public class TaskServiceImpl implements TaskService {
             /**
              * 抄送节点
              */
-            list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution,null));
+            list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution, null));
             //消息抄送
             if (Objects.nonNull(execution.getEasyFlowContext().getSeedDuplicateCopyHandler())) {
                 execution.getEasyFlowContext().getSeedDuplicateCopyHandler().handle(flowActorList, flowTaskTb.getInstanceId());
@@ -174,7 +180,7 @@ public class TaskServiceImpl implements TaskService {
              */
             FlowTaskTb cloneTask = flowTaskTb.cloneTask();
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
-            list.addAll(this.saveTask(cloneTask, flowActorList, performType, execution,null));
+            list.addAll(this.saveTask(cloneTask, flowActorList, performType, execution, null));
         }
         // 更新当前执行节点信息，抄送节点除外
         if (NodeType.copy.getValue() != nodeType && NodeType.start.getValue() != nodeType) {
@@ -249,7 +255,7 @@ public class TaskServiceImpl implements TaskService {
         return flowTaskTbs;
     }
 
-    private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution,String remarks) {
+    private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution, String remarks) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
         if (PerformType.start == performType) {

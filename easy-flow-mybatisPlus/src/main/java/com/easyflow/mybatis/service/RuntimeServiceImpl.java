@@ -3,6 +3,7 @@ package com.easyflow.mybatis.service;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import com.easyflow.engine.enums.EventType;
+import com.easyflow.engine.exception.EasyFlowException;
 import com.easyflow.engine.listener.InstanceListener;
 import com.easyflow.engine.model.ProcessModel;
 import com.easyflow.engine.model.SelfFlowActor;
@@ -17,7 +18,6 @@ import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.InstanceState;
-import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.TaskState;
 import com.easyflow.engine.model.NodeModel;
 import lombok.extern.slf4j.Slf4j;
@@ -43,13 +43,16 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     private final InstanceListener instanceListener;
 
-    public RuntimeServiceImpl(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper, QueryService queryService, TaskService taskService, InstanceListener instanceListener) {
+    private final FlowHisCommitTbMapper flowHisCommitTbMapper;
+
+    public RuntimeServiceImpl(FlowExtInstanceTbMapper flowExtInstanceTbMapper, FlowInstanceTbMapper flowInstanceTbMapper, FlowHisInstanceTbMapper flowHisInstanceTbMapper, QueryService queryService, TaskService taskService, InstanceListener instanceListener, FlowHisCommitTbMapper flowHisCommitTbMapper) {
         this.flowExtInstanceTbMapper = flowExtInstanceTbMapper;
         this.flowInstanceTbMapper = flowInstanceTbMapper;
         this.flowHisInstanceTbMapper = flowHisInstanceTbMapper;
         this.queryService = queryService;
         this.taskService = taskService;
         this.instanceListener = instanceListener;
+        this.flowHisCommitTbMapper = flowHisCommitTbMapper;
     }
 
 
@@ -121,6 +124,10 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     @Override
     public boolean revoke(Long instanceId, FlowActor flowActor, String remarks) {
+           List<FlowHisCommitTb> flowHisCommitTbList= flowHisCommitTbMapper.selectAllByInstanceId(instanceId);
+           if(CollectionUtil.isNotEmpty(flowHisCommitTbList)&&flowHisCommitTbList.size()>1){
+               throw new EasyFlowException("The process has been executed and cannot be recalled");
+           }
         return forceComplete(instanceId, flowActor,  InstanceState.revoke, EventType.revoke,remarks);
     }
 

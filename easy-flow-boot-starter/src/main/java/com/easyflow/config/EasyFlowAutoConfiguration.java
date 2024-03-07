@@ -46,8 +46,9 @@ public class EasyFlowAutoConfiguration {
                                             FlowHisInstanceTbMapper flowHisInstanceTbMapper,
                                             QueryService queryService,
                                             TaskService taskService,
-                                            @Autowired(required = false) InstanceListener instanceListener) {
-        return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, queryService, taskService, instanceListener);
+                                            @Autowired(required = false) InstanceListener instanceListener,
+                                            FlowHisCommitTbMapper flowHisCommitTbMapper) {
+        return new RuntimeServiceImpl(flowExtInstanceTbMapper, flowInstanceTbMapper, flowHisInstanceTbMapper, queryService, taskService, instanceListener, flowHisCommitTbMapper);
     }
 
     @Bean
