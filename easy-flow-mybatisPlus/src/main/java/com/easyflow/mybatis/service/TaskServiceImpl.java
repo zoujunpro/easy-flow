@@ -71,14 +71,7 @@ public class TaskServiceImpl implements TaskService {
 
         moveTaskToHis(flowTaskTb, taskState);
 
-        //如果是撤销任务，提交事件绑定到发起人节点
-        FlowHisCommitTb flowHisCommitTb = null;
-        if (taskState == TaskState.revoke) {
-            FlowHisTaskTb flowHisTaskTb = flowHisTaskTbMapper.selectAllByInstanceId(flowTaskTb.getInstanceId()).get(0);
-            flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, taskState);
-        } else {
-            flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, remarks, taskState);
-        }
+        FlowHisCommitTb  flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, remarks, taskState);
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
 
