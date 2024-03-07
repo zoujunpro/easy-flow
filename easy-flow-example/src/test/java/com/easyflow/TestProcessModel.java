@@ -12,6 +12,8 @@ public class TestProcessModel {
         ProcessModel processModel = new ProcessModel();
         processModel.setProcessName("测试流程");
         processModel.setProcessKey("process");
+        processModel.setRemark("流程备注");
+        processModel.setApproveAdmin(new NodeActor("1","流程管理员"));
         processModel.setInstanceUrl("");
         processModel.setNodeConfig(getRootNodeModel());
         System.out.println(JSONUtil.toJsonStr(processModel));
@@ -49,6 +51,8 @@ public class TestProcessModel {
         nodeModel.setTerm(null);
         nodeModel.setTermMode(1);
         nodeModel.setExamineMode(2);
+        nodeModel.setEmptyApprovalDealType(2);
+        nodeModel.setEmptyApprovalActor(new NodeActor("1","空审批人员审批"));
         nodeModel.setConditionNodes(null);
         nodeModel.setNoticeType(null);
         nodeModel.setExtendConfig(null);
