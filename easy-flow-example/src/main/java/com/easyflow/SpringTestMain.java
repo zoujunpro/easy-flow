@@ -5,6 +5,7 @@ import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.enums.NodeType;
 import com.easyflow.engine.enums.UseScope;
 import com.easyflow.engine.handler.TaskActorProvider;
+import com.easyflow.engine.model.NodeActor;
 import com.easyflow.engine.model.NodeModel;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -25,7 +26,7 @@ public class SpringTestMain {
     public TaskActorProvider taskActorProvider() {
         return new TaskActorProvider() {
             @Override
-            public List<FlowActor> getNodeActorUserList(NodeModel nodeModel,String applyUserId) {
+            public List<FlowActor> getNodeActorUserList(NodeModel nodeModel, String applyUserId, NodeActor nodeActor) {
                 List<FlowActor> flowActorList = new ArrayList<>();
                 FlowActor flowActor = new FlowActor();
                 flowActor.setTenantId("1");

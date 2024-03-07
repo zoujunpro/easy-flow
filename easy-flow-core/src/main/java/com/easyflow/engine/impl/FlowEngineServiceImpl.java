@@ -114,7 +114,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 nodeModel.getNodeActorList().clear();
                 nodeModel.getNodeActorList().add(new NodeActor(flowHisInstanceTb.getCreateId(), flowHisInstanceTb.getCreateName()));
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType() || NodeType.copy.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId());
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId(),processModel.getApproveAdmin());
                 List<NodeActor> nodeActorList = flowActorList.stream().map(actor -> new NodeActor(actor.getCreateId(), actor.getCreateName())).collect(Collectors.toList());
                 nodeModel.setNodeActorList(nodeActorList);
             }
@@ -136,7 +136,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 nodeModel.getNodeActorList().clear();
                 nodeModel.getNodeActorList().add(new NodeActor(flowActor.getCreateId(), flowActor.getCreateName()));
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType() || NodeType.copy.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowActor.getCreateId());
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowActor.getCreateId(),processModel.getApproveAdmin());
                 List<NodeActor> nodeActorList = flowActorList.stream().map(actor -> new NodeActor(actor.getCreateId(), actor.getCreateName())).collect(Collectors.toList());
                 nodeModel.setNodeActorList(nodeActorList);
             }
@@ -149,7 +149,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         FlowProcessTb flowProcessTb = getProcessService().getProcessById(processId);
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
         NodeModel rootNode = processModel.getNodeConfig();
-        List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(rootNode, null);
+        List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(rootNode, null,processModel.getApproveAdmin());
         return flowActorList.stream().map(FlowActor::getCreateId).collect(Collectors.toList());
     }
 
@@ -208,7 +208,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             /**
              *  顺签，如果还有下一位审批人，则进行任务创建
              */
-            List<FlowActor> flowActorList = getContext().getTaskActorProvider().getNodeActorUserList(currentNode, flowInstanceTb.getCreateId());
+            List<FlowActor> flowActorList = getContext().getTaskActorProvider().getNodeActorUserList(currentNode, flowInstanceTb.getCreateId(),processModel.getApproveAdmin());
 
             if (CollectionUtil.isEmpty(flowActorList)) {
                 throw new EasyFlowException("node user to execute");

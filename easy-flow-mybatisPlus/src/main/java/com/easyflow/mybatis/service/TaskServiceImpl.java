@@ -116,7 +116,7 @@ public class TaskServiceImpl implements TaskService {
     public List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution) {
         List<FlowTaskTb> list = new ArrayList<>();
         FlowTaskTb flowTaskTb = createTaskBase(nodeModel, execution);
-        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel, execution.getFlowInstanceTb().getCreateId());
+        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel, execution.getFlowInstanceTb().getCreateId(),null);
         // 处理流程任务
         int nodeType = nodeModel.getNodeType();
 
