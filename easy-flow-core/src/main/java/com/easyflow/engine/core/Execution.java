@@ -41,19 +41,21 @@ public class Execution {
         this.nextFlowActor = nextFlowActor;
     }
 
-    public Execution(FlowTaskTb flowTaskTb, Map<String, Object> args, FlowActor flowActor, FlowInstanceTb flowInstanceTb, EasyFlowContext easyFlowContext) {
+    public Execution(FlowTaskTb flowTaskTb, Map<String, Object> args, FlowActor flowActor, FlowInstanceTb flowInstanceTb, ProcessModel processModel,EasyFlowContext easyFlowContext) {
         this.args = args;
         this.flowTaskTb = flowTaskTb;
         this.flowActor = flowActor;
         this.flowInstanceTb = flowInstanceTb;
         this.easyFlowContext = easyFlowContext;
+        this.processModel=processModel;
     }
 
-    public Execution(Map<String, Object> args, FlowActor flowActor, FlowInstanceTb flowInstanceTb, EasyFlowContext easyFlowContext) {
+    public Execution(Map<String, Object> args, FlowActor flowActor, FlowInstanceTb flowInstanceTb,ProcessModel processModel, EasyFlowContext easyFlowContext) {
         this.args = args;
         this.flowActor = flowActor;
         this.flowInstanceTb = flowInstanceTb;
         this.easyFlowContext = easyFlowContext;
+        this.processModel=processModel;
     }
 
     public TaskActorProvider getTaskActorProvider() {

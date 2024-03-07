@@ -231,10 +231,12 @@ public class NodeModel {
         FlowActor flowActor = execution.getFlowActor();
         FlowInstanceTb flowInstanceTb = execution.getFlowInstanceTb();
         Map<String, Object> args = execution.getArgs();
+        ProcessModel processModel=execution.getProcessModel();
         Assert.notNull(easyFlowContext, "EasyFlowContext parameter cannot be empty");
         Assert.notNull(flowTaskTb, "FlowTaskTb parameter cannot be empty");
         Assert.notNull(flowActor, "FlowActor parameter cannot be empty");
         Assert.notNull(flowInstanceTb, "FlowInstanceTb parameter cannot be empty");
+        Assert.notNull(processModel, "processModel parameter cannot be empty");
         // 执行流程节点
         if (CollectionUtil.isNotEmpty(this.getConditionNodes())) {
             Assert.notEmpty(args, "Execution parameter cannot be empty");
@@ -264,7 +266,7 @@ public class NodeModel {
         if (Objects.equals(this.getNodeType(), NodeType.approve.getValue())
                 || Objects.equals(this.getNodeType(), NodeType.copy.getValue())
                 || Objects.equals(this.getNodeType(), NodeType.deal.getValue())) {
-            easyFlowContext.createTask(this, new Execution(flowTaskTb, args, flowActor, flowInstanceTb, easyFlowContext));
+            easyFlowContext.createTask(this, new Execution(flowTaskTb, args, flowActor, flowInstanceTb,processModel, easyFlowContext));
         }
 
         /*

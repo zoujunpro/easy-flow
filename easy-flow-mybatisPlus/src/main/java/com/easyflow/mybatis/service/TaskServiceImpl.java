@@ -13,6 +13,7 @@ import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.*;
 import com.easyflow.engine.listener.TaskListener;
 import com.easyflow.engine.model.NodeModel;
+import com.easyflow.engine.model.ProcessModel;
 import com.easyflow.mybatis.mapper.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -116,7 +117,7 @@ public class TaskServiceImpl implements TaskService {
     public List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution) {
         List<FlowTaskTb> list = new ArrayList<>();
         FlowTaskTb flowTaskTb = createTaskBase(nodeModel, execution);
-        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel, execution.getFlowInstanceTb().getCreateId(),null);
+        List<FlowActor> flowActorList = execution.getTaskActorProvider().getNodeActorUserList(nodeModel, execution.getFlowInstanceTb().getCreateId(),execution.getProcessModel().getApproveAdmin());
         // 处理流程任务
         int nodeType = nodeModel.getNodeType();
 
