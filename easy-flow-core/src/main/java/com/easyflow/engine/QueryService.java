@@ -70,5 +70,7 @@ public interface QueryService {
 
     FlowHisCommitTb getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(Long instanceId,String taskNodeId,String createId);
 
+    List<FlowTaskTb> findAllActiveTask();
+
 
 }

@@ -113,5 +113,10 @@ public class QueryServiceImpl implements QueryService {
         return flowHisCommitTbMapper.selectOneByInstanceIdAndTaskNodeIdAndCreateId(instanceId, taskNodeId, createId);
     }
 
+    @Override
+    public List<FlowTaskTb> findAllActiveTask() {
+        return flowTaskTbMapper.selectList(null);
+    }
+
 
 }
