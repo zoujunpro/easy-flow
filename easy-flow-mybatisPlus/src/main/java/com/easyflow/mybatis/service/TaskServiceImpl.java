@@ -69,9 +69,9 @@ public class TaskServiceImpl implements TaskService {
 
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
-        moveTaskToHis(flowTaskTb, taskState);
+       FlowHisTaskTb flowHisTaskTb= moveTaskToHis(flowTaskTb, taskState);
 
-        FlowHisCommitTb  flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, remarks, taskState);
+        FlowHisCommitTb  flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, taskState);
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
 
@@ -81,7 +81,7 @@ public class TaskServiceImpl implements TaskService {
     }
 
 
-    private boolean moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
+    private FlowHisTaskTb moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
 
         FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
 
@@ -108,7 +108,7 @@ public class TaskServiceImpl implements TaskService {
         }
         flowTaskTbMapper.deleteById(flowTaskTb.getId());
 
-        return true;
+        return flowHisTaskTb;
     }
 
 
@@ -143,9 +143,9 @@ public class TaskServiceImpl implements TaskService {
                 Integer emptyApprovalDealType = nodeModel.getEmptyApprovalDealType();
                 if (1 == emptyApprovalDealType) {
                     // 直接拒绝
-                    moveTaskToHis(flowTaskTb, TaskState.reject);
+                   FlowHisTaskTb flowHisTaskTb= moveTaskToHis(flowTaskTb, TaskState.reject);
                     //记录提交记录
-                    FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
+                    FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowHisTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
                     flowHisCommitTbMapper.insert(flowHisCommitTb);
                 } else if (2 == emptyApprovalDealType) {
                     // 无审批人转指定人审批
@@ -240,7 +240,7 @@ public class TaskServiceImpl implements TaskService {
 
             execution.setFlowTaskTb(flowHisTaskTb);
             //记录系统自动提交
-            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, null, taskState);
+            FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, null, taskState);
             flowHisCommitTbMapper.insert(flowHisCommitTb);
 
             taskNotify(EventType.complete, () -> flowHisTaskTb);
@@ -314,7 +314,7 @@ public class TaskServiceImpl implements TaskService {
                 flowHisTaskActorTbMapper.insert(flowTaskActorTb);
 
                 //记录提交记录
-                FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowTaskTb, null, TaskState.complete);
+                FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, null, TaskState.complete);
                 flowHisCommitTbMapper.insert(flowHisCommitTb);
             });
             execution.setFlowTaskTb(flowHisTaskTb);

@@ -55,22 +55,22 @@ public class FlowHisCommitTb extends FlowEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public static FlowHisCommitTb of(FlowActor flowActor, FlowTaskTb flowTaskTb, String remarks, TaskState taskState) {
-        CommitType commitType = CommitType.getCommitType(taskState.getValue(), flowTaskTb.getTaskType());
+    public static FlowHisCommitTb of(FlowActor flowActor, FlowHisTaskTb flowHisTaskTb, String remarks, TaskState taskState) {
+        CommitType commitType = CommitType.getCommitType(taskState.getValue(), flowHisTaskTb.getTaskType());
         Assert.notNull(commitType,"commitType error");
         FlowHisCommitTb flowHisCommitTb = new FlowHisCommitTb();
         flowHisCommitTb.setMessage(remarks);
-        flowHisCommitTb.setInstanceId(flowTaskTb.getInstanceId());
-        flowHisCommitTb.setTaskId(flowTaskTb.getId());
+        flowHisCommitTb.setInstanceId(flowHisTaskTb.getInstanceId());
+        flowHisCommitTb.setTaskId(flowHisTaskTb.getId());
         flowHisCommitTb.setCreateTime(DateUtil.date());
-        flowHisCommitTb.setTaskName(flowTaskTb.getTaskName());
-        flowHisCommitTb.setTenantId(flowTaskTb.getTenantId());
+        flowHisCommitTb.setTaskName(flowHisTaskTb.getTaskName());
+        flowHisCommitTb.setTenantId(flowHisTaskTb.getTenantId());
         if (flowActor != null) {
             flowHisCommitTb.setFlowCreator(flowActor);
         }
         flowHisCommitTb.setCommitType(commitType.getType());
         flowHisCommitTb.setCommitDesc(commitType.getDesc());
-        flowHisCommitTb.setTaskNodeId(flowTaskTb.getTaskNodeId());
+        flowHisCommitTb.setTaskNodeId(flowHisTaskTb.getTaskNodeId());
         return flowHisCommitTb;
     }
 }
