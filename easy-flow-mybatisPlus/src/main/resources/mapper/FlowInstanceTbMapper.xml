@@ -22,6 +22,7 @@
             <result property="endTime" column="end_time" jdbcType="TIMESTAMP"/>
             <result property="instanceNo" column="instance_no" jdbcType="VARCHAR"/>
             <result property="businessKey" column="business_key" jdbcType="VARCHAR"/>
+            <result property="instanceName" column="instance_name" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -30,6 +31,6 @@
         create_time,current_node_id,current_node_name,
         expire_time,last_update_name,last_update_time,
         priority,instance_state,end_time,
-        instance_no,business_key
+        instance_no,business_key,instance_name
     </sql>
 </mapper>

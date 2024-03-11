@@ -92,6 +92,8 @@ public class FlowInstanceTb extends FlowEntity implements Serializable {
      */
     private String businessKey;
 
+    private String instanceName;
+
 
     private static final long serialVersionUID = 1L;
 

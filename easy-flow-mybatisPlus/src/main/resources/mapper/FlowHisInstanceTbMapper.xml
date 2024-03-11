@@ -23,6 +23,8 @@
             <result property="lastUpdateTime" column="last_update_time" jdbcType="TIMESTAMP"/>
             <result property="duration" column="duration" jdbcType="BIGINT"/>
             <result property="instanceState" column="instance_state" jdbcType="TINYINT"/>
+            <result property="instanceName" column="instance_name" jdbcType="VARCHAR"/>
+
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -31,6 +33,6 @@
         parent_instance_id,priority,instance_no,
         business_key,variable,current_node_id,current_node_name,
         expire_time,last_update_name,last_update_time,
-        duration,instance_state
+        duration,instance_state,instance_name
     </sql>
 </mapper>

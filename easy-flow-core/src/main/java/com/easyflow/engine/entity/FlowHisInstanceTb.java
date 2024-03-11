@@ -13,11 +13,10 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 
  * @TableName flow_his_instance_tb
  */
 @Data
-@TableName(value ="flow_his_instance_tb")
+@TableName(value = "flow_his_instance_tb")
 public class FlowHisInstanceTb extends FlowEntity implements Serializable {
     /**
      * 主键ID
@@ -86,17 +85,18 @@ public class FlowHisInstanceTb extends FlowEntity implements Serializable {
     private Date endTime;
 
     /**
-     *  1审批中，
- 2审批通过，
- 3审批拒绝，
- 4撤销审批，
- 5超时结束
+     * 1审批中，
+     * 2审批通过，
+     * 3审批拒绝，
+     * 4撤销审批，
+     * 5超时结束
      */
     private Integer instanceState;
 
+    private String instanceName;
+
     @TableField(exist = false)
     private static final long serialVersionUID = 1L;
-
 
 
     public static FlowHisInstanceTb of(FlowInstanceTb instanceTb, InstanceState instanceState) {
@@ -109,8 +109,8 @@ public class FlowHisInstanceTb extends FlowEntity implements Serializable {
         his.processId = instanceTb.getProcessId();
         his.parentInstanceId = instanceTb.getParentInstanceId();
         his.priority = instanceTb.getPriority();
-        his.currentNodeName=instanceTb.getCurrentNodeName();
-        his.currentNodeId=instanceTb.getCurrentNodeId();
+        his.currentNodeName = instanceTb.getCurrentNodeName();
+        his.currentNodeId = instanceTb.getCurrentNodeId();
         his.instanceNo = instanceTb.getInstanceNo();
         his.businessKey = instanceTb.getBusinessKey();
         his.variable = instanceTb.getVariable();
@@ -118,6 +118,7 @@ public class FlowHisInstanceTb extends FlowEntity implements Serializable {
         his.lastUpdateName = instanceTb.getLastUpdateName();
         his.lastUpdateTime = instanceTb.getLastUpdateTime();
         his.instanceState = instanceState.getValue();
+        his.instanceName = instanceTb.getInstanceName();
         if (InstanceState.active != instanceState) {
             his.calculateDuration();
         }
@@ -129,6 +130,6 @@ public class FlowHisInstanceTb extends FlowEntity implements Serializable {
      */
     public void calculateDuration() {
         this.endTime = DateUtil.date();
-        this.duration = DateUtil.between(this.createTime,this.endTime, DateUnit.MINUTE);
+        this.duration = DateUtil.between(this.createTime, this.endTime, DateUnit.MINUTE);
     }
 }
