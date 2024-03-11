@@ -82,7 +82,7 @@ public class FlowHisTaskActorTb implements Serializable {
         flowHisTaskActorTb.setActorId(flowTaskActorTb.getActorId());
         flowHisTaskActorTb.setActorName(flowTaskActorTb.getActorName());
         flowHisTaskActorTb.setActorType(flowTaskActorTb.getActorType());
-        flowHisTaskActorTb.setTaskNodeId(flowHisTaskActorTb.getTaskNodeId());
+        flowHisTaskActorTb.setTaskNodeId(flowTaskActorTb.getTaskNodeId());
         return flowHisTaskActorTb;
     }
 
