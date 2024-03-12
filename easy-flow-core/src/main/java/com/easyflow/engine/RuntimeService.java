@@ -23,7 +23,7 @@ public interface RuntimeService {
      * @param nodeModel
      * @return
      */
-    FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel nodeModel, Supplier<List<SelfFlowActor>> supplier);
+    FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel nodeModel, Supplier<List<SelfFlowActor>> supplier,String instanceName);
 
     /***
      * 流程实例审批完成

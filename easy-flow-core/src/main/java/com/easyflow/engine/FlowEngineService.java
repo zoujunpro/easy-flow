@@ -39,16 +39,16 @@ public interface FlowEngineService {
         return getContext().getQueryService();
     }
 
-    Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier);
+    Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName);
 
-    default Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args) {
-        return startInstanceByProcessId(processId, flowActor, args, null);
+    default Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args,String instanceName) {
+        return startInstanceByProcessId(processId, flowActor, args, null,instanceName);
     }
 
-    Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier);
+    Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName);
 
-    default Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args) {
-        return startInstanceByProcessKey(processKey, version, flowActor, args, null);
+    default Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args,String instanceName) {
+        return startInstanceByProcessKey(processKey, version, flowActor, args, null,instanceName);
     }
 
     boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks);
