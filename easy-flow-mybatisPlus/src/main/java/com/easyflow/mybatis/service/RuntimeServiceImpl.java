@@ -57,15 +57,15 @@ public class RuntimeServiceImpl implements RuntimeService {
 
 
     @Override
-    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel currentNodeModel, Supplier<List<SelfFlowActor>> supplier,String instanceName) {
-        String modelContent=flowProcessTb.getModelContent();
-        if(supplier!=null){
+    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel currentNodeModel, Supplier<List<SelfFlowActor>> supplier, String instanceName) {
+        String modelContent = flowProcessTb.getModelContent();
+        if (supplier != null) {
             List<SelfFlowActor> selfFlowActorList = supplier.get();
             if (CollectionUtil.isNotEmpty(selfFlowActorList)) {
                 Map<String, SelfFlowActor> stringSelfFlowActorMap = selfFlowActorList.stream().collect(Collectors.toMap(SelfFlowActor::getNodeId, selfFlowActor -> selfFlowActor));
                 ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
                 processModel.buildSelfFlowActor(stringSelfFlowActorMap, processModel.getNodeConfig());
-                modelContent=EasyFlowContext.toJson(processModel);
+                modelContent = EasyFlowContext.toJson(processModel);
             }
         }
 
@@ -125,22 +125,27 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     @Override
     public boolean revoke(Long instanceId, FlowActor flowActor, String remarks) {
-           List<FlowHisCommitTb> flowHisCommitTbList= flowHisCommitTbMapper.selectAllByInstanceId(instanceId);
-           if(CollectionUtil.isNotEmpty(flowHisCommitTbList)&&flowHisCommitTbList.size()>1){
-               throw new EasyFlowException("The process has been executed and cannot be recalled");
-           }
-        return forceComplete(instanceId, flowActor,  InstanceState.revoke, EventType.revoke,remarks);
+        List<FlowHisCommitTb> flowHisCommitTbList = flowHisCommitTbMapper.selectAllByInstanceId(instanceId);
+        if (CollectionUtil.isNotEmpty(flowHisCommitTbList) && flowHisCommitTbList.size() > 1) {
+            throw new EasyFlowException("The process has been executed and cannot be recalled");
+        }
+        return forceComplete(instanceId, flowActor, InstanceState.revoke, EventType.revoke, remarks);
     }
 
-    public boolean forceComplete(Long instanceId, FlowActor flowActor,  InstanceState instanceState, EventType eventType,String remarks) {
+    public boolean forceComplete(Long instanceId, FlowActor flowActor, InstanceState instanceState, EventType eventType, String remarks) {
         FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(instanceId);
         Assert.notNull(flowInstanceTb, "instance is not active");
         List<FlowTaskTb> taskTbList = queryService.getTasksByInstanceId(instanceId);
+        FlowHisTaskTb flowHisTaskTb = null;
         if (CollectionUtil.isNotEmpty(taskTbList)) {
-            taskTbList.forEach(flowTaskTb -> {
-                taskService.executeTask(flowTaskTb.getId(), flowActor, TaskState.of(instanceState), eventType,remarks);
-            });
+            for (FlowTaskTb flowTaskTb : taskTbList) {
+                flowHisTaskTb = taskService.moveTaskToHis(flowTaskTb, TaskState.of(instanceState));
+            }
         }
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, TaskState.of(instanceState));
+
+        flowHisCommitTbMapper.insert(flowHisCommitTb);
+
         flowInstanceTbMapper.deleteById(instanceId);
 
         FlowHisInstanceTb flowHisInstanceTb = flowHisInstanceTbMapper.selectById(instanceId);
@@ -157,6 +162,6 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     @Override
     public boolean reject(Long instanceId, FlowActor flowActor) {
-        return forceComplete(instanceId, flowActor, InstanceState.reject, EventType.reject,null);
+        return forceComplete(instanceId, flowActor, InstanceState.reject, EventType.reject, null);
     }
 }

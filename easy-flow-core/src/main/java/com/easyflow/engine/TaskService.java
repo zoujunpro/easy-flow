@@ -4,6 +4,7 @@ import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.FlowHisCommitTb;
+import com.easyflow.engine.entity.FlowHisTaskTb;
 import com.easyflow.engine.entity.FlowTaskTb;
 import com.easyflow.engine.enums.EventType;
 import com.easyflow.engine.enums.TaskState;
@@ -32,7 +33,7 @@ public interface TaskService {
      */
     boolean executeTask(Long taskId, FlowActor flowActor, TaskState taskState, EventType eventType,String remarks);
 
-
+    FlowHisTaskTb moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState);
 
     List<FlowTaskTb> createTask(NodeModel nodeModel, Execution execution);
 

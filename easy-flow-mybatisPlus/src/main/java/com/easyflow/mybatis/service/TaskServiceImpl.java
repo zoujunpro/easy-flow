@@ -2,7 +2,6 @@ package com.easyflow.mybatis.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.map.MapUtil;
 import com.baomidou.mybatisplus.core.toolkit.Assert;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.easyflow.engine.TaskService;
@@ -10,10 +9,12 @@ import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
-import com.easyflow.engine.enums.*;
+import com.easyflow.engine.enums.EventType;
+import com.easyflow.engine.enums.NodeType;
+import com.easyflow.engine.enums.PerformType;
+import com.easyflow.engine.enums.TaskState;
 import com.easyflow.engine.listener.TaskListener;
 import com.easyflow.engine.model.NodeModel;
-import com.easyflow.engine.model.ProcessModel;
 import com.easyflow.mybatis.mapper.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -69,9 +70,9 @@ public class TaskServiceImpl implements TaskService {
 
         Assert.notNull(flowTaskTb, "data error: flowTaskTb(taskId=" + taskId + ") not exit ");
 
-       FlowHisTaskTb flowHisTaskTb= moveTaskToHis(flowTaskTb, taskState);
+        FlowHisTaskTb flowHisTaskTb = moveTaskToHis(flowTaskTb, taskState);
 
-        FlowHisCommitTb  flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, taskState);
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, taskState);
 
         flowHisCommitTbMapper.insert(flowHisCommitTb);
 
@@ -80,8 +81,8 @@ public class TaskServiceImpl implements TaskService {
         return true;
     }
 
-
-    private FlowHisTaskTb moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
+    @Override
+    public FlowHisTaskTb moveTaskToHis(FlowTaskTb flowTaskTb, TaskState taskState) {
 
         FlowHisTaskTb flowHisTaskTb = FlowHisTaskTb.of(flowTaskTb, taskState);
 
@@ -143,7 +144,7 @@ public class TaskServiceImpl implements TaskService {
                 Integer emptyApprovalDealType = nodeModel.getEmptyApprovalDealType();
                 if (1 == emptyApprovalDealType) {
                     // 直接拒绝
-                   FlowHisTaskTb flowHisTaskTb= moveTaskToHis(flowTaskTb, TaskState.reject);
+                    FlowHisTaskTb flowHisTaskTb = moveTaskToHis(flowTaskTb, TaskState.reject);
                     //记录提交记录
                     FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowHisTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
                     flowHisCommitTbMapper.insert(flowHisCommitTb);
