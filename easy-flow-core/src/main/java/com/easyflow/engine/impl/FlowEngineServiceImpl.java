@@ -88,7 +88,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             for (FlowTaskTb flowTaskTb : flowTaskTbList) {
                 FlowTaskActorTb flowTaskActorTb = getQueryService().getActiveTaskActorByTaskId(flowTaskTb.getId(), flowActor.getCreateId());
                 if (flowTaskActorTb != null) {
-                    return flowTaskTbList.get(0);
+                    return flowTaskTb;
                 }
             }
         }
