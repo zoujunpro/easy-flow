@@ -35,5 +35,5 @@ public interface RuntimeService {
 
     boolean revoke(Long instanceId, FlowActor flowActor, String remarks);
 
-    boolean reject(Long instanceId, FlowActor flowActor);
+    boolean reject(Long instanceId, FlowActor flowActor,String remarks);
 }

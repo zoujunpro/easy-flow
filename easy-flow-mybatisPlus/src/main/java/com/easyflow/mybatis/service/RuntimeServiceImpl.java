@@ -161,7 +161,7 @@ public class RuntimeServiceImpl implements RuntimeService {
 
 
     @Override
-    public boolean reject(Long instanceId, FlowActor flowActor) {
-        return forceComplete(instanceId, flowActor, InstanceState.reject, EventType.reject, null);
+    public boolean reject(Long instanceId, FlowActor flowActor,String remarks) {
+        return forceComplete(instanceId, flowActor, InstanceState.reject, EventType.reject, remarks);
     }
 }

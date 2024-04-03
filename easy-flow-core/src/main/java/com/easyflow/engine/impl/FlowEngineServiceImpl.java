@@ -164,7 +164,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
         Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
 
-        return getRuntimeService().reject(instanceId, flowActor);
+        return getRuntimeService().reject(instanceId, flowActor,remarks);
 
     }
 
