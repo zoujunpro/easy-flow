@@ -129,7 +129,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         if (flowProcessTb == null) {
             return null;
         }
-        ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
+        ProcessModel processModel = EasyFlowContext.parseProcessModelNoBuildParent(flowProcessTb.getModelContent());
         List<NodeModel> nodeModelList = processModel.findPreExecutionModel(args, this.flowContext);
         for (NodeModel nodeModel : nodeModelList) {
             if (NodeType.start.getValue() == nodeModel.getNodeType()) {
