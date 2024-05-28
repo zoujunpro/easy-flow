@@ -63,6 +63,10 @@ public class EasyFlowContext {
         return PROCESS_MODEL_PARSER.parse(content);
     }
 
+    public static ProcessModel parseProcessModelNoBuildParent(String content) {
+        return PROCESS_MODEL_PARSER.parseNoBuildParent(content);
+    }
+
     /**
      * 流程 JSON 处理器，默认 jackson 实现
      * 使用其它json框架可在初始化时赋值该静态属性

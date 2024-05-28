@@ -11,4 +11,6 @@ public interface ProcessModelParser {
      * @return 流程模型
      */
     ProcessModel parse(String content);
+
+    ProcessModel parseNoBuildParent(String content);
 }

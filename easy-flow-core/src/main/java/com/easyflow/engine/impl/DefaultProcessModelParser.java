@@ -13,4 +13,10 @@ public class DefaultProcessModelParser implements ProcessModelParser {
         processModel.buildParentNode(processModel.getNodeConfig());
         return processModel;
     }
+
+    @Override
+    public ProcessModel parseNoBuildParent(String content) {
+        ProcessModel processModel = EasyFlowContext.fromJson(content, ProcessModel.class);
+        return processModel;
+    }
 }

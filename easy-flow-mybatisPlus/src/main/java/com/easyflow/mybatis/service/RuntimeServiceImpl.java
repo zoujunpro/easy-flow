@@ -5,6 +5,7 @@ import cn.hutool.core.date.DateUtil;
 import com.easyflow.engine.enums.EventType;
 import com.easyflow.engine.exception.EasyFlowException;
 import com.easyflow.engine.listener.InstanceListener;
+import com.easyflow.engine.model.NodeActor;
 import com.easyflow.engine.model.ProcessModel;
 import com.easyflow.engine.model.SelfFlowActor;
 import com.easyflow.mybatis.mapper.FlowExtInstanceTbMapper;
@@ -62,8 +63,8 @@ public class RuntimeServiceImpl implements RuntimeService {
         if (supplier != null) {
             List<SelfFlowActor> selfFlowActorList = supplier.get();
             if (CollectionUtil.isNotEmpty(selfFlowActorList)) {
-                Map<String, SelfFlowActor> stringSelfFlowActorMap = selfFlowActorList.stream().collect(Collectors.toMap(SelfFlowActor::getNodeId, selfFlowActor -> selfFlowActor));
-                ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
+                Map<String, List<NodeActor>> stringSelfFlowActorMap = selfFlowActorList.stream().collect(Collectors.toMap(SelfFlowActor::getNodeId, selfFlowActor -> selfFlowActor.getNodeActorList()));
+                ProcessModel processModel = EasyFlowContext.parseProcessModelNoBuildParent(flowProcessTb.getModelContent());
                 processModel.buildSelfFlowActor(stringSelfFlowActorMap, processModel.getNodeConfig());
                 modelContent = EasyFlowContext.toJson(processModel);
             }

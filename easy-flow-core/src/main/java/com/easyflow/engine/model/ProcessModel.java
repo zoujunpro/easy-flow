@@ -44,13 +44,10 @@ public class ProcessModel {
     private NodeModel nodeConfig;
 
 
-    public ProcessModel buildSelfFlowActor(Map<String, SelfFlowActor> stringSelfFlowActorMap, NodeModel rootNode) {
+    public ProcessModel buildSelfFlowActor(Map<String, List<NodeActor>> stringSelfFlowActorMap, NodeModel rootNode) {
         if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
-            if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
-                SelfFlowActor selfFlowActor = stringSelfFlowActorMap.get(rootNode.getNodeId());
-                List<NodeActor> nodeActorList = selfFlowActor.getNodeActorList().stream().map(selfActor -> new NodeActor(selfActor.getId(), selfActor.getName())).collect(Collectors.toList());
+                List<NodeActor> nodeActorList = stringSelfFlowActorMap.get(rootNode.getNodeId());
                 rootNode.setNodeActorList(nodeActorList);
-            }
         }
         List<ConditionNode> conditionNodes = rootNode.getConditionNodes();
         for (ConditionNode conditionNode : conditionNodes) {
