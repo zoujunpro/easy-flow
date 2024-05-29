@@ -40,21 +40,8 @@ public interface Expression {
         if (CollectionUtil.isEmpty(conditionList)) {
             return false;
         }
-        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() + getValue(t.getValue()))
+        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() + "'"+t.getValue()+"'")
                 .collect(Collectors.joining(" && "))).collect(Collectors.joining(" || "));
         return evalFunc.apply(expr);
-    }
-
-    default Object getValue(Object value) {
-        if (value instanceof Integer) {
-            return (Integer) value;
-        } else if (value instanceof Double) {
-            return (Double) value;
-        } else if (value instanceof Long) {
-            return (Long) value;
-        } else if (value instanceof String) {
-            return "'" + (String) value + "'";
-        }
-        return value;
     }
 }
