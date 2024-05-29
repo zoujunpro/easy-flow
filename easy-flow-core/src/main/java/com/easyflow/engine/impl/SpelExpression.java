@@ -43,4 +43,15 @@ public class SpelExpression implements Expression {
         });
     }
 
+    public static void main(String[] args) {
+        ExpressionParser pa=new SpelExpressionParser();
+        EvaluationContext context = new StandardEvaluationContext();
+        context.setVariable("species","a");
+        context.setVariable("userName",70);
+        Boolean ss= pa.parseExpression("#userName>'100'").getValue(context,Boolean.class);
+
+       // boolean s=pa.parseExpression("#species == a").getValue(context,Boolean.class);
+        System.out.println(ss);
+
+    }
 }

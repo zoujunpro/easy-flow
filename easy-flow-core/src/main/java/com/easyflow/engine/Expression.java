@@ -6,6 +6,7 @@ package com.easyflow.engine;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.easyflow.engine.model.NodeExpression;
+import com.easyflow.engine.util.NumberUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -38,9 +39,9 @@ public interface Expression {
      */
     default boolean eval(List<List<NodeExpression>> conditionList, Function<String, Boolean> evalFunc) {
         if (CollectionUtil.isEmpty(conditionList)) {
-            return false;
+            return true;
         }
-        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() + "'"+t.getValue()+"'")
+        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() + (NumberUtil.isNumeric(t.getValue())?t.getValue():"'"+t.getValue()+"'"))
                 .collect(Collectors.joining(" && "))).collect(Collectors.joining(" || "));
         return evalFunc.apply(expr);
     }
