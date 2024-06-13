@@ -50,12 +50,15 @@ public class ProcessModel {
                 rootNode.setNodeActorList(nodeActorList);
         }
         List<ConditionNode> conditionNodes = rootNode.getConditionNodes();
-        for (ConditionNode conditionNode : conditionNodes) {
-            NodeModel conditionChildNode = conditionNode.getChildNode();
-            if (null != conditionChildNode) {
-                buildSelfFlowActor(stringSelfFlowActorMap, conditionChildNode);
+        if(CollectionUtil.isNotEmpty(conditionNodes)){
+            for (ConditionNode conditionNode : conditionNodes) {
+                NodeModel conditionChildNode = conditionNode.getChildNode();
+                if (null != conditionChildNode) {
+                    buildSelfFlowActor(stringSelfFlowActorMap, conditionChildNode);
+                }
             }
         }
+
         NodeModel childNode = rootNode.getChildNode();
         if (null != childNode) {
             buildSelfFlowActor(stringSelfFlowActorMap, childNode);
