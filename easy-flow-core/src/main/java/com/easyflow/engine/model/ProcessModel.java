@@ -132,10 +132,13 @@ public class ProcessModel {
                     .filter(t -> expression.eval(t.getConditionList(), args)).findFirst();
             if (conditionNodeOptional.isPresent()) {
                 NodeModel childNode = conditionNodeOptional.get().getChildNode();
-                if (NodeType.conditionApprove.getValue() != childNode.getNodeType() && NodeType.condition.getValue() != childNode.getNodeType()) {
-                    list.add(childNode);
+                if(Objects.nonNull(childNode)){
+                    if (NodeType.conditionApprove.getValue() != childNode.getNodeType() && NodeType.condition.getValue() != childNode.getNodeType()) {
+                        list.add(childNode);
+                    }
+                    findPreExecutionModel(childNode, args, easyFlowContext, list);
                 }
-                findPreExecutionModel(childNode, args, easyFlowContext, list);
+
             }
         }
 
