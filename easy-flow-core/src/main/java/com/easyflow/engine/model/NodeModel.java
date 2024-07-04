@@ -270,10 +270,10 @@ public class NodeModel {
         }
 
         /*
-         * 不存在子节点，不存在其它分支节点，当前执行节点为最后节点 执行结束流程处理器
+         * 不存在子节点，不存在其它分支节点，当前执行节点为最后节点 ，并且当前节点已执行完毕，执行结束流程处理器
          *
          */
-        if (null == this.getChildNode() && null == this.getConditionNodes()) {
+        if (null == this.getChildNode() && null == this.getConditionNodes()&& easyFlowContext.ifEndProcess()) {
             if (!this.nextNode().isPresent()) {
                 return execution.endInstance();
             }

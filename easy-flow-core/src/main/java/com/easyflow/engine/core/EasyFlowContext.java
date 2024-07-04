@@ -1,5 +1,6 @@
 package com.easyflow.engine.core;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.easyflow.engine.*;
 import com.easyflow.engine.handler.FlowJsonHandler;
@@ -122,6 +123,10 @@ public class EasyFlowContext {
         return this;
     }
 
+
+    public boolean ifEndProcess(){
+           return CollectionUtil.isEmpty(queryService.findAllActiveTask());
+    }
 
 
 }
