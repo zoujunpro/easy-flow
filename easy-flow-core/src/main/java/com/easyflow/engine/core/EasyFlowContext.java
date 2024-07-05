@@ -124,8 +124,8 @@ public class EasyFlowContext {
     }
 
 
-    public boolean ifEndProcess(){
-           return CollectionUtil.isEmpty(queryService.findAllActiveTask());
+    public boolean ifEndProcess(Long instanceId){
+           return CollectionUtil.isEmpty(queryService.getTasksByInstanceId(instanceId));
     }
 
 
