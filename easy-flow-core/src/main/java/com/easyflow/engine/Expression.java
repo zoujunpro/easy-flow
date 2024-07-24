@@ -41,7 +41,7 @@ public interface Expression {
         if (CollectionUtil.isEmpty(conditionList)) {
             return true;
         }
-        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() + (NumberUtil.isNumeric(t.getValue())?t.getValue():"'"+t.getValue()+"'"))
+        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() + (NumberUtil.isNumeric(t.getValue())?Double.valueOf(t.getValue()):"'"+t.getValue()+"'"))
                 .collect(Collectors.joining(" && "))).collect(Collectors.joining(" || "));
         return evalFunc.apply(expr);
     }
