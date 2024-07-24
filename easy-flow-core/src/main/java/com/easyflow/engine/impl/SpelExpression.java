@@ -14,6 +14,7 @@ import org.springframework.expression.spel.support.StandardEvaluationContext;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 
 /**
  * Spring el表达式解析器
@@ -37,7 +38,7 @@ public class SpelExpression implements Expression {
         return this.eval(conditionList, expr -> {
             EvaluationContext context = new StandardEvaluationContext();
             for (Entry<String, Object> entry : args.entrySet()) {
-                context.setVariable(entry.getKey(), entry.getValue());
+                context.setVariable(entry.getKey(), Objects.nonNull(entry.getValue())?entry.getValue().toString():null);
             }
             return parser.parseExpression(expr).getValue(context, Boolean.class);
         });
