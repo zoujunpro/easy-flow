@@ -132,8 +132,12 @@ public class FlowProcessTb extends FlowEntity implements Serializable {
             Assert.isTrue(easyFlowContext.getTaskActorProvider().isAllowed(nodeModel, flowActor), "no permission to execute task【" + nodeModel.getNodeName() + "】");
             //创建模型实例
             flowInstanceTb = function.apply(nodeModel);
+
+            //刷新模型数据（有自定义执行人）
+            FlowExtInstanceTb flowExtInstanceTb = easyFlowContext.getQueryService().getFlowExtInstanceByInstanceId(flowInstanceTb.getId());
+            formatModelContent(flowExtInstanceTb.getModelContent());
             //创建首个审批任务并执行
-            easyFlowContext.createTask(nodeModel,new Execution(args, flowActor, flowInstanceTb, processModel,easyFlowContext));
+            easyFlowContext.createTask(nodeModel, new Execution(args, flowActor, flowInstanceTb, processModel, easyFlowContext));
 
         }
         //返回数据

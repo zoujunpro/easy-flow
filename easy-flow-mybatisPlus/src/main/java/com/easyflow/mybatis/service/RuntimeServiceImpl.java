@@ -102,10 +102,10 @@ public class RuntimeServiceImpl implements RuntimeService {
 
         //保存扩展数据
         FlowExtInstanceTb flowExtInstanceTb = FlowExtInstanceTb.of(flowHisInstanceTb, modelContent);
-        flowExtInstanceTbMapper.insert(flowExtInstanceTb);
 
         // 流程实例监听器通知
         this.instanceNotify(EventType.create, () -> flowHisInstanceTb);
+        flowExtInstanceTbMapper.insert(flowExtInstanceTb);
     }
 
     @Override
