@@ -127,7 +127,11 @@ public class TaskServiceImpl implements TaskService {
              */
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution, null));
             execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
-            nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
+            if(nodeModel.nextNode().isPresent()){
+                nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
+            }else {
+                execution.endInstance();
+            }
         } else if (NodeType.approve.getValue() == nodeType
                 || NodeType.deal.getValue() == nodeType) {
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
