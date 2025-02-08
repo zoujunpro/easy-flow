@@ -128,7 +128,7 @@ public class RuntimeServiceImpl implements RuntimeService {
     public boolean revoke(Long instanceId, FlowActor flowActor, String remarks) {
         List<FlowHisCommitTb> flowHisCommitTbList = flowHisCommitTbMapper.selectAllByInstanceId(instanceId);
         FlowHisInstanceTb flowHisInstanceTb= flowHisInstanceTbMapper.selectById(instanceId);
-        if(InstanceState.active.getValue()==flowHisInstanceTb.getInstanceState()){
+        if(InstanceState.active.getValue()!=flowHisInstanceTb.getInstanceState()){
             throw new EasyFlowException(" the process is not active,cannot be recalled");
         }
         if(CollectionUtil.isNotEmpty(flowHisCommitTbList)&&flowHisCommitTbList.stream().map(FlowHisCommitTb::getCreateId).distinct().count()>1){
