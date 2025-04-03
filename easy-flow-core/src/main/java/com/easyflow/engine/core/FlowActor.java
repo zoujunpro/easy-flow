@@ -34,7 +34,7 @@ public class FlowActor {
 
     public static FlowActor of(String tenantId) {
         FlowActor flowActor = new FlowActor();
-        flowActor.createId = "system";
+        flowActor.createId = "-1";
         flowActor.createName = "系统";
         flowActor.tenantId = tenantId;
         return flowActor;

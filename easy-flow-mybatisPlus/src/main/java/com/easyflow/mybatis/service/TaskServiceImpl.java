@@ -148,13 +148,20 @@ public class TaskServiceImpl implements TaskService {
                 Integer emptyApprovalDealType = nodeModel.getEmptyApprovalDealType();
                 if (1 == emptyApprovalDealType) {
 
-//                    FlowHisTaskTb flowHisTaskTb = moveTaskToHis(flowTaskTb, TaskState.complete);
-//                    //记录提交记录
-//                    FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowHisTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
-//                    flowHisCommitTbMapper.insert(flowHisCommitTb);
+                   /* FlowHisTaskTb flowHisTaskTb = moveTaskToHis(flowTaskTb, TaskState.complete);
+                    //记录提交记录
+                    FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowHisTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
+                  flowHisCommitTbMapper.insert(flowHisCommitTb);*/
 
-                    // 直接通过
-                    list.addAll(this.saveTask(flowTaskTb, Arrays.asList(FlowActor.of(flowTaskTb.getTenantId())), performType, execution, "无审批人，直接通过"));
+                    //直接完成当前节点
+                    saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution);
+                    //执行下一个节点
+                    execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
+                    if (nodeModel.nextNode().isPresent()) {
+                        nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
+                    } else {
+                        execution.endInstance();
+                    }
 
                 } else if (2 == emptyApprovalDealType) {
                     // 无审批人转指定人审批
@@ -260,6 +267,7 @@ public class TaskServiceImpl implements TaskService {
     private List<FlowTaskTb> saveTask(FlowTaskTb flowTaskTb, List<FlowActor> flowActorList, PerformType performType, Execution execution, String remarks) {
         List<FlowTaskTb> flowTaskTbs = new ArrayList<>();
         flowTaskTb.setPerformType(performType.getValue());
+
         if (PerformType.start == performType) {
             /**
              * 发起任务并直接完成
