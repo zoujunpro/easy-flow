@@ -4,14 +4,12 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.easyflow.engine.Expression;
 import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
-import com.easyflow.engine.enums.InstanceState;
 import com.easyflow.engine.enums.NodeType;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.util.Assert;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -46,11 +44,11 @@ public class ProcessModel {
 
     public ProcessModel buildSelfFlowActor(Map<String, List<NodeActor>> stringSelfFlowActorMap, NodeModel rootNode) {
         if (stringSelfFlowActorMap.containsKey(rootNode.getNodeId())) {
-                List<NodeActor> nodeActorList = stringSelfFlowActorMap.get(rootNode.getNodeId());
-                rootNode.setNodeActorList(nodeActorList);
+            List<NodeActor> nodeActorList = stringSelfFlowActorMap.get(rootNode.getNodeId());
+            rootNode.setNodeActorList(nodeActorList);
         }
         List<ConditionNode> conditionNodes = rootNode.getConditionNodes();
-        if(CollectionUtil.isNotEmpty(conditionNodes)){
+        if (CollectionUtil.isNotEmpty(conditionNodes)) {
             for (ConditionNode conditionNode : conditionNodes) {
                 NodeModel conditionChildNode = conditionNode.getChildNode();
                 if (null != conditionChildNode) {
@@ -132,7 +130,7 @@ public class ProcessModel {
                     .filter(t -> expression.eval(t.getConditionList(), args)).findFirst();
             if (conditionNodeOptional.isPresent()) {
                 NodeModel childNode = conditionNodeOptional.get().getChildNode();
-                if(Objects.nonNull(childNode)){
+                if (Objects.nonNull(childNode)) {
                     if (NodeType.conditionApprove.getValue() != childNode.getNodeType() && NodeType.condition.getValue() != childNode.getNodeType()) {
                         list.add(childNode);
                     }

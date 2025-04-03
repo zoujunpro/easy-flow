@@ -127,9 +127,9 @@ public class TaskServiceImpl implements TaskService {
              */
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.start, execution, null));
             execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
-            if(nodeModel.nextNode().isPresent()){
+            if (nodeModel.nextNode().isPresent()) {
                 nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
-            }else {
+            } else {
                 execution.endInstance();
             }
         } else if (NodeType.approve.getValue() == nodeType
@@ -147,11 +147,15 @@ public class TaskServiceImpl implements TaskService {
                  */
                 Integer emptyApprovalDealType = nodeModel.getEmptyApprovalDealType();
                 if (1 == emptyApprovalDealType) {
-                    // 直接拒绝
-                    FlowHisTaskTb flowHisTaskTb = moveTaskToHis(flowTaskTb, TaskState.reject);
-                    //记录提交记录
-                    FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowHisTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
-                    flowHisCommitTbMapper.insert(flowHisCommitTb);
+
+//                    FlowHisTaskTb flowHisTaskTb = moveTaskToHis(flowTaskTb, TaskState.complete);
+//                    //记录提交记录
+//                    FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowHisTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
+//                    flowHisCommitTbMapper.insert(flowHisCommitTb);
+
+                    // 直接通过
+                    list.addAll(this.saveTask(flowTaskTb, Arrays.asList(FlowActor.of(flowTaskTb.getTenantId())), performType, execution, "无审批人，直接通过"));
+
                 } else if (2 == emptyApprovalDealType) {
                     // 无审批人转指定人审批
                     list.addAll(this.saveTask(flowTaskTb, Arrays.asList(FlowActor.of(flowTaskTb.getTenantId(), nodeModel.getEmptyApprovalActor())), performType, execution, "无审批人，转指定人审批"));
