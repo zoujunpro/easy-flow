@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.easyflow.engine.*;
 import com.easyflow.engine.handler.FlowJsonHandler;
-import com.easyflow.engine.handler.SeedDuplicateCopyHandler;
+import com.easyflow.engine.handler.DuplicateCopyHandler;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.DefaultFlowJsonHandler;
 import com.easyflow.engine.model.NodeModel;
@@ -43,21 +43,21 @@ public class EasyFlowContext {
 
     private Expression expression;
 
-    private SeedDuplicateCopyHandler seedDuplicateCopyHandler;
+    private DuplicateCopyHandler duplicateCopyHandler;
 
 
-    public EasyFlowContext(ProcessModelParser processModelParser,SeedDuplicateCopyHandler seedDuplicateCopyHandler,TaskActorProvider taskActorProvider) {
+    public EasyFlowContext(ProcessModelParser processModelParser, DuplicateCopyHandler duplicateCopyHandler, TaskActorProvider taskActorProvider) {
         Assert.notNull(processModelParser, "Please implement the ProcessModelParser interface class");
         PROCESS_MODEL_PARSER = processModelParser;
         this.taskActorProvider=taskActorProvider;
-        this.seedDuplicateCopyHandler=seedDuplicateCopyHandler;
+        this.duplicateCopyHandler = duplicateCopyHandler;
     }
 
     /**
      * 注入默认流程模型解析器
      */
-    public EasyFlowContext(SeedDuplicateCopyHandler seedDuplicateCopyHandler,TaskActorProvider taskActorProvider) {
-        this(new DefaultProcessModelParser(),seedDuplicateCopyHandler,taskActorProvider);
+    public EasyFlowContext(DuplicateCopyHandler duplicateCopyHandler, TaskActorProvider taskActorProvider) {
+        this(new DefaultProcessModelParser(), duplicateCopyHandler,taskActorProvider);
     }
 
     public static ProcessModel parseProcessModel(String content) {

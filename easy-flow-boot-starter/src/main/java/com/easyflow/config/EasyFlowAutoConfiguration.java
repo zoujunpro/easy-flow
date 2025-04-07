@@ -3,7 +3,7 @@ package com.easyflow.config;
 
 import com.easyflow.engine.*;
 import com.easyflow.engine.core.EasyFlowContext;
-import com.easyflow.engine.handler.SeedDuplicateCopyHandler;
+import com.easyflow.engine.handler.DuplicateCopyHandler;
 import com.easyflow.engine.handler.TaskActorProvider;
 import com.easyflow.engine.impl.DefaultInstanceListener;
 import com.easyflow.engine.impl.DefaultTaskListener;
@@ -105,8 +105,8 @@ public class EasyFlowAutoConfiguration {
                                               QueryService queryService,
                                               Expression expression,
                                               FlowEngineService flowEngineService,
-                                              @Autowired(required = false) SeedDuplicateCopyHandler seedDuplicateCopyHandler) {
-        EasyFlowContext easyFlowContext = new EasyFlowContext(seedDuplicateCopyHandler, taskActorProvider);
+                                              @Autowired(required = false) DuplicateCopyHandler duplicateCopyHandler) {
+        EasyFlowContext easyFlowContext = new EasyFlowContext(duplicateCopyHandler, taskActorProvider);
         easyFlowContext.setProcessService(processService);
         easyFlowContext.setRuntimeService(runtimeService);
         easyFlowContext.setTaskService(taskService);
