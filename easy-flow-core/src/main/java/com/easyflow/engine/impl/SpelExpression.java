@@ -38,7 +38,7 @@ public class SpelExpression implements Expression {
         return this.eval(conditionList, expr -> {
             EvaluationContext context = new StandardEvaluationContext();
             for (Entry<String, Object> entry : args.entrySet()) {
-                context.setVariable(entry.getKey(), Objects.nonNull(entry.getValue())?entry.getValue().toString():null);
+                context.setVariable(entry.getKey(), Objects.nonNull(entry.getValue())?(isNumber(entry.getValue().toString())?Double.valueOf(entry.getValue().toString()):entry.getValue().toString()):null);
             }
             return parser.parseExpression(expr).getValue(context, Boolean.class);
         });
@@ -47,9 +47,9 @@ public class SpelExpression implements Expression {
     public static void main(String[] args) {
         ExpressionParser pa=new SpelExpressionParser();
         EvaluationContext context = new StandardEvaluationContext();
-        context.setVariable("species","a");
-        context.setVariable("userName",Double.valueOf(100));
-        Boolean ss= pa.parseExpression("#userName==100").getValue(context,Boolean.class);
+        context.setVariable("purchaseTotalAmount",1000);
+        context.setVariable("purchaseTypeCode",1);
+        Boolean ss= pa.parseExpression("#purchaseTotalAmount<5000 && #purchaseTypeCode==1").getValue(context,Boolean.class);
 
        // boolean s=pa.parseExpression("#species == a").getValue(context,Boolean.class);
         System.out.println(ss);
