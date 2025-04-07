@@ -41,8 +41,14 @@ public interface Expression {
         if (CollectionUtil.isEmpty(conditionList)) {
             return true;
         }
-        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() + "'"+t.getValue()+"'")
+        String expr = conditionList.stream().map(cl -> cl.stream().map(t -> "#" + t.getField() + t.getOperator() +(isNumber(t.getValue())?t.getValue(): "'"+t.getValue()+"'"))
                 .collect(Collectors.joining(" && "))).collect(Collectors.joining(" || "));
         return evalFunc.apply(expr);
     }
+
+    default boolean isNumber(String s){
+        return s.matches("-?\\d+(\\.\\d+)?"); // 匹配整数或小数，包括负数
+    }
+
+
 }
