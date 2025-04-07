@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class TaskServiceImpl implements TaskService {
@@ -136,23 +137,32 @@ public class TaskServiceImpl implements TaskService {
                 || NodeType.deal.getValue() == nodeType) {
             PerformType performType = PerformType.get(nodeModel.getExamineMode());
             if (CollectionUtil.isNotEmpty(flowActorList)) {
-                /*
-                 * 审批和处理节点，自动拒绝，自动执行直接进行处理
-                 */
+                //如果是审批节点且审批人只有一个，判断当前流程的审批人之前是否已经审批过，如果是无需重复审批
+                if (NodeType.approve.getValue() == nodeType && flowActorList.size() == 1) {
+                    List<FlowHisCommitTb> flowHisCommitTbList = flowHisCommitTbMapper.selectAllByInstanceId(flowTaskTb.getInstanceId());
+                    List<String> hisApproveUserIdList = flowHisCommitTbList.stream().map(FlowHisCommitTb::getCreateId).collect(Collectors.toList());
+                    if (hisApproveUserIdList.contains(flowActorList.get(0).getCreateId())) {
+                        saveHisTask(flowTaskTb, TaskState.complete, flowActorList.get(0), execution);
+                        execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
+                        if (nodeModel.nextNode().isPresent()) {
+                            nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
+                        } else {
+                            execution.endInstance();
+                        }
 
-                list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution, null));
+                    }else {
+                        list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution, null));
+                    }
+                }else {
+                    list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution, null));
+                }
+
             } else {
                 /**
                  * 当审批人为空时
                  */
                 Integer emptyApprovalDealType = nodeModel.getEmptyApprovalDealType();
                 if (1 == emptyApprovalDealType) {
-
-                   /* FlowHisTaskTb flowHisTaskTb = moveTaskToHis(flowTaskTb, TaskState.complete);
-                    //记录提交记录
-                    FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(FlowActor.of(flowTaskTb.getTenantId()), flowHisTaskTb, "审批人为空，系统直接拒绝", TaskState.complete);
-                  flowHisCommitTbMapper.insert(flowHisCommitTb);*/
-
                     //直接完成当前节点
                     saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution);
                     //执行下一个节点
