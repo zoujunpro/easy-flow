@@ -144,11 +144,7 @@ public class TaskServiceImpl implements TaskService {
                     if (hisApproveUserIdList.contains(flowActorList.get(0).getCreateId())) {
                         saveHisTask(flowTaskTb, TaskState.complete, flowActorList.get(0), execution);
                         execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
-                        if (nodeModel.nextNode().isPresent()) {
-                            nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
-                        } else {
-                            execution.endInstance();
-                        }
+                        nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
 
                     }else {
                         list.addAll(this.saveTask(flowTaskTb, flowActorList, performType, execution, null));
@@ -167,11 +163,7 @@ public class TaskServiceImpl implements TaskService {
                     saveHisTask(flowTaskTb, TaskState.complete, FlowActor.of(flowTaskTb.getTenantId()), execution);
                     //执行下一个节点
                     execution.setFlowActor(FlowActor.of(flowTaskTb.getTenantId()));
-                    if (nodeModel.nextNode().isPresent()) {
-                        nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
-                    } else {
-                        execution.endInstance();
-                    }
+                    nodeModel.nextNode().ifPresent(nextNode -> nextNode.execute(execution));
 
                 } else if (2 == emptyApprovalDealType) {
                     // 无审批人转指定人审批
