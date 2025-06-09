@@ -66,7 +66,8 @@ public class NodeModel {
      * 4指定成员
      * 5上级
      * 6连续上级
-     * 7部门负责人
+     * 7 发起人部门负责人
+     * 8 指定部门负责人
      */
     private Integer setApprove;
 
