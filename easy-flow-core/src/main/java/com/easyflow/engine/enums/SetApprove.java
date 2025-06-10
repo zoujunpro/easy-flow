@@ -7,7 +7,8 @@ public enum SetApprove {
     members(4),
     superior(5),
     continuous_superior(6),
-    manager(7),
+    current_manager(7),
+    appoint_manager(8),
     ;
     private Integer value;
 
