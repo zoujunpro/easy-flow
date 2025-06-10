@@ -62,6 +62,6 @@ public interface FlowEngineService {
     List<String> findCanApplyList(Long processId);
 
 
-
+    boolean returnPreviousNode(Long processId);
 
 }

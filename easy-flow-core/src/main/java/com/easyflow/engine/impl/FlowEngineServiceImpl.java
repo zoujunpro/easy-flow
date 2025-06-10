@@ -15,7 +15,6 @@ import com.easyflow.engine.model.ProcessModel;
 import com.easyflow.engine.model.SelfFlowActor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.Assert;
-import org.springframework.util.StringUtils;
 
 import java.util.*;
 import java.util.function.Function;
@@ -42,15 +41,15 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     }
 
     @Override
-    public Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName) {
+    public Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier, String instanceName) {
         FlowProcessTb processTb = this.getProcessService().getProcessById(processId);
-        return startProcessInstance(processTb, flowActor, args, supplier,instanceName);
+        return startProcessInstance(processTb, flowActor, args, supplier, instanceName);
     }
 
     @Override
-    public Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName) {
+    public Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier, String instanceName) {
         FlowProcessTb processTb = this.getProcessService().getProcessByVersion(processKey, version);
-        return startProcessInstance(processTb, flowActor, args, supplier,instanceName);
+        return startProcessInstance(processTb, flowActor, args, supplier, instanceName);
     }
 
     @Override
@@ -114,7 +113,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 nodeModel.getNodeActorList().clear();
                 nodeModel.getNodeActorList().add(new NodeActor(flowHisInstanceTb.getCreateId(), flowHisInstanceTb.getCreateName()));
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType() || NodeType.copy.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId(),processModel.getApproveAdmin());
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowHisInstanceTb.getCreateId(), processModel.getApproveAdmin());
                 List<NodeActor> nodeActorList = flowActorList.stream().map(actor -> new NodeActor(actor.getCreateId(), actor.getCreateName())).collect(Collectors.toList());
                 nodeModel.setNodeActorList(nodeActorList);
             }
@@ -136,7 +135,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
                 nodeModel.getNodeActorList().clear();
                 nodeModel.getNodeActorList().add(new NodeActor(flowActor.getCreateId(), flowActor.getCreateName()));
             } else if (NodeType.approve.getValue() == nodeModel.getNodeType() || NodeType.deal.getValue() == nodeModel.getNodeType() || NodeType.copy.getValue() == nodeModel.getNodeType()) {
-                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowActor.getCreateId(),processModel.getApproveAdmin());
+                List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(nodeModel, flowActor.getCreateId(), processModel.getApproveAdmin());
                 List<NodeActor> nodeActorList = flowActorList.stream().map(actor -> new NodeActor(actor.getCreateId(), actor.getCreateName())).collect(Collectors.toList());
                 nodeModel.setNodeActorList(nodeActorList);
             }
@@ -149,8 +148,13 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         FlowProcessTb flowProcessTb = getProcessService().getProcessById(processId);
         ProcessModel processModel = EasyFlowContext.parseProcessModel(flowProcessTb.getModelContent());
         NodeModel rootNode = processModel.getNodeConfig();
-        List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(rootNode, null,processModel.getApproveAdmin());
+        List<FlowActor> flowActorList = this.flowContext.getTaskActorProvider().getNodeActorUserList(rootNode, null, processModel.getApproveAdmin());
         return flowActorList.stream().map(FlowActor::getCreateId).collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean returnPreviousNode(Long processId) {
+        return false;
     }
 
 
@@ -164,7 +168,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
         Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
 
-        return getRuntimeService().reject(instanceId, flowActor,remarks);
+        return getRuntimeService().reject(instanceId, flowActor, remarks);
 
     }
 
@@ -208,7 +212,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             /**
              *  顺签，如果还有下一位审批人，则进行任务创建
              */
-            List<FlowActor> flowActorList = getContext().getTaskActorProvider().getNodeActorUserList(currentNode, flowInstanceTb.getCreateId(),processModel.getApproveAdmin());
+            List<FlowActor> flowActorList = getContext().getTaskActorProvider().getNodeActorUserList(currentNode, flowInstanceTb.getCreateId(), processModel.getApproveAdmin());
 
             if (CollectionUtil.isEmpty(flowActorList)) {
                 throw new EasyFlowException("node user to execute");
@@ -229,18 +233,18 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
             if (Objects.nonNull(nextFlowActor)) {
                 Execution execution = new Execution(getContext(), flowTaskTb, args, flowInstanceTb, processModel, nextFlowActor);
-               return getContext().createTask(currentNode, execution);
+                return getContext().createTask(currentNode, execution);
             }
 
         }
         //执行下一步
-        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor, flowInstanceTb,processModel, this.flowContext));
+        return executeNextStep.apply(new Execution(flowTaskTb, args, flowActor, flowInstanceTb, processModel, this.flowContext));
     }
 
 
-    private Optional<FlowInstanceTb> startProcessInstance(FlowProcessTb process, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName) {
+    private Optional<FlowInstanceTb> startProcessInstance(FlowProcessTb process, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier, String instanceName) {
         return process.executeStartModel(flowContext, args, flowActor, nodeModel -> {
-            return flowContext.getRuntimeService().createInstance(process, flowActor, args, nodeModel, supplier,instanceName);
+            return flowContext.getRuntimeService().createInstance(process, flowActor, args, nodeModel, supplier, instanceName);
         });
     }
 }
