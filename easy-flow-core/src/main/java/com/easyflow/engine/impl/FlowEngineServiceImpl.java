@@ -6,8 +6,7 @@ import com.easyflow.engine.core.EasyFlowContext;
 import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
-import com.easyflow.engine.enums.NodeType;
-import com.easyflow.engine.enums.PerformType;
+import com.easyflow.engine.enums.*;
 import com.easyflow.engine.exception.EasyFlowException;
 import com.easyflow.engine.model.NodeActor;
 import com.easyflow.engine.model.NodeModel;
@@ -153,10 +152,46 @@ public class FlowEngineServiceImpl implements FlowEngineService {
     }
 
     @Override
-    public boolean returnPreviousNode(Long processId) {
-        FlowProcessTb flowProcessTb = getProcessService().getProcessById(processId);
+    public boolean executeBack(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks) {
+        return executeBack(instanceId, flowActor, args, remarks, flowTaskTbList -> {
+            PerformType performType = PerformType.get(flowTaskTbList.get(0).getPerformType());
+            return findTask(flowActor, flowTaskTbList, performType);
+        });
 
-        return false;
+    }
+
+    private boolean executeBack(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks, Function<List<FlowTaskTb>, FlowTaskTb> function) {
+
+        FlowHisInstanceTb flowHisInstanceTb = getQueryService().getHistInstance(instanceId);
+        if (InstanceState.active.getValue() != flowHisInstanceTb.getInstanceState()) {
+            throw new EasyFlowException(" the process is not active");
+        }
+
+        List<FlowTaskTb> flowTaskTbList = getQueryService().getTasksByInstanceId(instanceId);
+
+        Assert.isTrue(CollectionUtil.isNotEmpty(flowTaskTbList), "the process instance not have executing task ");
+
+        FlowTaskTb flowTaskTb = function.apply(flowTaskTbList);
+
+        Assert.notNull(flowTaskTb, "no node of zhe instance to execute");
+
+        if (NodeType.approve.getValue() != flowTaskTb.getTaskType()) {
+            throw new EasyFlowException(" only approve node can return !");
+        }
+        FlowExtInstanceTb flowExtInstanceTb = getQueryService().getFlowExtInstanceByInstanceId(instanceId);
+        ProcessModel processModel = EasyFlowContext.parseProcessModel(flowExtInstanceTb.getModelContent());
+        NodeModel currentNode = processModel.getNode(flowTaskTb.getTaskNodeId());
+        NodeModel parentNode = currentNode.getParentNode();
+        if (NodeType.deal.getValue() != parentNode.getNodeType()) {
+            throw new EasyFlowException("only can return to zhe deal node");
+        }
+
+        boolean backResult = getRuntimeService().back(instanceId, flowTaskTb, parentNode, flowActor, remarks);
+        if (backResult) {
+            flowContext.createTask(processModel.getNodeConfig(), new Execution(args, flowActor, getQueryService().getInstance(instanceId), processModel, flowContext));
+        }
+        return true;
+
     }
 
 

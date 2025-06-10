@@ -6,6 +6,7 @@ import com.easyflow.engine.QueryService;
 import com.easyflow.engine.RuntimeService;
 import com.easyflow.engine.TaskService;
 import com.easyflow.engine.core.EasyFlowContext;
+import com.easyflow.engine.core.Execution;
 import com.easyflow.engine.core.FlowActor;
 import com.easyflow.engine.entity.*;
 import com.easyflow.engine.enums.EventType;
@@ -127,11 +128,11 @@ public class RuntimeServiceImpl implements RuntimeService {
     @Override
     public boolean revoke(Long instanceId, FlowActor flowActor, String remarks) {
         List<FlowHisCommitTb> flowHisCommitTbList = flowHisCommitTbMapper.selectAllByInstanceId(instanceId);
-        FlowHisInstanceTb flowHisInstanceTb= flowHisInstanceTbMapper.selectById(instanceId);
-        if(InstanceState.active.getValue()!=flowHisInstanceTb.getInstanceState()){
+        FlowHisInstanceTb flowHisInstanceTb = flowHisInstanceTbMapper.selectById(instanceId);
+        if (InstanceState.active.getValue() != flowHisInstanceTb.getInstanceState()) {
             throw new EasyFlowException(" the process is not active,cannot be recalled");
         }
-        if(CollectionUtil.isNotEmpty(flowHisCommitTbList)&&flowHisCommitTbList.stream().map(FlowHisCommitTb::getCreateId).distinct().count()>1){
+        if (CollectionUtil.isNotEmpty(flowHisCommitTbList) && flowHisCommitTbList.stream().map(FlowHisCommitTb::getCreateId).distinct().count() > 1) {
             throw new EasyFlowException("The process has been executed and cannot be recalled");
         }
         return forceComplete(instanceId, flowActor, InstanceState.revoke, EventType.revoke, remarks);
@@ -166,7 +167,19 @@ public class RuntimeServiceImpl implements RuntimeService {
 
 
     @Override
-    public boolean reject(Long instanceId, FlowActor flowActor,String remarks) {
+    public boolean reject(Long instanceId, FlowActor flowActor, String remarks) {
         return forceComplete(instanceId, flowActor, InstanceState.reject, EventType.reject, remarks);
     }
+
+    @Override
+    public boolean back(Long instanceId, FlowTaskTb currentFlowTaskTb, NodeModel parentNode, FlowActor flowActor, String remarks) {
+        //回退到上一步
+        FlowHisTaskTb flowHisTaskTb = taskService.moveTaskToHis(currentFlowTaskTb, TaskState.back);
+        //记录操作日志
+        FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, TaskState.back);
+        flowHisCommitTbMapper.insert(flowHisCommitTb);
+        return true;
+    }
+
+
 }

@@ -41,6 +41,10 @@ TaskState {
      * 超时
      */
     timeout(5),
+    /**
+     * 回退
+     */
+    back(6),
     ;
 
     private final int value;
