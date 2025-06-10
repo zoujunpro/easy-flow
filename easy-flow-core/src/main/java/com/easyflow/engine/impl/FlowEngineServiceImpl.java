@@ -154,6 +154,8 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 
     @Override
     public boolean returnPreviousNode(Long processId) {
+        FlowProcessTb flowProcessTb = getProcessService().getProcessById(processId);
+
         return false;
     }
 
