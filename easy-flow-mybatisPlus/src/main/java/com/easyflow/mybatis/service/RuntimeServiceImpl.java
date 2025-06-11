@@ -173,7 +173,7 @@ public class RuntimeServiceImpl implements RuntimeService {
 
     @Override
     public boolean back(Long instanceId, FlowTaskTb currentFlowTaskTb, NodeModel parentNode, FlowActor flowActor, String remarks) {
-        //回退到上一步
+        //当前步骤完成
         FlowHisTaskTb flowHisTaskTb = taskService.moveTaskToHis(currentFlowTaskTb, TaskState.back);
         //记录操作日志
         FlowHisCommitTb flowHisCommitTb = FlowHisCommitTb.of(flowActor, flowHisTaskTb, remarks, TaskState.back);
