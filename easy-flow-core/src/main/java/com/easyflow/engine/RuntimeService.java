@@ -38,5 +38,5 @@ public interface RuntimeService {
 
     boolean reject(Long instanceId, FlowActor flowActor, String remarks);
 
-    boolean back(Long instanceId, FlowTaskTb currentFlowTaskTb, NodeModel parentNode, FlowActor flowActor, String remarks);
+    boolean back( FlowTaskTb currentFlowTaskTb, FlowActor flowActor, String remarks);
 }

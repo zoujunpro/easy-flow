@@ -186,9 +186,9 @@ public class FlowEngineServiceImpl implements FlowEngineService {
             throw new EasyFlowException("only can return to  deal node");
         }
 
-        boolean backResult = getRuntimeService().back(instanceId, flowTaskTb, parentNode, flowActor, remarks);
+        boolean backResult = getRuntimeService().back(flowTaskTb, flowActor, remarks);
         if (backResult) {
-            flowContext.createTask(processModel.getNodeConfig(), new Execution(args, flowActor, getQueryService().getInstance(instanceId), processModel, flowContext));
+            flowContext.createTask(parentNode, new Execution(args, flowActor, getQueryService().getInstance(instanceId), processModel, flowContext));
         }
         return true;
 
