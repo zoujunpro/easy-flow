@@ -183,7 +183,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
         NodeModel currentNode = processModel.getNode(flowTaskTb.getTaskNodeId());
         NodeModel parentNode = currentNode.getParentNode();
         if (NodeType.deal.getValue() != parentNode.getNodeType()) {
-            throw new EasyFlowException("only can return to zhe deal node");
+            throw new EasyFlowException("only can return to  deal node");
         }
 
         boolean backResult = getRuntimeService().back(instanceId, flowTaskTb, parentNode, flowActor, remarks);
