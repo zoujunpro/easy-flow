@@ -1,4 +1,5 @@
 package com.easyflow.mybatis.mapper;
+import java.util.Collection;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
@@ -14,6 +15,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 public interface FlowTaskTbMapper extends BaseMapper<FlowTaskTb> {
 
     List<FlowTaskTb> selectAllByInstanceId(@Param("instanceId") Long instanceId);
+
+    List<FlowTaskTb> selectAllByInstanceIdIn(@Param("instanceIdList") Collection<Long> instanceIdList);
 
     List<FlowTaskTb> selectAllByInstanceIdAndTaskNodeId(@Param("instanceId") Long instanceId, @Param("taskNodeId") String taskNodeId);
 

@@ -118,5 +118,10 @@ public class QueryServiceImpl implements QueryService {
         return flowTaskTbMapper.selectList(null);
     }
 
+    @Override
+    public List<FlowTaskTb> getActiveTaskByInstanceIds(List<Long> instanceIdList) {
+        return flowTaskTbMapper.selectAllByInstanceIdIn(instanceIdList);
+    }
+
 
 }

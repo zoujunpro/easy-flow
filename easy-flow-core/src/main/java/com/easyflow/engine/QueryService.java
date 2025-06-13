@@ -1,10 +1,8 @@
 package com.easyflow.engine;
 
 import com.easyflow.engine.entity.*;
-import com.easyflow.engine.model.NodeModel;
 
 import java.util.List;
-import java.util.Map;
 
 public interface QueryService {
     /**
@@ -38,6 +36,7 @@ public interface QueryService {
      * @return
      */
     FlowHisTaskTb getHisTask(Long hisTaskId);
+
     /**
      * 根据流程实例获取历史任务
      *
@@ -59,18 +58,20 @@ public interface QueryService {
 
     List<FlowTaskActorTb> getActiveTaskActorByInstanceId(Long instanceId);
 
-    FlowTaskActorTb getActiveTaskActorByTaskId(Long taskId,String userId);
+    FlowTaskActorTb getActiveTaskActorByTaskId(Long taskId, String userId);
 
     List<FlowTaskActorTb> getActiveTaskActorByTaskId(Long taskId);
+
     FlowExtInstanceTb getFlowExtInstanceByInstanceId(Long instanceId);
 
-    List<FlowHisCommitTb> getFlowCommitTbByInstanceIdAndTaskNodeId(Long instanceId,String taskNodeId);
+    List<FlowHisCommitTb> getFlowCommitTbByInstanceIdAndTaskNodeId(Long instanceId, String taskNodeId);
 
     List<FlowHisCommitTb> getFlowCommitTbByInstanceId(Long instanceId);
 
-    FlowHisCommitTb getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(Long instanceId,String taskNodeId,String createId);
+    FlowHisCommitTb getFlowCommitTbByInstanceIdAndTaskNodeIdAndCreateId(Long instanceId, String taskNodeId, String createId);
 
     List<FlowTaskTb> findAllActiveTask();
+    List<FlowTaskTb> getActiveTaskByInstanceIds(List<Long> instanceIdList);
 
 
 }

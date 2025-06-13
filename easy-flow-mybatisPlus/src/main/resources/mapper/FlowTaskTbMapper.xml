@@ -48,4 +48,14 @@
         instance_id = #{instanceId,jdbcType=NUMERIC}
         AND task_node_id = #{taskNodeId,jdbcType=VARCHAR}
     </select>
+    <select id="selectAllByInstanceIdIn" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from flow_task_tb
+        where
+        instance_id in
+        <foreach collection="instanceIdList" item="item" open="(" close=")" separator=",">
+            #{item,jdbcType=NUMERIC}
+        </foreach>
+    </select>
 </mapper>
