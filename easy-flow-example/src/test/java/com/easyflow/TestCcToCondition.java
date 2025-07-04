@@ -26,7 +26,7 @@ public class TestCcToCondition extends MysqlTest {
         // 启动指定流程定义ID启动流程实例
         Map<String, Object> args = new HashMap<>();
         args.put("day", 8);
-        flowEngineService.startInstanceByProcessId(processId, testCreator, args,"测试").ifPresent(instance -> {
+        flowEngineService.startInstanceByProcessId(processId, testCreator, args,"测试","01").ifPresent(instance -> {
 
             // 领导审批，自动抄送，流程结束
             flowEngineService.executeTask(instance.getId(), test3Creator,null,null);

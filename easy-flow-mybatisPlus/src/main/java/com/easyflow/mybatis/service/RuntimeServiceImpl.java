@@ -59,7 +59,7 @@ public class RuntimeServiceImpl implements RuntimeService {
 
 
     @Override
-    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel currentNodeModel, Supplier<List<SelfFlowActor>> supplier, String instanceName) {
+    public FlowInstanceTb createInstance(FlowProcessTb flowProcessTb, FlowActor flowActor, Map<String, Object> args, NodeModel currentNodeModel, Supplier<List<SelfFlowActor>> supplier, String instanceName,String businessKey) {
         String modelContent = flowProcessTb.getModelContent();
         if (supplier != null) {
             List<SelfFlowActor> selfFlowActorList = supplier.get();
@@ -81,6 +81,7 @@ public class RuntimeServiceImpl implements RuntimeService {
         flowInstance.setProcessId(flowProcessTb.getId());
         flowInstance.setCreateTime(DateUtil.date());
         flowInstance.setVariable(EasyFlowContext.toJson(args));
+        flowInstance.setBusinessKey(businessKey);
         saveInstance(flowInstance, modelContent);
 
         return flowInstance;

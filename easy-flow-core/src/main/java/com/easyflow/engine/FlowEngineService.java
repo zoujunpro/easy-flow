@@ -39,16 +39,16 @@ public interface FlowEngineService {
         return getContext().getQueryService();
     }
 
-    Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName);
+    Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName,String businessKey);
 
-    default Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args,String instanceName) {
-        return startInstanceByProcessId(processId, flowActor, args, null,instanceName);
+    default Optional<FlowInstanceTb> startInstanceByProcessId(Long processId, FlowActor flowActor, Map<String, Object> args,String instanceName,String businessKey) {
+        return startInstanceByProcessId(processId, flowActor, args, null,instanceName,businessKey);
     }
 
-    Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName);
+    Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args, Supplier<List<SelfFlowActor>> supplier,String instanceName,String businessKey);
 
-    default Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args,String instanceName) {
-        return startInstanceByProcessKey(processKey, version, flowActor, args, null,instanceName);
+    default Optional<FlowInstanceTb> startInstanceByProcessKey(String processKey, Integer version, FlowActor flowActor, Map<String, Object> args,String instanceName,String businessKey) {
+        return startInstanceByProcessKey(processKey, version, flowActor, args, null,instanceName,businessKey);
     }
 
     boolean executeTask(Long instanceId, FlowActor flowActor, Map<String, Object> args, String remarks);
