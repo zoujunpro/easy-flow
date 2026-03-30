@@ -181,9 +181,6 @@ public class TaskServiceImpl implements TaskService {
             list.addAll(this.saveTask(flowTaskTb, flowActorList, PerformType.copy, execution, null));
             //消息抄送
             if (Objects.nonNull(execution.getEasyFlowContext().getDuplicateCopyHandler())) {
-                //如果发起人也是抄送人，则去除
-                FlowInstanceTb flowInstanceTb = flowInstanceTbMapper.selectById(flowTaskTb.getInstanceId());
-                flowActorList = flowActorList.stream().filter(flowActor -> !flowActor.getCreateId().equals(flowInstanceTb.getCreateId())).collect(Collectors.toList());
                 execution.getEasyFlowContext().getDuplicateCopyHandler().handle(flowActorList, flowTaskTb.getInstanceId(), execution.getFlowInstanceTb().getBusinessKey());
             }
             //执行下一个节点
