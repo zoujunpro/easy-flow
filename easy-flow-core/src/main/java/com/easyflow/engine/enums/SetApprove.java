@@ -9,6 +9,7 @@ public enum SetApprove {
     continuous_superior(6),
     current_manager(7),
     appoint_manager(8),
+    project_leader(9),
     ;
     private Integer value;
 
